@@ -16,4 +16,4 @@ export const amount = (text: string) => {
 };
 
 // Past these the quick estimate stops meaning anything, so we ask them to talk to us.
-export const billLimit = { Home: 15_000, Business: 150_000, Factory: 2_000_000 };
+export const billLimit = { Home: 15_000, Business: 150_000, Factory: 5_000_000 };
