@@ -4,6 +4,7 @@ import { useAccount, useApp, Count, type Key } from "../ctx";
 import { CO2, TREE_KG, months, payback, sum } from "../data";
 import { Bar, Card, Facts } from "../ui";
 import { Lines } from "../charts";
+import { inverters, live, share, useEms } from "../ems/model";
 
 export const hourName = (h: number) => `${String(h).padStart(2, "0")}:00`;
 const skies = { sun: Sun, cloud: Cloud, rain: CloudRain };
@@ -13,19 +14,6 @@ export const shifts: { name: Key; from: number; to: number }[] = [
   { name: "ov.shift.night", from: 23, to: 7 },
 ];
 export const inShift = (h: number, s: { from: number; to: number }) => (s.from < s.to ? h >= s.from && h < s.to : h >= s.from || h < s.to);
-
-/** What the battery holds, hour by hour: filled from spare sun, emptied at night. */
-export function battery(today: { gen: number[]; use: number }[], size: number) {
-  let held = size * 0.2;
-  let charged = 0;
-  return today.map((h) => {
-    const spare = sum(h.gen) - h.use;
-    const move = spare > 0 ? Math.min(spare, size - held, size / 2) : Math.max(spare, size * 0.1 - held, -size / 2);
-    held += move;
-    charged += Math.max(0, move);
-    return { level: held / size, charged };
-  });
-}
 
 export default function Overview() {
   const account = useAccount();
@@ -46,16 +34,32 @@ export default function Overview() {
   const peak = Math.max(0, ...made.slice(0, Math.max(now, 1)));
   const kwh = useCallback((v: number) => num(v, v < 100 ? 1 : 0), [num]);
   const percent = useCallback((v: number) => num(v), [num]);
-  const power = battery(today, profile.battery?.kwh ?? 1)[Math.max(0, now - 1)];
+  // The same switches and settings as the EMS screen.
+  const { settings } = useEms(profile);
+  const power = live(account, settings).battery;
+  const units = inverters(profile);
+  const state = (s: (typeof profile.sites)[number]) => {
+    const own = units.filter((i) => i.site === s.id);
+    if (own.every((i) => !share(i, settings.off))) return "off" as const;
+    return own.some((i) => share(i, settings.off) < 1) ? ("partOff" as const) : s.low ? ("check" as const) : ("ok" as const);
+  };
+  const switched = profile.sites.filter((s) => state(s) === "off" || state(s) === "partOff");
+  const ems = profile.segment !== "Home" && !!profile.ems;
 
   return (
     <div className="grid">
-      <div className={`status span-12 ${low.length ? "warn" : ""}`}>
-        {low.length ? <AlertTriangle aria-hidden="true" /> : <Check aria-hidden="true" />}
+      <div className={`status span-12 ${low.length || switched.length ? "warn" : ""}`}>
+        {low.length || switched.length ? <AlertTriangle aria-hidden="true" /> : <Check aria-hidden="true" />}
         <p>
-          <strong>{t(low.length ? "ov.check" : "ov.normal")}</strong>
-          <span>{low.length ? t("ov.checkText", { site: low.map(siteName).join(", ") }) : t("ov.normalText")}</span>
+          <strong>{t(low.length || switched.length ? "ov.check" : "ov.normal")}</strong>
+          {switched.length > 0 && <span>{t("ov.offText", { site: switched.map(siteName).join(", ") })}</span>}
+          {low.length > 0 ? <span>{t("ov.checkText", { site: low.map(siteName).join(", ") })}</span> : !switched.length && <span>{t("ov.normalText")}</span>}
         </p>
+        {(low.length > 0 || switched.length > 0) && ems && (
+          <a className="button small" href="#/ems">
+            {t("ems.open")}
+          </a>
+        )}
         {low.length > 0 && (
           <a className="button small" href="#/maintenance">
             {t("ov.book")}
@@ -148,7 +152,7 @@ export default function Overview() {
                     <td>{num(s.kwp)}</td>
                     <td>{num(sum((early ? account.yesterday : today.slice(0, now)).map((h) => h.gen[i])))} kWh</td>
                     <td>
-                      <span className={`dot ${s.low ? "warn" : ""}`}>{t(s.low ? "ov.check" : "ov.ok")}</span>
+                      <span className={`dot ${state(s) === "ok" ? "" : "warn"}`}>{t(state(s) === "off" ? "ems.isOff" : state(s) === "partOff" ? "ov.partOff" : state(s) === "check" ? "ov.check" : "ov.ok")}</span>
                     </td>
                   </tr>
                 ))}
@@ -203,14 +207,14 @@ export default function Overview() {
         <p className="hint">{t("ov.envNote", { kg: TREE_KG })}</p>
       </Card>
 
-      {profile.battery && (
+      {profile.battery && power && (
         <Card title={t("ov.battery")} className="span-3">
           <p className="mid">
             <BatteryCharging aria-hidden="true" />
             {num(power.level * 100)}%
           </p>
           <Bar share={power.level} label={t("ov.battery")} />
-          <p className="hint">{t("ov.charged", { kwh: num(power.charged, 1), size: profile.battery.kwh })}</p>
+          <p className="hint">{t("ov.batterySize", { size: profile.battery.kwh })}</p>
         </Card>
       )}
       {profile.ev && (

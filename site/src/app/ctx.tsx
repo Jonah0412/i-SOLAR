@@ -63,8 +63,12 @@ export function formats(lang: Lang) {
   const t = (key: Key, values?: Record<string, string | number>) => words[lang][key].replace(/\{(\w+)\}/g, (_, n) => String(values?.[n] ?? ""));
   const num = (v: number, digits = 0) => v.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const rm = (v: number) => "RM\u00a0" + Math.round(v).toLocaleString("en-MY");
-  const day = (iso: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) =>
-    new Date(iso + "T00:00:00Z").toLocaleDateString(locale, { ...options, timeZone: "UTC" });
+  const format = (iso: string, options: Intl.DateTimeFormatOptions) => new Date(iso + "T00:00:00Z").toLocaleDateString(locale, { ...options, timeZone: "UTC" });
+  const day = (iso: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) => {
+    // Chinese puts the weekday after the date ("30日周三"); apart and first reads better.
+    const { weekday, ...date } = options;
+    return lang === "zh" && weekday && date.day ? `${format(iso, { weekday })} ${format(iso, date.month ? date : { month: "short", ...date })}` : format(iso, options);
+  };
   const monthName = (ym: string, long = false) => day(ym + "-01", long ? { month: "long", year: "numeric" } : { month: "short" });
   // The sample roofs have names in each language; others keep the name given.
   const siteName = (s: { id: string; name: string }) => (words[lang] as Record<string, string>)[`site.${s.id}`] ?? s.name;

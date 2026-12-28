@@ -12,7 +12,7 @@ export default function Reviews() {
   if (!reviews.length) return null;
   return (
     <section className="reviews wrap">
-      <h2 data-reveal="lines">{t("rv.title")}</h2>
+      <h2 key={t("rv.title")} data-reveal="lines">{t("rv.title")}</h2>
       <ul data-reveal="rise">
         {reviews.map((r) => (
           <li key={r.name + r.area}>

@@ -16,9 +16,10 @@ export const roles: Role[] = ["owner", "sales", "installer", "support"];
 /** `username` is what they sign in with: an email once there is a server. */
 export type Staff = { id: string; name: string; role: Role; username: string };
 export type Status = "active" | "installing" | "quoted";
-export type Customer = { id: string; name: string; segment: Segment; area: string; phone: string; kwp: number; status: Status; ems?: boolean; password?: string; /** The enquiry record this account took over. */ was?: string };
+export type Customer = { id: string; name: string; segment: Segment; area: string; phone: string; kwp: number; status: Status; ems?: boolean; address?: string; password?: string; /** The enquiry record this account took over. */ was?: string };
 export type Login = { user: string; password: string };
-export type NewCustomer = Pick<Customer, "name" | "segment" | "area" | "phone" | "kwp">;
+export type NewCustomer = Pick<Customer, "name" | "segment" | "area" | "phone" | "kwp" | "ems" | "address">;
+export type CustomerEdit = Pick<Customer, "name" | "area" | "phone" | "kwp" | "ems" | "address">;
 export type QuoteStatus = "new" | "contacted" | "quoted" | "won" | "lost";
 export const quoteStatuses: QuoteStatus[] = ["new", "contacted", "quoted", "won", "lost"];
 export type Quote = {
@@ -53,6 +54,10 @@ export type Actions = {
   assignJob(job: Job, assignee: string | undefined): Promise<void>;
   setJobStatus(job: Job, status: "confirmed" | "done"): Promise<void>;
   addJob(job: Pick<Job, "customer" | "service" | "date" | "time">): Promise<void>;
+  /** The demo can do these; the database has no rules for them yet. */
+  moveJob?(job: Job, date: string, time: Job["time"]): Promise<void>;
+  cancelJob?(job: Job): Promise<void>;
+  editCustomer?(customer: Customer, edit: CustomerEdit): Promise<void>;
   setQuoteStatus(quote: Quote, status: QuoteStatus): Promise<void>;
   setQuoteOwner(quote: Quote, owner: string | undefined): Promise<void>;
   setAlert(alert: StaffAlert, handled: boolean): Promise<void>;
@@ -71,6 +76,8 @@ export type State = {
   quotes: Record<string, Partial<Quote>>;
   jobs: Record<string, Partial<Job>>;
   newJobs: Job[];
+  cancelled: string[];
+  edits: Record<string, Partial<Customer>>;
   handled: string[];
   log: Entry[];
 };
@@ -106,7 +113,7 @@ const parse = <T,>(text: string | null, otherwise: T): T => {
     return otherwise;
   }
 };
-const empty = (): State => ({ team: seed.staff as Staff[], added: [], quotes: {}, jobs: {}, newJobs: [], handled: [], log: [] });
+const empty = (): State => ({ team: seed.staff as Staff[], added: [], quotes: {}, jobs: {}, newJobs: [], cancelled: [], edits: {}, handled: [], log: [] });
 export const readState = (): State => ({ ...empty(), ...parse<Partial<State>>(storage.get(KEY), {}) });
 
 const listeners = new Set<() => void>();
@@ -141,6 +148,7 @@ function build(state: State, today: string): Data {
     ),
   );
   const allJobs = [...planned, ...asked, ...state.newJobs]
+    .filter((j) => !state.cancelled.includes(j.id))
     .map((j) => ({ ...j, ...state.jobs[j.id], customer: replaced.get(j.customer) ?? j.customer }))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
@@ -155,7 +163,10 @@ function build(state: State, today: string): Data {
 
   // A finished installation switches the system on.
   const installed = new Set(allJobs.filter((j) => j.service === "install" && j.status === "done").map((j) => j.customer));
-  const customers = listed.map((c): Customer => (c.status === "installing" && installed.has(c.id) ? { ...c, status: "active" } : c));
+  const customers = listed.map((c): Customer => {
+    const now = { ...c, ...state.edits[c.id] };
+    return now.status === "installing" && installed.has(c.id) ? { ...now, status: "active" } : now;
+  });
 
   return { team: state.team, log: state.log, customers, allQuotes, allJobs, allAlerts };
 }
@@ -184,6 +195,15 @@ function demoActions(me: string, data: Data): Actions {
     },
     async addJob(j) {
       change(me, "bookings", "sf.log.booked", customer(j.customer), (s) => ({ newJobs: [...s.newJobs, { ...j, id: `n${Date.now()}`, status: "confirmed" }] }));
+    },
+    async moveJob(j, date, time) {
+      job(j, { date, time }, "sf.log.moved", customer(j.customer));
+    },
+    async cancelJob(j) {
+      change(me, "bookings", "sf.log.cancelled", customer(j.customer), (s) => ({ cancelled: [...s.cancelled, j.id] }));
+    },
+    async editCustomer(c, edit) {
+      change(me, "customers", "sf.log.edited", edit.name, (s) => ({ edits: { ...s.edits, [c.id]: { ...s.edits[c.id], ...edit } } }));
     },
     async setQuoteStatus(q, status) {
       quote(q, { status }, `sf.log.quote.${status}`, q.name);

@@ -27,7 +27,7 @@ type Props = {
   onStaff: (id: string) => void;
 };
 
-type Who = { id: string; member?: string; phone: string; email: string; password: string };
+type Who = { id: string; member?: string; added?: boolean; phone: string; email: string; password: string };
 
 /** The sample customers, the people on their accounts, and accounts that staff
     have made in this browser. */
@@ -36,7 +36,7 @@ const customers = (): Who[] => [
   ...sample.customers.flatMap((c) =>
     teamOf({ id: c.id as "company", team: (c as { team?: Member[] }).team }).map((m) => ({ id: c.id, member: m.id, phone: m.phone, email: "", password: DEMO_PASSWORD })),
   ),
-  ...readState().added.map((c) => ({ id: c.id, phone: c.phone, email: "", password: c.password! })),
+  ...readState().added.map((c) => ({ id: c.id, added: true, phone: c.phone, email: "", password: c.password! })),
 ];
 
 export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaff }: Props) {
@@ -56,6 +56,12 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
   // A WhatsApp link carries the account it is for.
   useEffect(() => {
     if (!invited) return;
+    // Accounts that staff made come with a username and password.
+    if (invited.added) {
+      setWay("account");
+      setUser(invited.id);
+      return;
+    }
     setPhone(invited.phone);
     setAsked(invited);
   }, [invited]);
@@ -97,7 +103,7 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
   ];
 
   return (
-    <div className="login">
+    <div className="signin">
       <div className="login-picture" aria-hidden="true">
         <img src="../img/sol-home-1100.webp" alt="" />
         <p>{t("li.line")}</p>

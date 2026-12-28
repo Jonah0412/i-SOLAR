@@ -4,6 +4,7 @@ import { MessageCircle, Plus } from "lucide-react";
 import { useApp, type Key } from "../ctx";
 import { Card, Pills } from "../ui";
 import { useStaff } from "./ctx";
+import { waLink } from "../../whatsapp";
 import { may, quoteStatuses, whatsappNumber, type QuoteStatus } from "./store";
 
 const types: Record<string, Key> = { home: "li.home", company: "li.company", factory: "li.factory" };
@@ -63,7 +64,7 @@ export default function Quotes() {
               </div>
             )}
             <p className="job-actions">
-              <a className="button small" href={`https://wa.me/${whatsappNumber(q.phone)}`} target="_blank" rel="noopener">
+              <a className="button small" href={waLink(whatsappNumber(q.phone), t("sf.replyText", { name: q.name }))} target="_blank" rel="noopener">
                 <MessageCircle size={16} aria-hidden="true" />
                 {t("sf.reply")}
               </a>

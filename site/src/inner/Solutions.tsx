@@ -54,7 +54,7 @@ export function SolutionsIndex() {
         ))}
       </ul>
       <section className="compare wrap">
-        <h2 data-reveal="lines">{t("sol.compare")}</h2>
+        <h2 key={t("sol.compare")} data-reveal="lines">{t("sol.compare")}</h2>
         <div className="scroll" data-reveal="rise" tabIndex={0} role="region" aria-label={t("sol.compare")}>
           <table>
             <thead>
@@ -150,7 +150,7 @@ export function SolutionPage({ kind }: { kind: Kind }) {
       </PageHero>
       <section className="get">
         <div className="wrap">
-          <h2 data-reveal="lines">{t("sol.get")}</h2>
+          <h2 key={t("sol.get")} data-reveal="lines">{t("sol.get")}</h2>
           <dl>
             <Figure label={t("sol.row.size")} value={s.kwp} format={size} />
             <Figure label={t("sol.row.save")} value={s.month} format={ringgit} />

@@ -52,7 +52,10 @@ function NewCustomer({ quoteId }: { quoteId?: string }) {
   const [phone, setPhone] = useState(quote?.phone ?? "");
   const [segment, setSegment] = useState<Segment>(quote?.type === "company" ? "Business" : quote?.type === "factory" ? "Factory" : "Home");
   const [area, setArea] = useState(quote?.area ?? "");
-  const [kwp, setKwp] = useState("");
+  // Carried over from what they asked for on the website.
+  const [kwp, setKwp] = useState(/([\d.]+)\s*kWp/i.exec(`${quote?.system ?? ""} ${quote?.message ?? ""}`)?.[1] ?? "");
+  const [ems, setEms] = useState(!!quote?.ems);
+  const [address, setAddress] = useState("");
   const [error, setError] = useState<Key | null>(null);
   const [made, setMade] = useState<{ customer: Customer; login: Login } | null>(null);
 
@@ -63,9 +66,10 @@ function NewCustomer({ quoteId }: { quoteId?: string }) {
     if (data.customers.some((c) => c.status !== "quoted" && whatsappNumber(c.phone) === whatsappNumber(phone))) return setError("sf.e.phoneTaken");
     // "9,6" is nine point six; "1,200" is twelve hundred.
     const size = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(kwp) ? kwp.replace(/,/g, "") : kwp.replace(",", ".");
+    if (size.trim() && !(Number(size) > 0)) return setError("sf.e.size");
     setError(null);
     setBusy(true);
-    const result = await run(() => actions.addCustomer({ name: name.trim(), segment, area: area.trim(), phone: phone.trim(), kwp: Number(size) || 0 }));
+    const result = await run(() => actions.addCustomer({ name: name.trim(), segment, area: area.trim(), phone: phone.trim(), kwp: Number(size) || 0, ems: segment !== "Home" && ems, address: address.trim() }));
     setBusy(false);
     if (result) setMade(result);
   }
@@ -107,9 +111,19 @@ function NewCustomer({ quoteId }: { quoteId?: string }) {
           </label>
           <label>
             {t("sf.size")}
-            <input inputMode="decimal" value={kwp} onChange={(e) => setKwp(e.target.value.replace(/[^\d.,]/g, ""))} />
+            <input inputMode="decimal" value={kwp} onChange={(e) => (setKwp(e.target.value), setError(null))} />
+          </label>
+          <label>
+            {t("sf.address")}
+            <input value={address} onChange={(e) => setAddress(e.target.value)} />
           </label>
         </div>
+        {segment !== "Home" && (
+          <label className="agree">
+            <input type="checkbox" checked={ems} onChange={(e) => setEms(e.target.checked)} />
+            <span>{t("sf.emsAdd")}</span>
+          </label>
+        )}
         {error && (
           <p className="error" role="alert">
             {t(error)}
@@ -125,6 +139,72 @@ function NewCustomer({ quoteId }: { quoteId?: string }) {
         </p>
       </form>
     </Card>
+  );
+}
+
+/** Put right what was typed wrong, or what has changed since. */
+function Edit({ customer }: { customer: Customer }) {
+  const { actions, run, data } = useStaff();
+  const { t } = useApp();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", phone: "", area: "", address: "", kwp: "", ems: false });
+  const [error, setError] = useState<Key | null>(null);
+  const start = () => {
+    setForm({ name: customer.name, phone: customer.phone, area: customer.area, address: customer.address ?? "", kwp: customer.kwp ? String(customer.kwp) : "", ems: !!customer.ems });
+    setError(null);
+    setOpen(true);
+  };
+  const field = (key: "name" | "phone" | "area" | "address" | "kwp", label: Key) => (
+    <label>
+      {t(label)}
+      <input value={form[key]} onChange={(e) => (setForm({ ...form, [key]: e.target.value }), setError(null))} />
+    </label>
+  );
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const size = form.kwp.trim().replace(",", ".");
+    if (!form.name.trim() || !form.area.trim()) return setError("sf.e.customer");
+    if (!isPhone(form.phone)) return setError("st.e.phone");
+    if (data.customers.some((c) => c.id !== customer.id && c.status !== "quoted" && whatsappNumber(c.phone) === whatsappNumber(form.phone))) return setError("sf.e.phoneTaken");
+    if (size && !(Number(size) > 0)) return setError("sf.e.size");
+    await run(() => actions.editCustomer!(customer, { name: form.name.trim(), phone: form.phone.trim(), area: form.area.trim(), address: form.address.trim(), kwp: Number(size) || 0, ems: customer.segment !== "Home" && form.ems }));
+    setOpen(false);
+  }
+  if (!open)
+    return (
+      <p>
+        <button type="button" className="button small" onClick={start}>
+          {t("sf.edit")}
+        </button>
+      </p>
+    );
+  return (
+    <form onSubmit={save} noValidate>
+      {field("name", "st.name")}
+      {field("phone", "li.phoneLabel")}
+      {field("area", "sf.area")}
+      {field("address", "sf.address")}
+      {field("kwp", "sf.size")}
+      {customer.segment !== "Home" && (
+        <label className="agree">
+          <input type="checkbox" checked={form.ems} onChange={(e) => setForm({ ...form, ems: e.target.checked })} />
+          <span>{t("sf.emsAdd")}</span>
+        </label>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {t(error)}
+        </p>
+      )}
+      <p className="job-actions">
+        <button type="submit" className="button small primary">
+          {t("st.save")}
+        </button>
+        <button type="button" className="link" onClick={() => setOpen(false)}>
+          {t("mt.cancel")}
+        </button>
+      </p>
+    </form>
   );
 }
 
@@ -158,6 +238,7 @@ function Detail({ customer }: { customer: Customer }) {
             [t("sf.type"), t(segmentKey[customer.segment])],
             [t("sf.area"), customer.area],
             [t("li.phoneLabel"), customer.phone],
+            ...(customer.address ? ([[t("sf.address"), customer.address]] as [string, string][]) : []),
             [t("sf.size"), customer.kwp ? `${num(customer.kwp, customer.kwp % 1 ? 1 : 0)} kWp` : t("pp.tbc")],
             ...(customer.segment !== "Home" ? ([[t("nav.ems"), t(customer.ems ? "sf.emsOn" : "sf.emsOff")]] as [string, string][]) : []),
           ]}
@@ -179,6 +260,7 @@ function Detail({ customer }: { customer: Customer }) {
             </a>
           )}
         </p>
+        {actions.editCustomer && (may.addCustomer(me.role) || may.control(me.role)) && <Edit customer={customer} />}
       </Card>
       {signIns && (
         <Card title={t("sf.login.details")} className="span-6">

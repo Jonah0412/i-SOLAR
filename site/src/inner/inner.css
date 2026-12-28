@@ -238,7 +238,7 @@ main.inner article .hero-in h1 { font-size: clamp(2.2rem, min(6vw, 10svh), 5.4re
 .tick input { flex-shrink: 0; width: 22px; height: 22px; margin-top: 3px; accent-color: var(--accent); }
 .form button[type="submit"] { margin-top: 10px; min-height: 56px; min-width: min(100%, 280px); }
 .form button:disabled { opacity: 0.55; cursor: not-allowed; }
-.sent { display: grid; gap: 16px; align-content: start; justify-items: start; }
+.sent { display: grid; gap: 16px; align-content: start; justify-items: start; scroll-margin-top: 112px; }
 .sent:focus { outline: 0; }
 .sent h2 { font-size: clamp(1.6rem, 3vw, 2.6rem); }
 .sent pre { width: 100%; margin: 0; padding: 20px; border-radius: 12px; background: var(--raised); font: 0.98rem/1.7 var(--font); white-space: pre-wrap; overflow-wrap: anywhere; }

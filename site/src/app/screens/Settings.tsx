@@ -4,7 +4,7 @@ import { languages, useAccount, useApp, useStored, type Key, type Lang, type The
 import { Card, Facts, Pills } from "../ui";
 import { InstallSteps } from "../install";
 import { whatsappNumber } from "../staff/store";
-import { teamKey, teamOf } from "../ems/model";
+import { teamKey, teamOf, useEms } from "../ems/model";
 import type { Member, Role } from "../data";
 import { quoteHref } from "../../whatsapp";
 
@@ -12,7 +12,7 @@ const kinds = ["low", "offline", "cleaning", "confirmed", "summary"] as const;
 export const isPhone = (text: string) => /^(\+?60|0)(1\d{8,9}|[3-9]\d{7,8})$/.test(text.replace(/[\s()-]/g, ""));
 
 /** The people on a company or factory account. The owner decides who they are. */
-function Team({ member, viewAs }: { member?: Member; viewAs: (id: string) => void }) {
+function Team({ member, viewAs, note, forget }: { member?: Member; viewAs: (id: string) => void; note: (action: string, values: Record<string, string>) => void; forget: (phone: string) => void }) {
   const { profile } = useAccount();
   const { t } = useApp();
   const [team, setTeam] = useStored<Member[]>(teamKey(profile.id), teamOf(profile));
@@ -21,6 +21,7 @@ function Team({ member, viewAs }: { member?: Member; viewAs: (id: string) => voi
   const [role, setRole] = useState<Role>("viewer");
   const [error, setError] = useState<Key | null>(null);
   const owner = member?.role === "owner";
+  const [leaving, setLeaving] = useState("");
 
   function add(e: React.FormEvent) {
     e.preventDefault();
@@ -28,6 +29,7 @@ function Team({ member, viewAs }: { member?: Member; viewAs: (id: string) => voi
     if (!isPhone(phone)) return setError("st.e.phone");
     if (team.some((m) => whatsappNumber(m.phone) === whatsappNumber(phone))) return setError("tm.e.taken");
     setTeam([...team, { id: `m${Date.now()}`, name: name.trim(), role, phone: phone.trim() }]);
+    note("added", { name: name.trim() });
     setName("");
     setPhone("");
     setError(null);
@@ -48,13 +50,19 @@ function Team({ member, viewAs }: { member?: Member; viewAs: (id: string) => voi
             </p>
             {owner && m.role !== "owner" ? (
               <>
-                <select aria-label={t("tm.roleOf", { name: m.name })} value={m.role} onChange={(e) => setTeam(team.map((x) => (x.id === m.id ? { ...x, role: e.target.value as Role } : x)))}>
+                <select aria-label={t("tm.roleOf", { name: m.name })} value={m.role} onChange={(e) => (setTeam(team.map((x) => (x.id === m.id ? { ...x, role: e.target.value as Role } : x))), note(`role.${e.target.value}`, { name: m.name }))}>
                   <option value="admin">{t("role.admin")}</option>
                   <option value="viewer">{t("role.viewer")}</option>
                 </select>
-                <button type="button" className="button small" aria-label={t("st.remove", { n: m.name })} onClick={() => setTeam(team.filter((x) => x.id !== m.id))}>
-                  <X size={16} aria-hidden="true" />
-                </button>
+                {leaving === m.id ? (
+                  <button type="button" className="button small primary" onClick={() => (setTeam(team.filter((x) => x.id !== m.id)), forget(m.phone), note("removed", { name: m.name }), setLeaving(""))}>
+                    {t("sf.removeSure")}
+                  </button>
+                ) : (
+                  <button type="button" className="button small" aria-label={t("st.remove", { n: m.name })} onClick={() => setLeaving(m.id)}>
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                )}
               </>
             ) : (
               <span className="chip">{t(`role.${m.role}`)}</span>
@@ -139,11 +147,15 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
   const [tnb, setTnb] = useStored(`isolar.app.${profile.id}.tnb`, "");
   const [next, setNext] = useState("");
   const [error, setError] = useState(false);
+  const may = member?.role !== "viewer";
+  const { change } = useEms(profile);
+  const note = (action: string, values: Record<string, string> = {}) => change({}, { by: member?.name ?? profile.name, action, values });
 
   function add(e: React.FormEvent) {
     e.preventDefault();
     if (!isPhone(next)) return setError(true);
     setNumbers(many ? [...numbers.filter((n) => whatsappNumber(n) !== whatsappNumber(next)), next.trim()] : [next.trim()]);
+    note("numberAdded", { phone: next.trim() });
     setNext("");
     setError(false);
   }
@@ -162,23 +174,30 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
           {numbers.map((n) => (
             <li key={n}>
               {n}
-              {numbers.length > 1 && (
-                <button type="button" aria-label={t("st.remove", { n })} onClick={() => setNumbers(numbers.filter((x) => x !== n))}>
+              {may && numbers.length > 1 && (
+                <button type="button" aria-label={t("st.remove", { n })} onClick={() => (setNumbers(numbers.filter((x) => x !== n)), note("numberRemoved", { phone: n }))}>
                   <X size={16} aria-hidden="true" />
                 </button>
               )}
             </li>
           ))}
         </ul>
-        <form className="inline" onSubmit={add} noValidate>
-          <label>
-            {t(many ? "st.add" : "st.replace")}
-            <input type="tel" value={next} onChange={(e) => (setNext(e.target.value), setError(false))} />
-          </label>
-          <button type="submit" className="button">
-            {t("st.save")}
-          </button>
-        </form>
+        {may ? (
+          <form className="inline" onSubmit={add} noValidate>
+            <label>
+              {t(many ? "st.add" : "st.replace")}
+              <input type="tel" value={next} onChange={(e) => (setNext(e.target.value), setError(false))} />
+            </label>
+            <button type="submit" className="button">
+              {t("st.save")}
+            </button>
+          </form>
+        ) : (
+          <p className="locked">
+            <Lock size={16} aria-hidden="true" />
+            {t("ems.locked")}
+          </p>
+        )}
         {error && (
           <p className="error" role="alert">
             {t("st.e.phone")}
@@ -191,7 +210,7 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
             <li key={k}>
               <label>
                 <span>{t(`al.${k}`)}</span>
-                <input type="checkbox" role="switch" checked={!off.includes(k)} onChange={(e) => setOff(e.target.checked ? off.filter((x) => x !== k) : [...off, k])} />
+                <input type="checkbox" role="switch" checked={!off.includes(k)} disabled={!may} onChange={(e) => setOff(e.target.checked ? off.filter((x) => x !== k) : [...off, k])} />
               </label>
             </li>
           ))}
@@ -212,7 +231,7 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
         </Card>
       )}
       <Refer />
-      {many && <Team member={member} viewAs={viewAs} />}
+      {many && <Team member={member} viewAs={viewAs} note={note} forget={(phone) => numbers.length > 1 && setNumbers(numbers.filter((x) => whatsappNumber(x) !== whatsappNumber(phone)))} />}
       <Card title={t("st.profile")} className="span-6">
         <Facts
           rows={[
@@ -226,7 +245,7 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
         />
         <label>
           {t("sv.account")}
-          <input inputMode="numeric" value={tnb} maxLength={14} onChange={(e) => setTnb(e.target.value.replace(/\D/g, ""))} />
+          <input inputMode="numeric" value={tnb} maxLength={14} disabled={!may} onChange={(e) => setTnb(e.target.value.replace(/\D/g, ""))} />
         </label>
       </Card>
       <Card title={t("in.title")} className="span-6">

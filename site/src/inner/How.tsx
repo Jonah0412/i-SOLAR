@@ -73,7 +73,7 @@ function Builder() {
   return (
     <section className="builder" id="builder">
       <div className="wrap">
-        <h2 data-reveal="lines">{t("hb.title")}</h2>
+        <h2 key={t("hb.title")} data-reveal="lines">{t("hb.title")}</h2>
         <div className="sizes" role="radiogroup" aria-label={t("hb.size")} onKeyDown={arrows}>
           {sizes.map((s) => (
             <button key={s} type="button" role="radio" tabIndex={!business && s === homeSize ? 0 : -1} aria-checked={!business && s === homeSize} onClick={() => (setBusiness(false), setHomeSize(s))}>
@@ -169,13 +169,14 @@ function Builder() {
 }
 
 function PriceList() {
-  const { t } = useSite();
+  const { t, lang } = useSite();
   const rows = [...sizes, 30, 50].map((kwp) => ({ kwp, price: homePrices.find((p) => p.kwp === kwp)?.price ?? systemPrice(kwp) }));
   return (
     <section className="prices wrap">
-      <h2 data-reveal="lines">{t("hb.prices")}</h2>
+      <h2 key={t("hb.prices")} data-reveal="lines">{t("hb.prices")}</h2>
       <p data-reveal="rise">
-        {t("hb.pricesNote")} {t("pk.after")}.
+        {t("hb.pricesNote")} {t("pk.after")}
+        {lang === "zh" ? "。" : "."}
       </p>
       <div className="scroll" data-reveal="rise" tabIndex={0} role="region" aria-label={t("hb.prices")}>
         <table>
@@ -236,7 +237,7 @@ export default function How() {
         items={pictures.map((picture, i) => ({ head: t(`h.s${i + 1}` as Key), text: t(`hb.d${i + 1}` as Key), picture }))}
       />
       <section className="ready wrap">
-        <h2 data-reveal="lines">{t("hb.prep")}</h2>
+        <h2 key={t("hb.prep")} data-reveal="lines">{t("hb.prep")}</h2>
         <ul data-reveal="rise">
           {(["hb.p1", "hb.p2", "hb.p3"] as const).map((key) => (
             <li key={key}>{t(key)}</li>

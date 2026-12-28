@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CalendarCheck, Check } from "lucide-react";
+import { CalendarCheck, Check, Lock } from "lucide-react";
 import settings from "../../../content/site.json";
 import { useAccount, useApp, useStored, type Key } from "../ctx";
 import { addDays } from "../data";
@@ -9,7 +9,7 @@ import { noteCancelled, useDemoData } from "../staff/store";
 export type Booking = { id: number; service: "cleaning" | "inspection" | "repair"; date: string; time: "am" | "pm"; note: string };
 const services = ["cleaning", "inspection", "repair"] as const;
 
-export default function Maintenance() {
+export default function Maintenance({ may }: { may: boolean }) {
   const account = useAccount();
   const { t, day } = useApp();
   const { profile } = account;
@@ -56,7 +56,14 @@ export default function Maintenance() {
     <div className="grid">
       <Card title={t("mt.book")} className="span-7">
         <p className={`chip ${isFree ? "good" : ""}`}>{t(isFree ? "mt.free" : "mt.paid")}</p>
+        {!may && (
+          <p className="locked">
+            <Lock size={16} aria-hidden="true" />
+            {t("ems.locked")}
+          </p>
+        )}
         <form onSubmit={book} noValidate>
+          <fieldset disabled={!may}>
           <div className="two">
             <label>
               {t("mt.service")}
@@ -93,6 +100,7 @@ export default function Maintenance() {
             <CalendarCheck size={18} aria-hidden="true" />
             {t("mt.request")}
           </button>
+          </fieldset>
         </form>
         {done && (
           <div className="sent" role="status">
@@ -121,7 +129,7 @@ export default function Maintenance() {
                         {day(j.date)}, {t(`mt.${j.time}`)} · {t(j.status === "confirmed" ? "sf.job.confirmed" : "mt.requested")}
                       </span>
                     </p>
-                    {own && (
+                    {own && may && (
                       <button type="button" className="link" onClick={() => (setBookings(bookings.filter((x) => x !== own)), setDone(null), noteCancelled(profile.id, profile.name))}>
                         {t("mt.cancel")}
                       </button>

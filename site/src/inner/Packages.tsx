@@ -20,7 +20,7 @@ export default function Packages({ only, heading }: { only?: string; heading: st
   const shown = data.packages.filter((p) => !only || p.type === only);
   return (
     <section className="packs wrap" id="packages">
-      <h2 data-reveal="lines">{heading}</h2>
+      <h2 key={heading} data-reveal="lines">{heading}</h2>
       <ul data-reveal="rise">
         {shown.map((p) => {
           const { saving, years } = workOut(p);

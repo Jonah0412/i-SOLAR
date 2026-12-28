@@ -42,7 +42,7 @@ export function PageHero({ title, lead, picture, children }: { title: string; le
       )}
       <div className="wrap words">
         {/* A long word needs a smaller size on a narrow phone. */}
-        <h1 data-reveal="lines" className={title.split(" ").some((word) => word.length > 9) ? "long" : undefined}>
+        <h1 key={title} data-reveal="lines" className={title.split(" ").some((word) => word.length > 9) ? "long" : undefined}>
           {title}
         </h1>
         {lead && (
@@ -73,7 +73,7 @@ export function Story({ title, items, numbered, dark }: { title: string; items: 
   return (
     <section className={dark ? "story dark" : "story"}>
       <div className="wrap">
-        <h2 data-reveal="lines">{title}</h2>
+        <h2 key={title} data-reveal="lines">{title}</h2>
         <div className="cols">
           <div className="held" aria-hidden="true">
             {items.map((item, i) => (

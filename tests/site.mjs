@@ -199,7 +199,7 @@ await check("language switch keeps the page and is remembered", async () => {
   await page.locator("header .languages a", { hasText: "BM" }).click();
   await page.waitForURL(base + "ms/how-to-build/");
   await page.waitForTimeout(150);
-  assert((await page.locator("main h1").textContent()) === "Cara membina", "not in Malay");
+  assert((await page.locator("main h1").textContent()) === "Cara kami pasang", "not in Malay");
   assert((await page.evaluate(() => document.documentElement.lang)) === "ms-MY", "page language not set");
   await page.goto(base);
   await page.waitForURL(base + "ms/");
@@ -209,6 +209,20 @@ await check("language switch keeps the page and is remembered", async () => {
   await page.reload();
   await ready(page);
   assert(page.url() === base, "English was not remembered");
+  await page.context().close();
+});
+
+await check("switching language redraws every heading, with motion on", async () => {
+  const page = await open({ reducedMotion: "no-preference" });
+  await go(page, "pricing/");
+  const headings = () => page.locator("main h1, main h2").evaluateAll((list) => list.map((h) => h.textContent.trim()));
+  const english = await headings();
+  await page.locator("header .languages a", { hasText: "中文" }).click();
+  await page.waitForURL(base + "zh/pricing/");
+  await page.waitForTimeout(1500);
+  const chinese = await headings();
+  const stale = chinese.filter((h) => english.includes(h));
+  assert(!stale.length, `still in English: ${stale.join(" | ")}`);
   await page.context().close();
 });
 
@@ -394,7 +408,7 @@ await check("quotation form: explains what is missing, then writes the message a
   page.on("request", (r) => !r.url().startsWith(base) && outside.push(r.url()));
   await go(page, "pricing/");
   await page.locator(".packs a.button").first().click();
-  await page.waitForURL(/quote\/\?type=home&package=small-home&bill=300$/);
+  await page.waitForURL(/quote\/\?type=home&package=small-home&bill=500$/);
   await page.waitForTimeout(300);
   assert((await page.locator("#f-system").inputValue()) === "Small home (4.8 kWp)", "package not carried over");
   await page.locator(".form button[type=submit]").click();
@@ -411,7 +425,7 @@ await check("quotation form: explains what is missing, then writes the message a
   assert(!(await page.locator('input[name="marketing"]').isChecked()), "marketing box starts ticked");
   await page.locator(".form button[type=submit]").click();
   const text = await page.locator(".sent pre").textContent();
-  for (const part of ["Test Person", "012-345 6789", "Seremban 2", "RM): 300", "Clay tile", "Small home (4.8 kWp)"]) assert(text.includes(part), `message lacks ${part}`);
+  for (const part of ["Test Person", "012-345 6789", "Seremban 2", "RM): 500", "Clay tile", "Small home (4.8 kWp)"]) assert(text.includes(part), `message lacks ${part}`);
   assert((await page.locator(".sent .big").textContent()).startsWith("This is a preview"), "does not say nothing was sent");
   assert(!outside.length, `requests left the site: ${outside.join(" ")}`);
   await page.locator(".sent button", { hasText: "Change the details" }).click();
@@ -500,7 +514,8 @@ await check("calculator: four questions one at a time, result before any contact
   const withOne = await calc.locator(".calc-answer .second, .calc-answer .none").first().innerText();
   assert(withOne !== without, "battery changed nothing");
   const link = await calc.locator("a.button").getAttribute("href");
-  assert(/type=home&bill=600&battery=1$/.test(link), link);
+  assert(/type=home&bill=600&size=[\d.]+&battery=1$/.test(link), link);
+  assert(/From RM\s[\d,]+/.test(await calc.locator(".calc-answer").innerText()), "the result shows no price");
   await page.context().close();
 });
 

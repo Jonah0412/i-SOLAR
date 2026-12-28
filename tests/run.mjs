@@ -9,6 +9,7 @@ const server = await createServer({
 });
 try {
   await server.ssrLoadModule("/tests/model.test.ts");
+  await server.ssrLoadModule("/tests/prices.test.ts");
 } finally {
   await server.close();
 }

@@ -13,6 +13,8 @@ export function JobList({ jobs, dated = true }: { jobs: Job[]; dated?: boolean }
   const { me, data, today, actions, run } = useStaff();
   const { t, day } = useApp();
   const installers = data.team.filter((s) => s.role === "installer");
+  // The visit being moved or cancelled.
+  const [asking, setAsking] = useState<{ id: string; what: "move" | "cancel"; date: string; time: Job["time"] } | null>(null);
   if (!jobs.length) return <p className="hint">{t("sf.noJobs")}</p>;
   return (
     <ul className="jobs">
@@ -29,7 +31,7 @@ export function JobList({ jobs, dated = true }: { jobs: Job[]; dated?: boolean }
                 <strong>{t(`mt.type.${j.service}`)}</strong> · {customerName(data, j.customer)}
               </p>
               <p className="hint">
-                {customer?.area}
+                {customer?.address || customer?.area}
                 {customer && (
                   <>
                     {" · "}
@@ -63,7 +65,40 @@ export function JobList({ jobs, dated = true }: { jobs: Job[]; dated?: boolean }
                     {t("sf.markDone")}
                   </button>
                 )}
+                {may.plan(me.role) && j.status !== "done" && actions.moveJob && asking?.id !== j.id && (
+                  <>
+                    <button type="button" className="link" onClick={() => setAsking({ id: j.id, what: "move", date: j.date, time: j.time })}>
+                      {t("sf.move")}
+                    </button>
+                    <button type="button" className="link" onClick={() => setAsking({ id: j.id, what: "cancel", date: j.date, time: j.time })}>
+                      {t("sf.cancelVisit")}
+                    </button>
+                  </>
+                )}
               </div>
+              {asking?.id === j.id && (
+                <div className="job-actions">
+                  {asking.what === "move" ? (
+                    <>
+                      <input type="date" aria-label={t("mt.date")} min={today} value={asking.date} onChange={(e) => setAsking({ ...asking, date: e.target.value })} />
+                      <select aria-label={t("mt.time")} value={asking.time} onChange={(e) => setAsking({ ...asking, time: e.target.value as Job["time"] })}>
+                        <option value="am">{t("mt.am")}</option>
+                        <option value="pm">{t("mt.pm")}</option>
+                      </select>
+                      <button type="button" className="button small primary" disabled={!asking.date || asking.date < today} onClick={() => run(() => actions.moveJob!(j, asking.date, asking.time)).then(() => setAsking(null))}>
+                        {t("sf.saveDate")}
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="button small primary" onClick={() => run(() => actions.cancelJob!(j)).then(() => setAsking(null))}>
+                      {t("sf.cancelSure")}
+                    </button>
+                  )}
+                  <button type="button" className="link" onClick={() => setAsking(null)}>
+                    {t("sf.keep")}
+                  </button>
+                </div>
+              )}
             </div>
           </li>
         );
@@ -91,6 +126,9 @@ export default function Bookings({ forCustomer, alertId }: { forCustomer?: strin
   const [date, setDate] = useState("");
   const [time, setTime] = useState<Job["time"]>("am");
   const [error, setError] = useState(false);
+  // The same visit booked twice is asked about before it is saved.
+  const [twice, setTwice] = useState("");
+  const [booked, setBooked] = useState("");
 
   const first = `${month}-01`;
   // Weeks start on Monday.
@@ -107,6 +145,9 @@ export default function Bookings({ forCustomer, alertId }: { forCustomer?: strin
   async function add(e: React.FormEvent) {
     e.preventDefault();
     if (!customer || !date || date < today) return setError(true);
+    const same = `${customer} ${service} ${date} ${time}`;
+    if (twice !== same && data.allJobs.some((j) => j.customer === customer && j.service === service && j.date === date && j.status !== "done")) return setTwice(same);
+    setTwice("");
     setBusy(true);
     const saved = await run(async () => (await actions.addJob({ customer, service, date, time }), true));
     setBusy(false);
@@ -114,6 +155,7 @@ export default function Bookings({ forCustomer, alertId }: { forCustomer?: strin
     if (alert && customer === alert.customer) await run(() => actions.setAlert(alert, true));
     setPicked(date);
     setMonth(date.slice(0, 7));
+    setBooked(t("sf.booked", { name: customerName(data, customer), date: day(date) }));
     setCustomer("");
     setDate("");
     setError(false);
@@ -204,8 +246,16 @@ export default function Bookings({ forCustomer, alertId }: { forCustomer?: strin
             )}
             <button type="submit" className="button primary" disabled={busy}>
               <Plus size={18} aria-hidden="true" />
-              {t("sf.addVisit")}
+              {t(twice ? "sf.addAnyway" : "sf.addVisit")}
             </button>
+            {twice && (
+              <p className="error" role="alert">
+                {t("sf.twice")}
+              </p>
+            )}
+            <p className="hint" role="status">
+              {booked}
+            </p>
           </form>
         </Card>
       )}

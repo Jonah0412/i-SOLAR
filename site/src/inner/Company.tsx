@@ -49,7 +49,7 @@ function Area() {
     <section className="area">
       <div className="wrap">
         <div>
-          <h2 data-reveal="lines">{t("ab.area")}</h2>
+          <h2 key={t("ab.area")} data-reveal="lines">{t("ab.area")}</h2>
           <p data-reveal="rise">{t("ab.areaText")}</p>
         </div>
         <ul ref={ref} aria-label={t("ab.areaList")}>
@@ -68,7 +68,7 @@ export function About() {
     <>
       <PageHero title={t("nav.about")} lead={t("page.about")} picture="crew" />
       <section className="founder wrap">
-        <h2 data-reveal="lines">{t("ab.founder")}</h2>
+        <h2 key={t("ab.founder")} data-reveal="lines">{t("ab.founder")}</h2>
         <blockquote data-reveal="rise">
           <p>{t("ab.note")}</p>
           <footer>
@@ -106,7 +106,7 @@ function Made() {
     <section className="made">
       <div className="wrap">
         <div>
-          <h2 data-reveal="lines">{t("su.made")}</h2>
+          <h2 key={t("su.made")} data-reveal="lines">{t("su.made")}</h2>
           <p data-reveal="rise">{t("su.madeText")}</p>
           <ul>
             {parts.map((part, i) => (
@@ -141,7 +141,7 @@ function Carbon() {
   const tonnes = (kwp * 1200 * 0.74) / 1000;
   return (
     <section className="carbon wrap">
-      <h2 data-reveal="lines">{t("su.co2")}</h2>
+      <h2 key={t("su.co2")} data-reveal="lines">{t("su.co2")}</h2>
       <label htmlFor="co2">
         {t("su.co2size")}: <strong>{kwp} kWp</strong>
       </label>
@@ -164,7 +164,7 @@ export function Sustainability() {
       <PageHero title={t("nav.sustainability")} lead={t("page.sustainability")} picture="recycle" />
       <Made />
       <section className="life wrap">
-        <h2 data-reveal="lines">{t("su.end")}</h2>
+        <h2 key={t("su.end")} data-reveal="lines">{t("su.end")}</h2>
         <ol ref={line}>
           {[1, 2, 3, 4].map((n) => (
             <li key={n}>

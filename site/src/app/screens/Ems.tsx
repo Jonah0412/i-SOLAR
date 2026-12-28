@@ -3,15 +3,16 @@
 // customer's system. Company and factory accounts only.
 import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, BatteryCharging, Car, Check, Cloud, CloudRain, Lock, PlugZap, Sun } from "lucide-react";
-import { useAccount, useApp, type Key } from "../ctx";
+import { useAccount, useApp, useStored, type Key } from "../ctx";
 import { sum, type Member } from "../data";
 import { Bar, Card, Pills } from "../ui";
 import { Columns, Lines } from "../charts";
 import { faulty, inverters, live, modes, share, teamOf, useEms, type Actor, type Entry, type Inverter, type Mode } from "../ems/model";
+import { readState, whatsappNumber } from "../staff/store";
 import { spans, useSeries, type Span } from "./Energy";
 import { hourName } from "./Overview";
 
-type Ask = { title: string; text: string; verb: string; run: () => void };
+type Ask = { title: string; text: string; verb: string; run: () => void; cancel?: () => void };
 const skies = { sun: Sun, cloud: Cloud, rain: CloudRain };
 
 /** "Are you sure", with the change spelled out. */
@@ -23,15 +24,16 @@ function Confirm({ ask, onClose }: { ask: Ask; onClose: () => void }) {
   }, []);
   // Closing the dialog itself hands the focus back to what opened it.
   const close = () => ref.current!.close();
+  const done = useRef(false);
   return (
-    <dialog ref={ref} className="confirm" aria-labelledby="ask-title" onClose={onClose}>
+    <dialog ref={ref} className="confirm" aria-labelledby="ask-title" onClose={() => (done.current || ask.cancel?.(), onClose())}>
       <h2 id="ask-title">{ask.title}</h2>
       <p>{ask.text}</p>
       <div className="actions">
         <button type="button" className="button" onClick={close}>
           {t("ems.cancel")}
         </button>
-        <button type="button" className="button primary" onClick={() => (ask.run(), close())}>
+        <button type="button" className="button primary" onClick={() => ((done.current = true), ask.run(), close())}>
           {ask.verb}
         </button>
       </div>
@@ -67,6 +69,9 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
   const [ev, setEv] = useState(settings.ev);
   const [limit, setLimit] = useState(settings.exportLimit);
   const [rules, setRules] = useState(settings.rules);
+  // The same list as Settings and Notifications.
+  const [numbers, setNumbers] = useStored(`isolar.app.${profile.id}.numbers`, profile.whatsapp);
+  const [to, setTo] = useState(numbers);
   const series = useSeries(account, span, site);
 
   useEffect(() => {
@@ -96,11 +101,12 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
   const chip = (s: "normal" | "check" | "offline" | "isOff") => <span className={`chip ${s === "normal" ? "good" : "warn"}`}>{t(`ems.${s}`)}</span>;
 
   /** Ask first, then save the change under this person's name and say so. */
-  const confirm = (title: string, text: string, verb: string, patch: Parameters<typeof change>[0], action: string, values?: Entry["values"]) =>
+  const confirm = (title: string, text: string, verb: string, patch: Parameters<typeof change>[0], action: string, values?: Entry["values"], cancel?: () => void) =>
     setAsk({
       title,
       text,
       verb,
+      cancel,
       run: () => {
         change(patch, { by: actor.name, action, values });
         setToast(Date.now());
@@ -131,10 +137,10 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
   }
 
   // Plain functions, not components, so that a switch keeps the keyboard focus.
-  const toggle = (id: string, what: string) => (
+  const toggle = (id: string, what: string, under = false) => (
     <span className="switch">
       {!actor.may && <Lock size={16} aria-hidden="true" />}
-      <input type="checkbox" role="switch" aria-label={what} checked={!off(id)} disabled={!actor.may} title={actor.may ? undefined : t("ems.locked")} onChange={() => flip(id)} />
+      <input type="checkbox" role="switch" aria-label={what} checked={!under && !off(id)} disabled={!actor.may || under} title={actor.may ? undefined : t("ems.locked")} onChange={() => flip(id)} />
     </span>
   );
   const locked = !actor.may && (
@@ -155,11 +161,14 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
     return t(`ems.log.${e.action}` as Key, given);
   };
 
+  const { handled } = readState();
   const active = [
     ...account.alerts
       .filter((a) => (a.type === "low" || a.type === "offline" || a.type === "cleaning") && (Date.parse(account.date) - Date.parse(a.date)) / 86_400_000 < 7)
       .filter((a) => whole || !a.site || a.site === site)
-      .map((a) => ({ key: a.id, what: t(`al.${a.type}`), where: a.site ? roof(a.site) : "", when: day(a.date) })),
+      // One that i-Solar has marked handled stays listed, and says so: the fault
+      // may not be fixed yet.
+      .map((a) => ({ key: a.id, what: t(`al.${a.type}`), where: a.site ? roof(a.site) : "", when: handled.includes(a.id) ? `${day(a.date)} · ${t("ems.handled")}` : day(a.date) })),
     ...settings.off.filter((id) => whole || label(id).site === site).map((id) => ({ key: id, what: t("ems.alertOff", { name: label(id).name }), where: roof(label(id).site), when: "" })),
   ];
 
@@ -174,7 +183,10 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
   const battery = at.battery;
   const changedBattery = mode !== settings.mode || reserve !== settings.reserve;
   const changedEv = ev.limit !== settings.ev.limit || ev.from !== settings.ev.from || ev.to !== settings.ev.to;
-  const changedRules = JSON.stringify(rules) !== JSON.stringify(settings.rules);
+  const same = (a: string, b: string) => whatsappNumber(a) === whatsappNumber(b);
+  const listed = (n: string) => to.some((x) => same(x, n));
+  const people = [...members.map((m) => ({ name: m.name, phone: m.phone })), ...[...numbers, ...to].filter((n, i, all) => all.findIndex((x) => same(x, n)) === i && !members.some((m) => same(m.phone, n))).map((n) => ({ name: "", phone: n }))];
+  const changedRules = rules.low !== settings.rules.low || rules.offline !== settings.rules.offline || to.length !== numbers.length || !numbers.every(listed);
   const time = (n: number) => new Date(n).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   return (
@@ -267,7 +279,7 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
                                   {low && k === 2 && <em>{t("ems.low")}</em>}
                                 </span>
                                 <span>{kwh(off(x) || off(i.id) ? 0 : (at.each[i.id] / Math.max(1, on)) * (low && k === 2 ? 0.4 : 1))} kW</span>
-                                {toggle(x, t("ems.switch", { name: `${name}, ${t("ems.string", { n: k + 1 })}`, site: siteName(s) }))}
+                                {toggle(x, t("ems.switch", { name: `${name}, ${t("ems.string", { n: k + 1 })}`, site: siteName(s) }), off(i.id))}
                               </li>
                             ))}
                           </ul>
@@ -302,7 +314,7 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
               type="button"
               className="button"
               disabled={!changedBattery}
-              onClick={() => confirm(t("ems.change"), t("ems.batteryText", { mode: t(`ems.mode.${mode}`), n: reserve }), t("ems.apply"), { mode, reserve }, "battery", { mode, n: reserve })}
+              onClick={() => confirm(t("ems.change"), t("ems.batteryText", { mode: t(`ems.mode.${mode}`), n: reserve }), t("ems.apply"), { mode, reserve, from: { date: account.date, hour: now, held: (battery.level * profile.battery!.kwh) } }, "battery", { mode, n: reserve }, () => (setMode(settings.mode), setReserve(settings.reserve)))}
             >
               {t("ems.apply")}
             </button>
@@ -334,6 +346,7 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
               {t("ems.evLimit", { n: ev.limit })}
               <input type="range" min={4} max={profile.ev.kw} value={ev.limit} onChange={(e) => setEv({ ...ev, limit: Number(e.target.value) })} />
             </label>
+            {ev.from === ev.to && <p className="error">{t("ems.e.hours")}</p>}
             <div className="two">
               <label>
                 {t("ems.from")}
@@ -347,8 +360,8 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
             <button
               type="button"
               className="button"
-              disabled={!changedEv || !ev.from || !ev.to}
-              onClick={() => confirm(t("ems.change"), t("ems.evText", { n: ev.limit, from: ev.from, to: ev.to }), t("ems.apply"), { ev: { ...ev, on: settings.ev.on } }, "ev", { n: ev.limit, from: ev.from, to: ev.to })}
+              disabled={!changedEv || !ev.from || !ev.to || ev.from === ev.to}
+              onClick={() => confirm(t("ems.change"), t("ems.evText", { n: ev.limit, from: ev.from, to: ev.to }), t("ems.apply"), { ev: { ...ev, on: settings.ev.on } }, "ev", { n: ev.limit, from: ev.from, to: ev.to }, () => setEv(settings.ev))}
             >
               {t("ems.apply")}
             </button>
@@ -363,11 +376,12 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
             {t("ems.limitValue", { n: num(limit) })}
             <input type="range" min={0} max={Math.round(installed)} value={limit} onChange={(e) => setLimit(Number(e.target.value))} />
           </label>
+          {limit === 0 && <p className="hint">{t("ems.limitZero")}</p>}
           <button
             type="button"
             className="button"
             disabled={limit === settings.exportLimit}
-            onClick={() => confirm(t("ems.change"), t("ems.limitText", { n: num(limit) }), t("ems.apply"), { exportLimit: limit }, "limit", { n: num(limit) })}
+            onClick={() => confirm(t("ems.change"), t("ems.limitText", { n: num(limit) }), t("ems.apply"), { exportLimit: limit }, "limit", { n: num(limit) }, () => setLimit(settings.exportLimit))}
           >
             {t("ems.apply")}
           </button>
@@ -402,6 +416,7 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
             {t("ems.lowRule", { n: rules.low })}
             <input type="range" min={30} max={95} step={5} value={rules.low} onChange={(e) => setRules({ ...rules, low: Number(e.target.value) })} />
           </label>
+          <p className="hint">{t("ems.lowNew")}</p>
           <ul className="toggles">
             <li>
               <label>
@@ -412,20 +427,38 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
           </ul>
           <p className="field-name">{t("ems.who")}</p>
           <ul className="toggles">
-            {members.map((m) => (
-              <li key={m.id}>
+            {people.map((m) => (
+              <li key={m.phone}>
                 <label>
                   <span>
-                    {m.name} <small>{m.phone}</small>
+                    {m.name || m.phone} {m.name && <small>{m.phone}</small>}
                   </span>
-                  <input type="checkbox" role="switch" checked={rules.to.includes(m.id)} onChange={(e) => setRules({ ...rules, to: e.target.checked ? [...rules.to, m.id] : rules.to.filter((x) => x !== m.id) })} />
+                  <input type="checkbox" role="switch" checked={listed(m.phone)} onChange={(e) => setTo(e.target.checked ? [...to, m.phone] : to.filter((x) => !same(x, m.phone)))} />
                 </label>
               </li>
             ))}
           </ul>
-          <button type="button" className="button" disabled={!changedRules} onClick={() => confirm(t("ems.change"), t("ems.rulesText"), t("ems.saveRules"), { rules }, "rules")}>
+          <button
+            type="button"
+            className="button"
+            disabled={!changedRules || !to.length}
+            onClick={() =>
+              setAsk({
+                title: t("ems.change"),
+                text: t("ems.rulesText"),
+                verb: t("ems.saveRules"),
+                cancel: () => (setRules(settings.rules), setTo(numbers)),
+                run: () => {
+                  setNumbers(to);
+                  change({ rules }, { by: actor.name, action: "rules" });
+                  setToast(Date.now());
+                },
+              })
+            }
+          >
             {t("ems.saveRules")}
           </button>
+          {!to.length && <p className="error">{t("ems.e.nobody")}</p>}
         </fieldset>
         {locked}
       </Card>

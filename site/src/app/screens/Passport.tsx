@@ -7,6 +7,7 @@ import { useAccount, useApp, type Key } from "../ctx";
 import { CO2, months, sum, YIELD } from "../data";
 import { Facts, Pills } from "../ui";
 import { Logo } from "../../Logo";
+import { inverters as unitsOf } from "../ems/model";
 
 function Paper({ title, children }: { title: string; children: React.ReactNode }) {
   const { t, day } = useApp();
@@ -47,7 +48,8 @@ export function Passport() {
   const size = sum(profile.sites.map((s) => s.kwp));
   const panels = Math.round((size * 1000) / 600);
   const serial = (kind: string, n: number) => `SAMPLE-${kind}-${String(n).padStart(4, "0")}`;
-  const inverters = profile.sites.length;
+  // The same inverters the EMS screen lists.
+  const inverters = unitsOf(profile).length;
   const tbc = t("pp.tbc");
   return (
     <Paper title={t("nav.passport")}>
@@ -143,7 +145,7 @@ export function Report({ kind }: { kind: "monthly" | "carbon" }) {
           <tr>
             <th scope="row">{t("rp.total")}</th>
             <td>{num(sum(list.map((m) => m.gen)))} kWh</td>
-            <td>{num(sum(list.map((m) => m.gen)) * CO2, 2)} t</td>
+            <td>{num(sum(list.map((m) => Math.round(m.gen * CO2 * 100) / 100)), 2)} t</td>
           </tr>
         </tfoot>
       </table>

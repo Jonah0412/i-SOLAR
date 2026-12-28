@@ -25,7 +25,7 @@ export default function Pricing() {
       <Packages heading={t("nav.packages")} />
       <CustomQuote title={t("pk.custom")} text={t("sf.customText")} />
       <section className="incl wrap">
-        <h2 data-reveal="lines">{t("pr.incl")}</h2>
+        <h2 key={t("pr.incl")} data-reveal="lines">{t("pr.incl")}</h2>
         <ul data-reveal="rise">
           {included.map((key) => (
             <li key={key}>{t(key)}</li>
@@ -38,7 +38,7 @@ export default function Pricing() {
       <section className="ems" id="ems">
         <div className="wrap">
           <div>
-            <h2 data-reveal="lines">{t("pr.ems.h")}</h2>
+            <h2 key={t("pr.ems.h")} data-reveal="lines">{t("pr.ems.h")}</h2>
             <p data-reveal="rise">{t("pr.ems.lead")}</p>
             {ems.free_months > 0 && <p className="free">{t("pr.ems.free")}</p>}
             <ul data-reveal="rise">

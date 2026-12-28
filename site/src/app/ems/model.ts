@@ -17,7 +17,9 @@ export type Settings = {
   ev: { on: boolean; limit: number; from: string; to: string };
   /** Most the site may send to the grid, kW. */
   exportLimit: number;
-  rules: { low: number; offline: boolean; to: string[] };
+  rules: { low: number; offline: boolean };
+  /** Where the battery stood when its settings were last changed, so that a change works from then on. */
+  from?: { date: string; hour: number; held: number };
 };
 export type Entry = { at: number; by: string; action: string; values?: Record<string, string | number> };
 type Saved = { settings: Partial<Settings>; log: Entry[] };
@@ -63,7 +65,7 @@ export const defaults = (profile: Profile): Settings => ({
   reserve: 20,
   ev: { on: false, limit: profile.ev?.kw ?? 7, from: "10:00", to: "16:00" },
   exportLimit: Math.round(sum(profile.sites.map((s) => s.kwp))),
-  rules: { low: 75, offline: true, to: teamOf(profile).filter((m) => m.role !== "viewer").map((m) => m.id) },
+  rules: { low: 75, offline: true },
 });
 
 function read(id: string): Saved {
@@ -106,6 +108,28 @@ export type Live = {
   held: number;
 };
 
+/** The battery, hour by hour: filled from spare sun, and drawn on as the chosen mode allows. */
+function store(account: Account, s: Settings): Live["battery"] {
+  const { profile, today, now, date } = account;
+  if (!profile.battery) return null;
+  const list = inverters(profile);
+  const size = profile.battery.kwh;
+  const power = size / 2;
+  const floor = (size * s.reserve) / 100;
+  const since = s.from?.date === date && s.from.hour <= now ? s.from : null;
+  let held = since ? since.held : size * 0.35;
+  let flow = 0;
+  for (let h = since ? since.hour : 0; h <= now; h++) {
+    const made = sum(list.map((i) => (today[h].gen[profile.sites.findIndex((x) => x.id === i.site)] * i.kw * share(i, s.off)) / profile.sites.find((x) => x.id === i.site)!.kwp));
+    const spare = made - today[h].use - (h === now && s.ev.on && profile.ev ? Math.min(s.ev.limit, profile.ev.kw) : 0);
+    const mayDraw = s.mode === "self" || (s.mode === "tou" && h >= 14 && h < 22);
+    flow = spare > 0 ? Math.min(spare, size - held, power) : mayDraw ? -Math.min(-spare, Math.max(0, held - floor), power) : 0;
+    // The hour of the change is already counted in where it stood.
+    if (!(since && h === since.hour)) held += flow;
+  }
+  return { level: held / size, flow };
+}
+
 export function live(account: Account, s: Settings): Live {
   const { profile, today, now } = account;
   const list = inverters(profile);
@@ -117,23 +141,7 @@ export function live(account: Account, s: Settings): Live {
   const ev = s.ev.on && profile.ev ? Math.min(s.ev.limit, profile.ev.kw) : 0;
   const used = today[now].use + ev;
 
-  // The battery, hour by hour from midnight: filled from spare sun, and drawn
-  // on as the chosen mode allows.
-  let battery: Live["battery"] = null;
-  if (profile.battery) {
-    const size = profile.battery.kwh;
-    const power = size / 2;
-    const floor = (size * s.reserve) / 100;
-    let held = Math.max(floor, size * 0.35);
-    let flow = 0;
-    for (let h = 0; h <= now; h++) {
-      const spare = sum(Object.values(at(h))) - today[h].use - (h === now ? ev : 0);
-      const mayDraw = s.mode === "self" || (s.mode === "tou" && h >= 14 && h < 22);
-      flow = spare > 0 ? Math.min(spare, size - held, power) : mayDraw ? -Math.min(-spare, Math.max(0, held - floor), power) : 0;
-      held += flow;
-    }
-    battery = { level: held / size, flow };
-  }
+  const battery = store(account, s);
 
   let grid = used - made + (battery?.flow ?? 0);
   const over = Math.max(0, -grid - s.exportLimit);

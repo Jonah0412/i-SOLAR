@@ -177,7 +177,7 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
             {screen === "ems" && company && account.profile.ems && <Ems key={member?.id} actor={actor} viewAs={{ team, value: member?.id ?? "", onChange: viewAs }} />}
             {screen === "energy" && <Energy />}
             {screen === "savings" && <Savings />}
-            {screen === "maintenance" && <Maintenance />}
+            {screen === "maintenance" && <Maintenance may={actor.may || !company} />}
             {screen === "passport" && <Passport />}
             {screen === "alerts" && <Alerts read={read} onRead={(ids) => (setRead(ids), storage.set(`isolar.app.${account.profile.id}.read`, JSON.stringify(ids)))} />}
             {screen === "settings" && <Settings onSignOut={onSignOut} to={at.extra} member={member} viewAs={viewAs} />}

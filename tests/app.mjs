@@ -474,7 +474,8 @@ await check("staff: the new customer's link signs them in to an honest waiting p
   const password = message.match(/Password: (\S+)/)[1];
   await page.evaluate(() => sessionStorage.removeItem("isolar.staff.user"));
   await page.goto(link);
-  await page.getByRole("radio", { name: "i-Solar account" }).click();
+  await page.getByLabel("Username").waitFor();
+  assert(await page.getByRole("radio", { name: "i-Solar account" }).isChecked(), "the link did not open the password tab");
   await page.locator("input[name=agree]").check();
   await page.getByLabel("Username").fill("testperson");
   await page.getByLabel("Password").fill(password);
@@ -795,7 +796,87 @@ await check("team: the owner adds and removes people", async () => {
   await card.getByRole("button", { name: "Add person" }).click();
   assert((await card.locator(".team li").count()) === 5, "not added");
   await card.getByRole("button", { name: "Remove Devi" }).click();
+  assert((await card.locator(".team li").count()) === 5, "removed without asking");
+  await card.getByRole("button", { name: "Yes, remove" }).click();
   assert((await card.locator(".team li").count()) === 4, "not removed");
+  await page.context().close();
+});
+
+await check("the sign-in page fits a phone in every language", async () => {
+  for (const lang of langs) {
+    const page = await open({ lang, viewport: { width: 390, height: 844 } });
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    const box = await page.locator("form button[type=submit]").boundingBox();
+    assert(wide <= 390 && box.x + box.width <= 390, `${lang}: ${wide}px wide, button ends at ${box.x + box.width}`);
+    await page.context().close();
+  }
+});
+
+await check("one WhatsApp list and one battery; a switched-off roof shows everywhere; viewers only look", async () => {
+  const page = await open({ who: "factory" });
+  await show(page, "settings");
+  await page.getByRole("button", { name: "Remove 012-000 0023" }).click();
+  await show(page, "ems");
+  const rules = page.locator(".card", { hasText: "Alert rules" });
+  assert(!(await rules.getByRole("switch", { name: /012-000 0023/ }).isChecked()), "a removed number still gets alerts");
+  const level = () => page.locator(".card", { hasText: "Battery mode" }).locator(".mid").innerText();
+  const before = await level();
+  await page.getByLabel(/Keep in reserve|reserve/i).fill("100");
+  await page.locator(".card", { hasText: "Battery mode" }).getByRole("button", { name: "Apply" }).click();
+  await page.locator("dialog").getByRole("button", { name: "Apply" }).click();
+  assert((await level()) === before, `the battery jumped from ${before} to ${await level()}`);
+  for (const n of [1, 2, 3]) {
+    const one = page.getByRole("switch", { name: `Inverter ${n} at Roof A`, exact: true });
+    if (!(await one.count())) continue;
+    await one.click();
+    await page.getByRole("button", { name: "Turn off" }).click();
+  }
+  const first = page.locator(".inverters > li").first();
+  await first.locator("summary").click();
+  assert(await first.locator("details input").first().isDisabled(), "a string of a switched-off inverter can be switched");
+  await show(page, "overview");
+  assert((await text(page)).includes("Switched off: Roof A"), "the overview says nothing");
+  assert((await text(page)).includes(before), "the overview shows another battery level");
+  await show(page, "ems");
+  await page.getByLabel("Demo: view as").selectOption("m4");
+  await show(page, "settings");
+  assert((await page.locator(".numbers button").count()) === 0 && (await page.locator(".card form.inline").count()) === 0, "a viewer can change the numbers");
+  await show(page, "maintenance");
+  assert(await page.locator("main form button[type=submit]").isDisabled(), "a viewer can book a visit");
+  await page.context().close();
+});
+
+await check("staff: edit a customer, change and cancel a visit, warned about booking twice", async () => {
+  const page = await staffOf("owner");
+  await show(page, "customers/factory");
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await page.getByLabel("Street address").fill("7 Jalan Sample");
+  await page.getByLabel("System size (kWp)").fill("abc");
+  await page.getByRole("button", { name: "Save" }).click();
+  assert((await text(page, ".error")).includes("must be a number"), "a size of abc was saved");
+  await page.getByLabel("System size (kWp)").fill("420");
+  await page.getByRole("button", { name: "Save" }).click();
+  assert((await text(page)).includes("7 Jalan Sample"), "the address is not shown");
+  await show(page, "bookings");
+  const form = page.locator(".card", { hasText: "New visit" });
+  const book = async () => {
+    await form.getByLabel("Customer").selectOption("home");
+    await form.getByLabel("Date").fill("2027-01-12");
+    await form.locator("button[type=submit]").click();
+  };
+  await book();
+  assert((await form.innerText()).includes("Booked Aisyah Rahman"), "nothing says it was booked");
+  await book();
+  assert((await form.innerText()).includes("already booked"), "no warning for the same visit twice");
+  const upcoming = page.locator(".card", { hasText: "All upcoming" });
+  const job = (day) => upcoming.locator(".jobs li", { hasText: day }).filter({ hasText: "Aisyah Rahman" });
+  await job("12 Jan").getByRole("button", { name: "Change date" }).click();
+  await job("12 Jan").getByLabel("Date").fill("2027-01-14");
+  await job("12 Jan").getByRole("button", { name: "Save new date" }).click();
+  assert((await job("14 Jan").count()) === 1, "not moved");
+  await job("14 Jan").getByRole("button", { name: "Cancel visit" }).click();
+  await job("14 Jan").getByRole("button", { name: "Yes, cancel this visit" }).click();
+  assert((await job("14 Jan").count()) === 0, "not cancelled");
   await page.context().close();
 });
 

@@ -60,7 +60,7 @@ export function Kinds() {
   ] as const;
   return (
     <section className="kinds-x wrap">
-      <h2 data-reveal="lines">{t("home.solutions")}</h2>
+      <h2 key={t("home.solutions")} data-reveal="lines">{t("home.solutions")}</h2>
       <ul data-reveal="rise">
         {kinds.map(([id, title, text, picture], i) => (
           <li key={id} className={i === open ? "open" : undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}>
@@ -148,7 +148,7 @@ export function Rebate() {
   return (
     <section className="rebate-x wrap">
       <div>
-        <h2 data-reveal="lines">{t("h.rebate.title")}</h2>
+        <h2 key={t("h.rebate.title")} data-reveal="lines">{t("h.rebate.title")}</h2>
         <p data-reveal="rise">{t("h.rebate.text")}</p>
       </div>
       <p className="figure">
@@ -177,7 +177,7 @@ export function Products() {
   ] as const;
   return (
     <section className="products-x wrap">
-      <h2 data-reveal="lines">{t("h.products")}</h2>
+      <h2 key={t("h.products")} data-reveal="lines">{t("h.products")}</h2>
       <ul data-reveal="rise">
         {rows.map(([Icon, name, body]) => (
           <li key={name}>
@@ -218,7 +218,7 @@ export function Questions() {
   return (
     <section className="faq-x wrap">
       <div>
-        <h2 data-reveal="lines">{t("h.faq")}</h2>
+        <h2 key={t("h.faq")} data-reveal="lines">{t("h.faq")}</h2>
         <a className="button" href={href("faq")}>
           {t("h.moreFaq")}
         </a>
@@ -244,7 +244,7 @@ export function End({ title, to }: { title?: string; to?: string }) {
   return (
     <section className="end-x" ref={ref}>
       <div className="wrap">
-        <h2 data-reveal="lines">{title ?? t("h.end")}</h2>
+        <h2 key={title ?? t("h.end")} data-reveal="lines">{title ?? t("h.end")}</h2>
         <p data-reveal="rise">{t("home.readyText")}</p>
         <a className="button on-accent" href={to ?? href("quote")}>
           {t("cta.book")}

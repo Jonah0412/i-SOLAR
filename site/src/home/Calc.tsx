@@ -97,7 +97,7 @@ export default function Calc({ initial, title }: { initial?: Segment; title?: Ke
     <section className="calc-x" id="calculator">
       <div className="wrap">
         <div className="calc-ask">
-          <h2 data-reveal="lines">{t(title ?? "h.calc.title")}</h2>
+          <h2 key={t(title ?? "h.calc.title")} data-reveal="lines">{t(title ?? "h.calc.title")}</h2>
           <p>{t("h.calc.intro")}</p>
         </div>
         <div className="calc-device">
@@ -241,6 +241,15 @@ export default function Calc({ initial, title }: { initial?: Segment; title?: Ke
                         {number(result.kwp, lang, 1)} kWp <small>{t("h.calc.panels", { n: result.panels })}</small>
                       </dd>
                     </div>
+                    <div>
+                      <dt>{t("hb.price")}</dt>
+                      <dd>
+                        {t("pk.from", { price: money(Math.round(result.price[0] / 100) * 100, 0) })}{" "}
+                        <small>
+                          {t("pk.after")} · {t("x.sample")}
+                        </small>
+                      </dd>
+                    </div>
                     <div className="long" style={{ "--n": money(round10(long), 0).length } as React.CSSProperties}>
                       <dt>{t("h.calc.long")}</dt>
                       <dd>
@@ -249,7 +258,7 @@ export default function Calc({ initial, title }: { initial?: Segment; title?: Ke
                     </div>
                   </dl>
                 )}
-                <a className="button on-accent" href={`${href("quote")}?type=${customer[kind.id]}${bill ? `&bill=${bill}` : ""}${battery ? "&battery=1" : ""}`}>
+                <a className="button on-accent" href={`${href("quote")}?type=${customer[kind.id]}${bill ? `&bill=${bill}` : ""}${worth ? `&size=${result!.kwp}` : ""}${battery ? "&battery=1" : ""}`}>
                   {t("cta.roof")}
                 </a>
                 <button type="button" className="calc-skip" onClick={() => go(0)}>
