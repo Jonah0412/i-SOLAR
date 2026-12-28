@@ -19,8 +19,8 @@ import Factory from "../screens/Factory";
 const icons = { today: LayoutGrid, customers: Users, quotes: FileText, bookings: CalendarDays, alerts: Bell, factory: Box, team: UserCog };
 
 const hashScreen = () => {
-  const [, name, arg] = location.hash.split("/");
-  return { screen: name as Screen, arg };
+  const [, name, arg, extra] = location.hash.split("/");
+  return { screen: name as Screen, arg, extra };
 };
 
 export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: () => void }) {
@@ -100,6 +100,8 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
   };
   // Up to five fit along the bottom of a phone.
   const tabs = open.length > 5 ? open.slice(0, 4) : open;
+  // What waits behind "More" is counted on its button.
+  const behind = open.slice(tabs.length).reduce((n, s) => n + (badge[s] ?? 0), 0);
 
   return (
     <StaffContext.Provider value={{ me, data, today, actions, run }}>
@@ -135,7 +137,7 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
               <LogOut size={20} />
             </button>
           </header>
-          <main id="main" tabIndex={-1} key={screen + (at.arg ?? "")}>
+          <main id="main" tabIndex={-1} key={screen + (at.arg ?? "") + (at.extra ?? "")}>
             <div className="title">
               <h1>{title}</h1>
               <p>{day(today, { weekday: "long", day: "numeric", month: "long" })}</p>
@@ -148,10 +150,10 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
             {screen === "today" && <Today />}
             {screen === "customers" && <Customers open={at.arg} />}
             {screen === "quotes" && <Quotes />}
-            {screen === "bookings" && <Bookings forCustomer={at.arg} />}
+            {screen === "bookings" && <Bookings forCustomer={at.arg} alertId={at.extra} />}
             {screen === "alerts" && <Alerts />}
             {screen === "team" && <Team />}
-            {screen === "factory" && <Factory />}
+            {screen === "factory" && <Factory staff />}
           </main>
         </div>
         <nav className="tabs" aria-label={t("x.menu")}>
@@ -160,13 +162,16 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
             <button type="button" aria-expanded={more} aria-controls="more" onClick={() => setMore(!more)}>
               {more ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
               <span>{t("x.more")}</span>
+              {behind > 0 && <b aria-label={t("sf.waiting", { n: behind })}>{behind}</b>}
             </button>
           )}
         </nav>
         {more && (
           <div className="more" id="more">
             <button type="button" className="shade" aria-label={t("x.close")} onClick={() => setMore(false)} />
-            <nav aria-label={t("x.more")}>{open.slice(4).map(link)}</nav>
+            <nav aria-label={t("x.more")} onClick={(e) => (e.target as Element).closest("a") && setMore(false)}>
+              {open.slice(4).map(link)}
+            </nav>
           </div>
         )}
       </div>

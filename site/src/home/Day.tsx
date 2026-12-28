@@ -46,7 +46,7 @@ export default function Day() {
     set("--p", p.toFixed(4));
     box.querySelector(".meter strong")!.textContent = `${kw.toFixed(1)} kW`;
     setStep(p < 0.24 ? 1 : p < 0.55 ? 2 : p < 0.78 ? 3 : 4);
-  });
+  }, "top top", "bottom bottom", "(min-height: 600px)");
 
   return (
     <section className={`day-x s${step}`} ref={ref}>
@@ -58,6 +58,7 @@ export default function Day() {
           <House time="day" lazy />
           <House time="night" lazy />
         </div>
+        <em className="illus">{t("h.illus")}</em>
         <div className="wrap day-words">
           <h2>{t("h.day.title")}</h2>
           <ol data-step={step}>

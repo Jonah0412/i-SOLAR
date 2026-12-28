@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, BatteryCharging, Building2, Factory, House, Moon, RotateCcw, Sun, SunMoon, Zap } from "lucide-react";
 import { estimate, fastest, segments, type Segment } from "../../../src/savings";
 import { useSite, type Key } from "../i18n";
-import { money, number } from "../format";
+import { amount, billLimit, money, number } from "../format";
 import { useCount } from "./scroll";
 
 const kinds: { id: Segment; label: Key; icon: typeof House; start: number; min: number; max: number; step: number }[] = [
@@ -137,13 +137,13 @@ export default function Calc({ initial, title }: { initial?: Segment; title?: Ke
                 noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (bill) go(2);
+                  if (bill && bill <= billLimit[kind.id]) go(2);
                   else setMissing(true);
                 }}
               >
                 <div className="bill">
                   <span aria-hidden="true">RM</span>
-                  <input inputMode="numeric" aria-label={t("h.calc.bill")} aria-invalid={missing || undefined} value={text} onChange={(e) => set(e.target.value.replace(/[^\d]/g, "").slice(0, 7))} />
+                  <input inputMode="decimal" aria-label={t("h.calc.bill")} aria-invalid={missing || undefined} value={text} onChange={(e) => set(amount(e.target.value))} />
                 </div>
                 <input
                   type="range"
@@ -157,7 +157,7 @@ export default function Calc({ initial, title }: { initial?: Segment; title?: Ke
                 />
                 {missing && (
                   <p className="calc-error" role="alert">
-                    {t("q.e.bill")}
+                    {bill > billLimit[kind.id] ? t("h.calc.tooBig") : t("q.e.bill")}
                   </p>
                 )}
                 <button type="submit" className="button on-accent">

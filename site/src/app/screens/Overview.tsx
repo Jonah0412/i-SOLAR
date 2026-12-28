@@ -239,7 +239,7 @@ export default function Overview() {
             </li>
             {factory && (
               <li>
-                <a href="#/settings">
+                <a href="#/settings/install">
                   <Smartphone aria-hidden="true" />
                   {t("ov.staff")}
                 </a>

@@ -1,11 +1,11 @@
 // The Solar Passport and the monthly and carbon reports. All are ordinary
 // pages with a print style, so "Save as PDF" works on every phone and computer
 // and Chinese needs no extra font.
-import React from "react";
+import React, { useState } from "react";
 import { Printer } from "lucide-react";
 import { useAccount, useApp, type Key } from "../ctx";
 import { CO2, months, sum, YIELD } from "../data";
-import { Facts } from "../ui";
+import { Facts, Pills } from "../ui";
 import { Logo } from "../../Logo";
 
 function Paper({ title, children }: { title: string; children: React.ReactNode }) {
@@ -93,6 +93,9 @@ export function Report({ kind }: { kind: "monthly" | "carbon" }) {
   const { t, num, rm, monthName } = useApp();
   const all = months(account);
   const size = sum(account.profile.sites.map((s) => s.kwp));
+  const years = [...new Set(all.map((m) => m.month.slice(0, 4)))];
+  // In early January the new year has next to nothing in it yet.
+  const [year, setYear] = useState((all[all.length - 2] ?? all[0]).month.slice(0, 4));
   if (kind === "monthly") {
     const m = all[all.length - 2] ?? all[0];
     return (
@@ -111,10 +114,14 @@ export function Report({ kind }: { kind: "monthly" | "carbon" }) {
       </Paper>
     );
   }
-  const year = account.date.slice(0, 4);
   const list = all.filter((m) => m.month.startsWith(year));
   return (
     <Paper title={t("rp.carbonTitle", { year })}>
+      {years.length > 1 && (
+        <div className="no-print">
+          <Pills label={t("en.year")} value={year} onChange={setYear} options={years.map((id) => ({ id, name: id }))} />
+        </div>
+      )}
       <table className="rows">
         <thead>
           <tr>

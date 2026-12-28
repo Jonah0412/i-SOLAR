@@ -4,6 +4,7 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import settings from "../../content/site.json";
 import packages from "../../content/packages.json";
 import { useSite, type Key } from "../i18n";
+import { amount } from "../format";
 
 type Field = "name" | "phone" | "area" | "bill" | "roof" | "type" | "system" | "message";
 type Values = Record<Field, string> & { consent: boolean; marketing: boolean };
@@ -13,7 +14,7 @@ const roofs: Key[] = ["q.roof.concrete", "q.roof.clay", "q.roof.metal", "q.roof.
 const types = { home: "h.calc.home", company: "h.calc.company", factory: "h.calc.factory" } as const;
 
 /** Malaysian mobile and fixed lines, with or without +60. */
-export const isPhone = (text: string) => /^(\+?60|0)(1\d{8,9}|[3-9]\d{7,8})$/.test(text.replace(/[\s()-]/g, ""));
+export const isPhone = (text: string) => /^(\+?60|0)(1\d{8,9}|[3-9]\d{7,8})$/.test(text.replace(/[\s().-]/g, "").replace(/^00/, "+"));
 
 function keep(v: Values) {
   try {
@@ -38,10 +39,10 @@ export default function Form({ short }: { short?: boolean }) {
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
 
-  // What the visitor already chose on another page.
-  useLayoutEffect(() => {
-    setLive(true);
-    const given = new URLSearchParams(location.search);
+  // What the visitor already chose on another page. It is kept, so that the
+  // system can be named again after a change of language.
+  const asked = useRef<URLSearchParams>(undefined);
+  const chosen = (given: URLSearchParams) => {
     const pick = packages.packages.find((p) => p.id === given.get("package"));
     const size = Number(given.get("size"));
     const system = [
@@ -51,14 +52,24 @@ export default function Form({ short }: { short?: boolean }) {
     ]
       .filter(Boolean)
       .join(" + ");
+    return system;
+  };
+  useLayoutEffect(() => {
+    setLive(true);
+    const given = (asked.current = new URLSearchParams(location.search));
+    const system = chosen(given);
     const type = given.get("type");
     setValues((v) => ({
       ...v,
-      bill: (given.get("bill") ?? "").replace(/[^\d]/g, "").slice(0, 7),
+      bill: amount(given.get("bill") ?? ""),
       type: type && type in types ? type : "",
       system,
     }));
   }, []);
+  useLayoutEffect(() => {
+    const system = asked.current && chosen(asked.current);
+    if (system) setValues((v) => ({ ...v, system }));
+  }, [lang]);
 
   const set = <K extends keyof Values>(key: K, value: Values[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
@@ -164,7 +175,7 @@ export default function Form({ short }: { short?: boolean }) {
       {!short && (
         <>
           {input("area", "q.area", { autoComplete: "address-level2" })}
-          {input("bill", "q.bill", { inputMode: "numeric", onChange: (e) => set("bill", e.target.value.replace(/[^\d]/g, "").slice(0, 7)) })}
+          {input("bill", "q.bill", { inputMode: "decimal", onChange: (e) => set("bill", amount(e.target.value)) })}
           <div className="field">
             <label htmlFor="f-roof">{t("q.roof")}</label>
             <select id="f-roof" name="roof" value={values.roof} onChange={(e) => set("roof", e.target.value)} required aria-invalid={errors.roof ? true : undefined} aria-describedby={errors.roof ? "e-roof" : undefined}>

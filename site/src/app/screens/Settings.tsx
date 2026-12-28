@@ -1,13 +1,18 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { LogOut, X } from "lucide-react";
 import { languages, useAccount, useApp, useStored, type Key, type Lang, type Theme } from "../ctx";
 import { Card, Facts, Pills } from "../ui";
 import { InstallSteps } from "../install";
+import { whatsappNumber } from "../staff/store";
 
 const kinds = ["low", "offline", "cleaning", "confirmed", "summary"] as const;
 export const isPhone = (text: string) => /^(\+?60|0)(1\d{8,9}|[3-9]\d{7,8})$/.test(text.replace(/[\s()-]/g, ""));
 
-export default function Settings({ onSignOut }: { onSignOut: () => void }) {
+export default function Settings({ onSignOut, to }: { onSignOut: () => void; to?: string }) {
+  const install = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (to === "install") install.current?.scrollIntoView({ block: "center" });
+  }, [to]);
   const account = useAccount();
   const { t, lang, setLang, theme, setTheme, day } = useApp();
   const { profile } = account;
@@ -21,7 +26,7 @@ export default function Settings({ onSignOut }: { onSignOut: () => void }) {
   function add(e: React.FormEvent) {
     e.preventDefault();
     if (!isPhone(next)) return setError(true);
-    setNumbers(many ? [...numbers.filter((n) => n !== next.trim()), next.trim()] : [next.trim()]);
+    setNumbers(many ? [...numbers.filter((n) => whatsappNumber(n) !== whatsappNumber(next)), next.trim()] : [next.trim()]);
     setNext("");
     setError(false);
   }
@@ -101,6 +106,7 @@ export default function Settings({ onSignOut }: { onSignOut: () => void }) {
         </label>
       </Card>
       <Card title={t("in.title")} className="span-6">
+        <div ref={install} />
         <InstallSteps />
         <button type="button" className="button signout" onClick={onSignOut}>
           <LogOut size={18} aria-hidden="true" />

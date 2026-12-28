@@ -416,5 +416,8 @@
   "q.nojs": "Turn on JavaScript to use this form.",
   "su.otherShare": "less than 1%",
   "sol.years": "{n} years",
-  "sol.paysAbout": "Pays for itself in about"
+  "sol.paysAbout": "Pays for itself in about",
+  "h.calc.tooBig": "That is larger than this quick estimate covers. Check the figure, or ask us for a quotation.",
+  "hb.payLong": "Over 25 years",
+  "fq.one": "1 question"
 }

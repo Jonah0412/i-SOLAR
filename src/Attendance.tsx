@@ -108,6 +108,7 @@ export default function Attendance({
 
   function csvRows() {
     const csv = [
+      ["Simulated demo data, not real records"],
       ["Date", "Site", "Staff ID", "Name", "Department", "First in", "Last punch", "Status", "Late", "Hours"],
       ...rows.map((r) => [
         date(t),

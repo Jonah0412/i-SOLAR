@@ -58,9 +58,12 @@ function NewCustomer({ quoteId }: { quoteId?: string }) {
     e.preventDefault();
     if (!name.trim() || !area.trim()) return setError("sf.e.customer");
     if (!isPhone(phone)) return setError("st.e.phone");
+    if (data.customers.some((c) => c.status !== "quoted" && whatsappNumber(c.phone) === whatsappNumber(phone))) return setError("sf.e.phoneTaken");
+    // "9,6" is nine point six; "1,200" is twelve hundred.
+    const size = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(kwp) ? kwp.replace(/,/g, "") : kwp.replace(",", ".");
     setError(null);
     setBusy(true);
-    const result = await run(() => actions.addCustomer({ name: name.trim(), segment, area: area.trim(), phone: phone.trim(), kwp: Number(kwp) || 0 }));
+    const result = await run(() => actions.addCustomer({ name: name.trim(), segment, area: area.trim(), phone: phone.trim(), kwp: Number(size) || 0 }));
     setBusy(false);
     if (result) setMade(result);
   }
@@ -102,7 +105,7 @@ function NewCustomer({ quoteId }: { quoteId?: string }) {
           </label>
           <label>
             {t("sf.size")}
-            <input inputMode="decimal" value={kwp} onChange={(e) => setKwp(e.target.value.replace(/[^\d.]/g, ""))} />
+            <input inputMode="decimal" value={kwp} onChange={(e) => setKwp(e.target.value.replace(/[^\d.,]/g, ""))} />
           </label>
         </div>
         {error && (
@@ -228,8 +231,15 @@ export default function Customers({ open }: { open?: string }) {
   if (picked) return <Detail customer={picked} />;
 
   const areas = [...new Set(data.customers.map((c) => c.area))].sort();
+  const wanted = search.trim().toLowerCase();
+  // A phone number typed without its spaces and dashes still finds its owner.
+  const digits = /^[\d\s+-]{3,}$/.test(wanted) ? wanted.replace(/\D/g, "") : "";
   const found = data.customers.filter(
-    (c) => (!type || c.segment === type) && (!status || c.status === status) && (!area || c.area === area) && (c.name + " " + c.phone).toLowerCase().includes(search.trim().toLowerCase()),
+    (c) =>
+      (!type || c.segment === type) &&
+      (!status || c.status === status) &&
+      (!area || c.area === area) &&
+      ((c.name + " " + c.phone).toLowerCase().includes(wanted) || (!!digits && c.phone.replace(/\D/g, "").includes(digits))),
   );
   const select = (label: Key, value: string, set: (v: string) => void, options: [string, string][]) => (
     <label>

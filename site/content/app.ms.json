@@ -111,7 +111,7 @@
   "sv.left": "{left} lagi, kira-kira {years} tahun pada kadar ini.",
   "sv.history": "Penjimatan mengikut bulan",
   "sv.saved": "Dijimatkan",
-  "sv.historyNote": "Bulan terkini setakat ini ada {days} hari.",
+  "sv.historyNote": "Hari yang dikira dalam bulan terkini setakat ini: {days}.",
   "sv.tnb": "Bandingkan dengan bil TNB anda",
   "sv.tnbText": "TNB tidak berkongsi bil dengan syarikat lain. Masukkan nombor akaun, atau muat naik bil dan taip jumlahnya.",
   "sv.account": "Nombor akaun TNB",
@@ -377,6 +377,15 @@
   "sf.inviteServer": "Kata laluan hanya dipaparkan sekarang. Log masuk pelanggan belum disambungkan, jadi akaun ini berfungsi selepas langkah seterusnya.",
   "nav.factory": "Kilang 3D",
   "sf.nav.factory": "Kilang 3D",
-  "fx.note": "Kilang contoh dengan bacaan simulasi. Paparan loji dalam bahasa Inggeris sahaja.",
-  "fx.full": "Buka papan pemuka kilang penuh"
+  "fx.note": "Ini contoh kilang semikonduktor dengan bacaan simulasi, bukan sistem anda, jadi angkanya berbeza. Paparan loji dalam bahasa Inggeris sahaja.",
+  "fx.full": "Buka papan pemuka kilang penuh",
+  "sf.e.phoneTaken": "Pelanggan dengan nombor telefon ini sudah ada akaun.",
+  "sf.log.custCancelled": "membatalkan lawatan mereka",
+  "sf.needsInstaller": "Perlu pemasang",
+  "sf.freed": "Lawatan yang kini tiada pemasang: {n}.",
+  "sf.onTitle": "Sistem anda sudah dipasang",
+  "sf.onText": "Bacaan anda akan dipaparkan di sini selepas pemantauan disambungkan.",
+  "mt.e.far": "Pilih tarikh dalam enam bulan akan datang.",
+  "mt.e.taken": "Sudah ada lawatan ditempah pada masa itu.",
+  "sv.lower": "Ini lebih rendah daripada jangkaan. Semak jumlah yang ditaip."
 }

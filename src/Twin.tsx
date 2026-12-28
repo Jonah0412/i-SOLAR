@@ -53,6 +53,8 @@ type Props = {
   dept: number | null;
   pick: (d: number | null) => void;
   start?: View;
+  /** The replayed moment, or null when the plant is live. */
+  onTime?: (at: number | null) => void;
 };
 export default function Twin({
   i,
@@ -62,6 +64,7 @@ export default function Twin({
   dept,
   pick,
   start = "outside",
+  onTime,
 }: Props) {
   const [flat, F] = useState(false),
     [error, E] = useState(""),
@@ -77,6 +80,11 @@ export default function Twin({
     [moving, M] = useState(
       () => !matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
+  // The page around the plant shows the same moment.
+  useEffect(() => {
+    onTime?.(at);
+    return () => onTime?.(null);
+  }, [at]);
   const stage = useRef<HTMLDivElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     control = useRef<(cmd: string, n?: number) => void>(() => {}),
@@ -382,6 +390,7 @@ export default function Twin({
     };
     el.oncontextmenu = (e) => e.preventDefault();
     el.onwheel = (e) => {
+      if (document.documentElement.classList.contains("embed")) return;
       e.preventDefault();
       control.current("zoom", Math.exp(-e.deltaY * 0.001));
     };

@@ -77,7 +77,7 @@ Still to change in the code: the customer screens (`site/src/app/data.ts`) and t
 
 - Website requests do **not** reach the staff page yet (step 3).
 - Customer accounts can be made, but customers cannot use them yet (step 4). The customer side still shows the sample accounts.
-- There is no button yet to mark a new system as active, or to delete a customer.
+- A new system becomes active when its installation is marked done. There is no button yet to delete a customer.
 - Nothing creates alerts until readings are connected.
 
 ## How to switch it on

@@ -1,5 +1,5 @@
 // Visits and installation jobs: a month to look at, a day to work through.
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useApp, type Key } from "../ctx";
 import { addDays } from "../data";
@@ -40,6 +40,7 @@ export function JobList({ jobs, dated = true }: { jobs: Job[]; dated?: boolean }
               </p>
               <div className="job-actions">
                 <span className={`chip ${j.status === "confirmed" ? "good" : ""}`}>{t(`sf.job.${j.status}` as Key)}</span>
+                {j.status === "confirmed" && !installers.some((s) => s.id === j.assignee) && <span className="chip warn">{t("sf.needsInstaller")}</span>}
                 {may.plan(me.role) && j.status !== "done" ? (
                   <select aria-label={`${t("sf.assign")}: ${customerName(data, j.customer)}`} value={j.assignee ?? ""} onChange={(e) => run(() => actions.assignJob(j, e.target.value || undefined))}>
                     <option value="">{t("sf.nobody")}</option>
@@ -71,7 +72,7 @@ export function JobList({ jobs, dated = true }: { jobs: Job[]; dated?: boolean }
   );
 }
 
-export default function Bookings({ forCustomer }: { forCustomer?: string }) {
+export default function Bookings({ forCustomer, alertId }: { forCustomer?: string; alertId?: string }) {
   const { me, data, today, actions, run } = useStaff();
   const { t, day, monthName, locale } = useApp();
   const [busy, setBusy] = useState(false);
@@ -79,7 +80,14 @@ export default function Bookings({ forCustomer }: { forCustomer?: string }) {
   const [month, setMonth] = useState(today.slice(0, 7));
   const [picked, setPicked] = useState(today);
   const [customer, setCustomer] = useState(forCustomer ?? "");
-  const [service, setService] = useState<Service>(forCustomer ? "repair" : "inspection");
+  // Arrived from an alert: the visit is for it, and booking it deals with the alert.
+  const alert = data.allAlerts.find((a) => a.id === alertId && a.customer === forCustomer && !a.handled);
+  const [service, setService] = useState<Service>(!alert ? "inspection" : alert.type === "cleaning" ? "cleaning" : "repair");
+  const formCard = useRef<HTMLDivElement>(null);
+  // On a phone the form is far below the calendar.
+  useEffect(() => {
+    if (forCustomer) formCard.current?.scrollIntoView({ block: "center" });
+  }, [forCustomer]);
   const [date, setDate] = useState("");
   const [time, setTime] = useState<Job["time"]>("am");
   const [error, setError] = useState(false);
@@ -103,6 +111,7 @@ export default function Bookings({ forCustomer }: { forCustomer?: string }) {
     const saved = await run(async () => (await actions.addJob({ customer, service, date, time }), true));
     setBusy(false);
     if (!saved) return;
+    if (alert && customer === alert.customer) await run(() => actions.setAlert(alert, true));
     setPicked(date);
     setMonth(date.slice(0, 7));
     setCustomer("");
@@ -152,6 +161,7 @@ export default function Bookings({ forCustomer }: { forCustomer?: string }) {
       </Card>
       {may.plan(me.role) && (
         <Card title={t("sf.newVisit")} className="span-5">
+          <div ref={formCard} />
           <form onSubmit={add} noValidate>
             <div className="two">
               <label>

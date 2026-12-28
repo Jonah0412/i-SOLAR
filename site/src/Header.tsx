@@ -25,7 +25,7 @@ export function Languages() {
   );
 }
 
-function ThemeToggle() {
+function ThemeToggle({ className = "theme" }: { className?: string }) {
   const { t } = useSite();
   // Unknown until the page is running in a browser.
   const [dark, setDark] = useState<boolean | null>(null);
@@ -43,7 +43,7 @@ function ThemeToggle() {
   return (
     <button
       type="button"
-      className="icon-button theme"
+      className={`icon-button ${className}`}
       title={label}
       aria-label={label}
       onClick={() => {
@@ -224,6 +224,8 @@ export default function Header() {
             ))}
           </ul>
           <div className="sheet-actions">
+            {/* The narrowest phones have no room for this in the top bar. */}
+            <ThemeToggle className="sheet-theme" />
             <a className="button primary" href={href("quote")} onClick={() => setSheet(false)}>
               {t("cta.roof")}
             </a>

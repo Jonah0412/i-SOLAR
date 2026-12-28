@@ -42,9 +42,9 @@ const web = (hosted, link) => ({
 
 for (const [i, page] of pages.entries())
   await run("web", `web/${page}.html`, "dist", i === 0, web(false, "dashboard/index.html"), true);
-await run(".", "index.html", "dist/dashboard", true, { __WEBSITE__: JSON.stringify("../index.html") });
+await run(".", "index.html", "dist/dashboard", true, { __WEBSITE__: JSON.stringify("../index.html"), __BUILDER__: JSON.stringify("../build.html") });
 if (dashboard && website) {
   await run("web", "web/index.html", "dist-preview/website", true, web(true, dashboard));
-  await run(".", "index.html", "dist-preview/dashboard", true, { __WEBSITE__: JSON.stringify(website) });
+  await run(".", "index.html", "dist-preview/dashboard", true, { __WEBSITE__: JSON.stringify(website), __BUILDER__: JSON.stringify(website.replace(/index\.html$/, "build.html")) });
 }
 console.log("built: website", pages.length, "pages, and the dashboard");

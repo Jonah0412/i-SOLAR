@@ -8,7 +8,7 @@ import { access, roles, type Login, type Role } from "./store";
 import { client } from "./server";
 
 export default function Team() {
-  const { me, data, actions, run } = useStaff();
+  const { me, data, today, actions, run } = useStaff();
   const { t, lang } = useApp();
   const [name, setName] = useState("");
   const [role, setRole] = useState<Role>("sales");
@@ -17,6 +17,9 @@ export default function Team() {
   const [error, setError] = useState<Key | null>(null);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<string | null>(null);
+  const [freed, setFreed] = useState(0);
+  // Visits still to come that this person would leave without an installer.
+  const theirs = (id: string) => data.allJobs.filter((j) => j.assignee === id && j.status !== "done" && j.date >= today).length;
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -46,7 +49,7 @@ export default function Team() {
                 </span>
               </p>
               {/* Nobody changes their own role, so there is always an owner left. */}
-              <select aria-label={`${t("sf.role")}: ${s.name}`} value={s.role} disabled={s.id === me.id} onChange={(e) => run(() => actions.setRole(s, e.target.value as Role))}>
+              <select aria-label={`${t("sf.role")}: ${s.name}`} value={s.role} disabled={s.id === me.id} onChange={(e) => (setFreed(s.role === "installer" ? theirs(s.id) : 0), run(() => actions.setRole(s, e.target.value as Role)))}>
                 {roles.map((r) => (
                   <option key={r} value={r}>
                     {t(`sf.role.${r}`)}
@@ -55,7 +58,7 @@ export default function Team() {
               </select>
               {s.id !== me.id &&
                 (asking === s.id ? (
-                  <button type="button" className="button small danger" onClick={() => run(() => actions.removeStaff(s))}>
+                  <button type="button" className="button small danger" onClick={() => (setFreed(theirs(s.id)), run(() => actions.removeStaff(s)))}>
                     {t("sf.removeSure")}
                   </button>
                 ) : (
@@ -66,6 +69,11 @@ export default function Team() {
             </li>
           ))}
         </ul>
+        {freed > 0 && (
+          <p className="problem" role="alert">
+            {t("sf.freed", { n: freed })} <a href="#/bookings">{t("sf.nav.bookings")}</a>
+          </p>
+        )}
       </Card>
       <div className="span-5 stack">
         <Card title={t("sf.addPerson")}>

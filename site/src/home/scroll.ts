@@ -15,6 +15,8 @@ export function useProgress<T extends HTMLElement>(
   update: (progress: number, box: T) => void,
   start = "top top",
   end = "bottom bottom",
+  // The section is pinned only on screens that match this.
+  when = "all",
 ) {
   const ref = useRef<T>(null);
   const latest = useRef(update);
@@ -22,11 +24,27 @@ export function useProgress<T extends HTMLElement>(
   useLayoutEffect(() => {
     const box = ref.current!;
     if (!moving()) return;
+    const screen = matchMedia(when);
+    const styled = box.getAttribute("style");
     const run = (self: ScrollTrigger) => latest.current(self.progress, box);
-    const trigger = ScrollTrigger.create({ trigger: box, start, end, onUpdate: run, onRefresh: run });
-    run(trigger);
-    return () => trigger.kill();
-  }, [start, end]);
+    let trigger: ScrollTrigger | undefined;
+    const fit = () => {
+      trigger?.kill();
+      trigger = undefined;
+      // Unpinned, the section goes back to how it looks without motion.
+      if (styled === null) box.removeAttribute("style");
+      else box.setAttribute("style", styled);
+      if (!screen.matches) return;
+      trigger = ScrollTrigger.create({ trigger: box, start, end, onUpdate: run, onRefresh: run });
+      run(trigger);
+    };
+    fit();
+    screen.addEventListener("change", fit);
+    return () => {
+      screen.removeEventListener("change", fit);
+      trigger?.kill();
+    };
+  }, [start, end, when]);
   return ref;
 }
 

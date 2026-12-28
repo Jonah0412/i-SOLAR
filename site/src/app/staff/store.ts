@@ -16,7 +16,7 @@ export const roles: Role[] = ["owner", "sales", "installer", "support"];
 /** `username` is what they sign in with: an email once there is a server. */
 export type Staff = { id: string; name: string; role: Role; username: string };
 export type Status = "active" | "installing" | "quoted";
-export type Customer = { id: string; name: string; segment: Segment; area: string; phone: string; kwp: number; status: Status; password?: string };
+export type Customer = { id: string; name: string; segment: Segment; area: string; phone: string; kwp: number; status: Status; password?: string; /** The enquiry record this account took over. */ was?: string };
 export type Login = { user: string; password: string };
 export type NewCustomer = Pick<Customer, "name" | "segment" | "area" | "phone" | "kwp">;
 export type QuoteStatus = "new" | "contacted" | "quoted" | "won" | "lost";
@@ -123,7 +123,9 @@ export const todayIso = () => iso(Date.now() + 8 * 3_600_000);
 export type Data = { team: Staff[]; log: Entry[]; customers: Customer[]; allQuotes: Quote[]; allJobs: Job[]; allAlerts: StaffAlert[] };
 
 function build(state: State, today: string): Data {
-  const customers = [...(seed.customers as Customer[]), ...state.added];
+  // An account made for someone already on the list takes their place.
+  const replaced = new Map(state.added.filter((c) => c.was).map((c) => [c.was!, c.id]));
+  const listed = [...(seed.customers as Customer[]).filter((c) => !replaced.has(c.id)), ...state.added];
   const web = parse<Omit<Quote, "status" | "web">[]>(storage.get(QUOTES_KEY), []).map((q) => ({ ...q, status: "new" as const, web: true }));
   const sample = seed.quotes.map(({ daysAgo, ...q }) => ({ ...q, date: addDays(today, -daysAgo) }) as Quote);
   const allQuotes = [...web, ...sample].map((q) => ({ ...q, ...state.quotes[q.id] })).sort((a, b) => b.date.localeCompare(a.date));
@@ -136,7 +138,7 @@ function build(state: State, today: string): Data {
     ),
   );
   const allJobs = [...planned, ...asked, ...state.newJobs]
-    .map((j) => ({ ...j, ...state.jobs[j.id] }))
+    .map((j) => ({ ...j, ...state.jobs[j.id], customer: replaced.get(j.customer) ?? j.customer }))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
   const fromAccounts = (["home", "company", "factory"] as Id[]).flatMap((id) =>
@@ -148,15 +150,22 @@ function build(state: State, today: string): Data {
     .map((a) => ({ ...a, handled: state.handled.includes(a.id) }))
     .sort((a, b) => b.date.localeCompare(a.date));
 
+  // A finished installation switches the system on.
+  const installed = new Set(allJobs.filter((j) => j.service === "install" && j.status === "done").map((j) => j.customer));
+  const customers = listed.map((c): Customer => (c.status === "installing" && installed.has(c.id) ? { ...c, status: "active" } : c));
+
   return { team: state.team, log: state.log, customers, allQuotes, allJobs, allAlerts };
 }
 
 /** Reads the latest records, changes them, saves them and notes who did it. */
-function change(who: string, area: Area, action: string, what: string, edit: (s: State) => Partial<State>) {
+function change(who: string, area: Area, action: string, what: string, edit: (s: State) => Partial<State>, name?: string) {
   const state = readState();
-  storage.set(KEY, JSON.stringify({ ...state, ...edit(state), log: [{ at: Date.now(), who, by: state.team.find((s) => s.id === who)?.name, area, action, what }, ...state.log].slice(0, 40) }));
+  storage.set(KEY, JSON.stringify({ ...state, ...edit(state), log: [{ at: Date.now(), who, by: name ?? state.team.find((s) => s.id === who)?.name, area, action, what }, ...state.log].slice(0, 40) }));
   listeners.forEach((f) => f());
 }
+
+/** A customer took back a visit: the staff should hear of it. */
+export const noteCancelled = (id: string, name: string) => change(id, "bookings", "sf.log.custCancelled", "", () => ({}), name);
 
 function demoActions(me: string, data: Data): Actions {
   const customer = (id: string) => data.customers.find((c) => c.id === id)?.name ?? id;
@@ -183,10 +192,12 @@ function demoActions(me: string, data: Data): Actions {
       change(me, "alerts", handled ? "sf.log.handled" : "sf.log.reopened", customer(a.customer), (s) => ({ handled: handled ? [...s.handled, a.id] : s.handled.filter((x) => x !== a.id) }));
     },
     async addCustomer(input) {
-      const id = username(input.name, [...data.customers.map((c) => c.id), ...data.team.map((s) => s.username)]);
+      // A name with no Latin letters gets a username from the phone number instead.
+      const id = username(input.name, [...data.customers.map((c) => c.id), ...data.team.map((s) => s.username)], "c" + input.phone.replace(/\D/g, "").slice(-4));
+      const was = data.customers.find((c) => c.status === "quoted" && whatsappNumber(c.phone) === whatsappNumber(input.phone))?.id;
       // A temporary password from the browser's own random numbers.
       const password = Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => "abcdefghjkmnpqrstuvwxyz23456789"[n % 31]).join("");
-      const made: Customer = { ...input, id, status: "installing", password };
+      const made: Customer = { ...input, id, status: "installing", password, was };
       change(me, "customers", "sf.log.customer", made.name, (s) => ({ added: [...s.added, made] }));
       return { customer: made, login: { user: id, password } };
     },
@@ -218,8 +229,8 @@ export function useDemoData(me = "") {
 }
 
 /** A new sign-in name that nobody else has. */
-export function username(name: string, taken: string[]) {
-  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 12) || "user";
+export function username(name: string, taken: string[], fallback = "user") {
+  const base = name.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 12) || fallback;
   let out = base;
   for (let n = 2; taken.includes(out); n++) out = base + n;
   return out;

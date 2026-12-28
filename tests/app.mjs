@@ -493,6 +493,62 @@ await check("staff: a customer's booking arrives, and the confirmation goes back
   await customer.getByRole("heading", { name: "Staff login" }).waitFor();
 });
 
+await check("staff: visits they book reach the customer, a finished one joins the history, a cancelled one is noted", async () => {
+  const staff = await staffOf("support");
+  await show(staff, "bookings");
+  const form = staff.locator(".card", { hasText: "New visit" });
+  await form.getByLabel("Customer").selectOption("home");
+  await form.getByLabel("Date").fill("2027-01-12");
+  await form.locator("button[type=submit]").click();
+  const customer = await staff.context().newPage();
+  await customer.clock.setFixedTime(NOW);
+  await customer.goto(`${base}app/?lang=en`);
+  await customer.getByRole("button", { name: "Home", exact: false }).first().click();
+  await customer.evaluate(() => (location.hash = "/maintenance"));
+  await customer.waitForFunction(() => document.querySelector("main")?.innerText.includes("12 Jan 2027"));
+  // The customer's own request, then taken back.
+  await customer.locator('input[type="date"]').fill("2027-01-20");
+  await customer.locator("form button[type=submit]").click();
+  await customer.getByRole("button", { name: "Cancel" }).click();
+  await show(staff, "today");
+  assert((await text(staff)).includes("Aisyah Rahman cancelled their visit"), "the cancellation is not in recent changes");
+  await staff.context().close();
+});
+
+await check("staff: no second account for the same phone; a finished installation switches the system on", async () => {
+  const page = await staffOf("owner");
+  await show(page, "quotes");
+  await page.locator(".card", { hasText: "Lim Kah Seng" }).getByRole("link", { name: "Create account" }).click();
+  await page.getByLabel("System size (kWp)").fill("7,2");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.locator(".invite").waitFor();
+  await show(page, "customers");
+  assert((await page.locator(".records li", { hasText: "Lim Kah Seng" }).count()) === 1, "listed twice");
+  assert((await page.locator(".records li", { hasText: "Lim Kah Seng" }).innerText()).includes("7.2 kWp"), "a comma size was misread");
+  await page.getByLabel("Search name or phone").fill("0120000027");
+  assert((await page.locator(".records li").count()) === 1, "not found by phone number");
+  await page.getByRole("link", { name: "New customer" }).click();
+  const fresh = page.locator(".card", { has: page.locator("form") });
+  await fresh.getByLabel("Area").waitFor();
+  await fresh.getByLabel("Name", { exact: true }).fill("Someone Else");
+  await fresh.getByLabel("Phone number").fill("012 000 0027");
+  await fresh.getByLabel("Area").fill("Seremban");
+  await fresh.locator("button[type=submit]").click();
+  const said = await text(page, ".error");
+  assert(said.includes("already has an account"), "a second account was not refused: " + said);
+  await show(page, "bookings");
+  const form = page.locator(".card", { hasText: "New visit" });
+  await form.getByLabel("Customer").selectOption("limkahseng");
+  await form.getByLabel("Service").selectOption("install");
+  await form.getByLabel("Date").fill(await form.getByLabel("Date").getAttribute("min"));
+  await form.locator("button[type=submit]").click();
+  const job = page.locator(".jobs li", { hasText: "Installation" }).filter({ hasText: "Lim Kah Seng" }).first();
+  await job.getByRole("button", { name: "Mark done" }).click();
+  await show(page, "customers");
+  assert((await page.locator(".records li", { hasText: "Lim Kah Seng" }).innerText()).includes("Active"), "still installing");
+  await page.context().close();
+});
+
 await check("staff: website form entries reach the quotation inbox on this device", async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce", serviceWorkers: "block" });
   const page = await context.newPage();

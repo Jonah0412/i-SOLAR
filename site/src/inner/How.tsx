@@ -3,7 +3,7 @@ import React, { useCallback, useId, useState } from "react";
 import { BatteryCharging, PlugZap } from "lucide-react";
 import { assume, batteryPrice, estimate, homePrices, systemPrice, type Range } from "../../../src/savings";
 import { useSite, type Key } from "../i18n";
-import { money, number } from "../format";
+import { amount, billLimit, money, number } from "../format";
 import { End } from "../home/Sections";
 import { useCount } from "../home/scroll";
 import { PageHero, Story, type PictureName } from "./parts";
@@ -37,6 +37,16 @@ function Money({ value }: { value: number }) {
   return <span ref={useCount(value, format)}>{format(value)}</span>;
 }
 
+function arrows(e: React.KeyboardEvent<HTMLDivElement>) {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=radio]")];
+  const next = all[(all.indexOf(document.activeElement as HTMLButtonElement) + step + all.length) % all.length];
+  next.focus();
+  next.click();
+}
+
 function Builder() {
   const { t, href, lang } = useSite();
   const id = useId();
@@ -49,7 +59,8 @@ function Builder() {
   const [ev, setEv] = useState(false);
 
   const text = business ? bizBill : homeBill;
-  const bill = Math.min(1_000_000, Math.max(0, Number(text) || 0));
+  const limit = billLimit[business ? "Business" : "Home"];
+  const bill = Math.min(limit, Math.max(0, Number(text) || 0));
   const kwp = business ? bizSize : homeSize;
   const r = estimate({ segment: business ? "Business" : "Home", bill, kwp, battery });
   const after = Math.max(0, r.billAfter);
@@ -62,14 +73,14 @@ function Builder() {
     <section className="builder" id="builder">
       <div className="wrap">
         <h2 data-reveal="lines">{t("hb.title")}</h2>
-        <div className="sizes" role="radiogroup" aria-label={t("hb.size")}>
+        <div className="sizes" role="radiogroup" aria-label={t("hb.size")} onKeyDown={arrows}>
           {sizes.map((s) => (
-            <button key={s} type="button" role="radio" aria-checked={!business && s === homeSize} onClick={() => (setBusiness(false), setHomeSize(s))}>
+            <button key={s} type="button" role="radio" tabIndex={!business && s === homeSize ? 0 : -1} aria-checked={!business && s === homeSize} onClick={() => (setBusiness(false), setHomeSize(s))}>
               {s}
               <small>kWp</small>
             </button>
           ))}
-          <button type="button" role="radio" aria-checked={business} onClick={() => setBusiness(true)}>
+          <button type="button" role="radio" tabIndex={business ? 0 : -1} aria-checked={business} onClick={() => setBusiness(true)}>
             {t("hb.more")}
           </button>
         </div>
@@ -91,9 +102,9 @@ function Builder() {
             <input
               id={`${id}-bill`}
               className="billbox"
-              inputMode="numeric"
+              inputMode="decimal"
               value={text}
-              onChange={(e) => (business ? setBizBill : setHomeBill)(e.target.value.replace(/[^\d]/g, "").slice(0, 7))}
+              onChange={(e) => (business ? setBizBill : setHomeBill)(amount(e.target.value))}
             />
             <div className="bars" aria-live="polite">
               <div>
@@ -135,13 +146,14 @@ function Builder() {
           </div>
           <div>
             <dt>{t("hb.payback")}</dt>
-            <dd>{r.savings ? t("h.calc.years", { a: number(r.payback[0], lang, 1), b: number(r.payback[1], lang, 1) }) : "–"}</dd>
+            <dd>{!r.savings ? "–" : r.payback[0] > 25 ? t("hb.payLong") : t("h.calc.years", { a: number(r.payback[0], lang, 1), b: number(r.payback[1], lang, 1) })}</dd>
           </div>
           <div>
             <dt>{t("hb.roof")}</dt>
             <dd>{number(r.roof, lang)} m²</dd>
           </div>
         </dl>
+        {Number(text) > limit && <p className="note warn">{t("h.calc.tooBig")}</p>}
         {wasted && <p className="note warn">{t("hb.over")}</p>}
         <p className="end">
           <a className="button on-accent" href={quote}>

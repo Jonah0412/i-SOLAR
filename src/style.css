@@ -3692,3 +3692,54 @@ aside.with-dept {
 .embed .top > :not(.sites-switch) { display: none; }
 .embed .top { margin-left: 0; padding: 8px 10px; justify-content: flex-start; }
 .embed main { margin-left: 0; padding: 0 10px 10px; }
+
+/* The smallest phones: the view buttons wrap, so that none is cut off. */
+@media (max-width: 430px) {
+  .twin header {
+    height: auto;
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+}
+
+/* Inside the app the page is as tall as what it holds: nothing sized by the window. */
+html.embed,
+.embed body,
+.embed #root,
+.embed main {
+  height: auto;
+  min-height: 0;
+}
+.embed .workspace,
+.embed .twin {
+  height: auto;
+}
+.embed .stage {
+  flex: none;
+  height: 480px;
+}
+@media (max-width: 700px) {
+  .embed .stage {
+    height: 360px;
+  }
+}
+/* The links to the website and back to the app, in the side menu. */
+nav a.website {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  font: inherit;
+}
+nav a.website svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+nav a.website:hover {
+  background: var(--inset);
+}

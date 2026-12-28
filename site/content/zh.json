@@ -416,5 +416,8 @@
   "q.nojs": "请启用 JavaScript 以使用此表单。",
   "su.otherShare": "不足 1%",
   "sol.years": "{n} 年",
-  "sol.paysAbout": "回本时间约"
+  "sol.paysAbout": "回本时间约",
+  "h.calc.tooBig": "此金额超出快速估算的范围。请核对数字，或向我们索取报价。",
+  "hb.payLong": "超过 25 年",
+  "fq.one": "1 个问题"
 }

@@ -257,6 +257,17 @@ begin
 end $$;
 create trigger check_job before insert or update on public.jobs for each row execute function private.check_job();
 
+-- A finished installation means the system is on.
+create function private.switch_on() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.service = 'install' and new.status = 'done' then
+    update public.customers set status = 'active' where id = new.customer_id and status = 'installing';
+  end if;
+  return new;
+end $$;
+create trigger switch_on after insert or update on public.jobs for each row execute function private.switch_on();
+
 create function private.check_quote() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin

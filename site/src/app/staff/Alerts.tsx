@@ -22,7 +22,7 @@ export default function Alerts() {
         <Icon aria-hidden="true" />
         <div>
           <p>
-            <strong>{t(`al.${a.type}` as Key)}</strong> · {customerName(data, a.customer)}
+            <strong>{t(`al.${a.type}` as Key)}</strong> <span>{customerName(data, a.customer)}</span>
           </p>
           <p className="hint">
             {[customer?.area, a.site && siteName({ id: a.site, name: a.site }), day(a.date)].filter(Boolean).join(" · ")}
@@ -30,7 +30,7 @@ export default function Alerts() {
           {may.alerts(me.role) && (
             <p className="job-actions">
               {!a.handled && (
-                <a className="button small primary" href={`#/bookings/${a.customer}`}>
+                <a className="button small primary" href={`#/bookings/${a.customer}/${a.id}`}>
                   {t("sf.bookVisit")}
                 </a>
               )}

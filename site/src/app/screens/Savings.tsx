@@ -93,7 +93,7 @@ export default function Savings() {
         {paid > 0 && (
           <p className="verdict" role="status">
             {t("sv.compare", { paid: rm(paid), expected: rm(expected), before: rm(profile.bill) })}{" "}
-            <strong>{t(paid <= expected * 1.15 ? "sv.inLine" : "sv.higher")}</strong>
+            <strong>{t(paid < expected * 0.5 ? "sv.lower" : paid <= expected * 1.15 ? "sv.inLine" : "sv.higher")}</strong>
           </p>
         )}
         <p className="hint">{t("sv.private")}</p>

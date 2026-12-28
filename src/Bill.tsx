@@ -128,6 +128,7 @@ export default function Bill({
 
   function halfHours() {
     const rows = [
+      ["Simulated demo data, not real meter readings"],
       ["Half hour from", "Peak window", "Load kW", "After solar kW", "Grid kW"],
       ...blocks
         .filter((b) => b.hours === 0.5)
@@ -266,7 +267,7 @@ export default function Bill({
           unit="kW"
           mark={peaks.indexOf(Math.max(...peaks))}
         />
-        <p>The dark column sets this month's demand charges.</p>
+        <p>The highlighted column sets this month's demand charges.</p>
       </section>
       <section className="block">
         <header>Energy Efficiency and Conservation Act 2024</header>

@@ -83,7 +83,7 @@ export function shopBill(kwh: number): Lines {
 export function kwhFor(bill: number, of: (kwh: number) => Lines) {
   if (bill <= 0) return 0;
   let low = 0,
-    high = 1e6;
+    high = 1e8;
   for (let i = 0; i < 60; i++) {
     const mid = (low + high) / 2;
     if (of(mid).total < bill) low = mid;

@@ -416,5 +416,8 @@
   "q.nojs": "Hidupkan JavaScript untuk menggunakan borang ini.",
   "su.otherShare": "kurang daripada 1%",
   "sol.years": "{n} tahun",
-  "sol.paysAbout": "Pulang modal dalam kira-kira"
+  "sol.paysAbout": "Pulang modal dalam kira-kira",
+  "h.calc.tooBig": "Jumlah ini melebihi had anggaran ringkas ini. Semak angkanya, atau minta sebut harga daripada kami.",
+  "hb.payLong": "Lebih 25 tahun",
+  "fq.one": "1 soalan"
 }

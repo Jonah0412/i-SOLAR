@@ -19,7 +19,7 @@ import Settings from "./screens/Settings";
 import Factory from "./screens/Factory";
 import { InstallHint } from "./install";
 import StaffShell from "./staff/Shell";
-import { readState } from "./staff/store";
+import { readState, useDemoData } from "./staff/store";
 import { client, signOut as signOutServer } from "./staff/server";
 
 const screens = [
@@ -165,7 +165,7 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
             {screen === "maintenance" && <Maintenance />}
             {screen === "passport" && <Passport />}
             {screen === "alerts" && <Alerts read={read} onRead={(ids) => (setRead(ids), storage.set(`isolar.app.${account.profile.id}.read`, JSON.stringify(ids)))} />}
-            {screen === "settings" && <Settings onSignOut={onSignOut} />}
+            {screen === "settings" && <Settings onSignOut={onSignOut} to={at.extra} />}
             {screen === "factory" && <Factory />}
             {screen === "report" && <Report kind={at.extra === "carbon" ? "carbon" : "monthly"} />}
           </main>
@@ -180,7 +180,7 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
         {more && (
           <div className="more" id="more">
             <button type="button" className="shade" aria-label={t("x.close")} onClick={() => setMore(false)} />
-            <nav aria-label={t("x.more")}>
+            <nav aria-label={t("x.more")} onClick={(e) => (e.target as Element).closest("a") && setMore(false)}>
               {mine.slice(4).map(link)}
               {company && (
                 <>
@@ -226,15 +226,17 @@ const tab = {
 };
 
 /** An account made before the system is installed has nothing to show yet. */
-function Waiting({ name, onSignOut }: { name: string; onSignOut: () => void }) {
+function Waiting({ id, name, onSignOut }: { id: string; name: string; onSignOut: () => void }) {
   const { t } = useApp();
+  // Staff have marked the installation done, but no readings are connected yet.
+  const installed = useDemoData().data.customers.find((c) => c.id === id)?.status === "active";
   return (
     <main id="main" className="waiting">
       <Switches />
       <Logo />
-      <h1>{t("sf.waitTitle")}</h1>
+      <h1>{t(installed ? "sf.onTitle" : "sf.waitTitle")}</h1>
       <p>
-        {name} · {t("sf.waitText")}
+        {name} · {t(installed ? "sf.onText" : "sf.waitText")}
       </p>
       <button type="button" className="button" onClick={onSignOut}>
         {t("st.signOut")}
@@ -262,12 +264,23 @@ function Root() {
   });
   // With a server the sign-in is kept by its library, and read below.
   // undefined: not looked yet.
-  const [staff, setStaff] = useState<string | null | undefined>(() => (client ? undefined : tab.get()));
+  const [staff, setStaff] = useState<string | null | undefined>(() => {
+    if (client) return undefined;
+    // A customer's invite link opened in a staff tab is for the customer.
+    if (given.has("invite") && !given.has("staff")) tab.set(null);
+    return tab.get();
+  });
   const [staffDoor, setStaffDoor] = useState(() => given.has("staff"));
   const [account, setAccount] = useState<Account | null>(null);
 
   const setLang = useCallback((l: Lang) => {
     storage.set("isolar.lang", l);
+    // A language in the address must not undo the choice on the next reload.
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.delete("lang");
+      history.replaceState(history.state, "", url);
+    }
     setLangState(l);
   }, []);
   const setTheme = useCallback((v: Theme) => {
@@ -346,7 +359,7 @@ function Root() {
       ) : staffDoor || !who ? (
         <Login invite={given.get("invite")} onSignIn={signIn} staffDoor={staffDoor} onStaffDoor={setStaffDoor} onStaff={signInStaff} />
       ) : made(who) ? (
-        <Waiting name={made(who)!.name} onSignOut={signOut} />
+        <Waiting id={who} name={made(who)!.name} onSignOut={signOut} />
       ) : account?.profile.id === who ? (
         <Shell account={account} onSignOut={signOut} />
       ) : (

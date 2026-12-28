@@ -111,7 +111,7 @@
   "sv.left": "{left} to go, about {years} years at this rate.",
   "sv.history": "Savings by month",
   "sv.saved": "Saved",
-  "sv.historyNote": "The latest month has {days} days so far.",
+  "sv.historyNote": "Days counted in the latest month so far: {days}.",
   "sv.tnb": "Compare with your TNB bill",
   "sv.tnbText": "TNB does not share bills with other companies. Add your account number, or upload a bill and type the amount on it.",
   "sv.account": "TNB account number",
@@ -377,6 +377,15 @@
   "sf.inviteServer": "The password is shown only now. Customer sign-in is not connected yet, so this account works after the next step.",
   "nav.factory": "3D factory",
   "sf.nav.factory": "3D factory",
-  "fx.note": "Sample factory with simulated readings. The plant view is in English only.",
-  "fx.full": "Open the full factory dashboard"
+  "fx.note": "This is an example semiconductor factory with simulated readings, not your own system, so its figures differ from yours. The plant view is in English only.",
+  "fx.full": "Open the full factory dashboard",
+  "sf.e.phoneTaken": "A customer with this phone number already has an account.",
+  "sf.log.custCancelled": "cancelled their visit",
+  "sf.needsInstaller": "Needs an installer",
+  "sf.freed": "Visits now without an installer: {n}.",
+  "sf.onTitle": "Your system is installed",
+  "sf.onText": "Your readings will appear here once monitoring is connected.",
+  "mt.e.far": "Choose a date within the next six months.",
+  "mt.e.taken": "A visit is already booked for that time.",
+  "sv.lower": "That is lower than expected. Check the amount you typed."
 }

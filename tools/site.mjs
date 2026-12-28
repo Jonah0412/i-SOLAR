@@ -62,7 +62,7 @@ await build({
   root: resolve("."),
   base: "./",
   publicDir: false,
-  define: { __WEBSITE__: JSON.stringify("../index.html") },
+  define: { __WEBSITE__: JSON.stringify("../index.html"), __BUILDER__: JSON.stringify("../how-to-build/index.html") },
   plugins: [viteSingleFile()],
   build: {
     outDir: resolve(out, "factory"),

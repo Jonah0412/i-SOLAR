@@ -111,7 +111,7 @@
   "sv.left": "还差 {left}，按目前速度约需 {years} 年。",
   "sv.history": "每月节省",
   "sv.saved": "节省",
-  "sv.historyNote": "最近一个月目前统计了 {days} 天。",
+  "sv.historyNote": "最近一个月目前统计天数：{days}。",
   "sv.tnb": "对照您的 TNB 账单",
   "sv.tnbText": "TNB 不向其他公司开放账单。请填写账户号码，或上传账单并输入账单金额。",
   "sv.account": "TNB 账户号码",
@@ -377,6 +377,15 @@
   "sf.inviteServer": "密码只显示这一次。客户端登录尚未接通，此账户要到下一步完成后才能使用。",
   "nav.factory": "3D 工厂",
   "sf.nav.factory": "3D 工厂",
-  "fx.note": "示例工厂，读数为模拟数据。厂房视图目前只有英文。",
-  "fx.full": "打开完整的工厂仪表板"
+  "fx.note": "这是一个使用模拟数据的示例半导体工厂，并非您的系统，因此数字与您的不同。厂区画面仅提供英文。",
+  "fx.full": "打开完整的工厂仪表板",
+  "sf.e.phoneTaken": "这个电话号码的客户已经有账户。",
+  "sf.log.custCancelled": "取消了上门服务",
+  "sf.needsInstaller": "需要安排安装员",
+  "sf.freed": "现在没有安装员的上门安排：{n} 个。",
+  "sf.onTitle": "您的系统已安装",
+  "sf.onText": "监控接通后，您的数据会显示在这里。",
+  "mt.e.far": "请选择六个月以内的日期。",
+  "mt.e.taken": "该时段已经预约了上门服务。",
+  "sv.lower": "低于预期，请核对您输入的金额。"
 }

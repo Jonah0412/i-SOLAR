@@ -55,6 +55,8 @@ main.inner article .hero-in h1 { font-size: clamp(2.2rem, min(6vw, 10svh), 5.4re
 .compare td { font-size: clamp(1.1rem, 2vw, 1.6rem); font-weight: 750; }
 .compare .quiet { margin-top: 16px; }
 @media (max-width: 599px) { .compare th, .compare td { padding-right: 10px; font-size: 0.9rem; } }
+/* The narrowest phones: all three columns still fit without scrolling sideways. */
+@media (max-width: 359px) { .compare th, .compare td { padding-right: 5px; font-size: 0.76rem; } }
 
 /* What you get */
 .get { padding-block: clamp(64px, 9vw, 120px); }

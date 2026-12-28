@@ -46,6 +46,7 @@ import {
   Scale,
   Presentation,
   Building2,
+  ArrowLeft,
 } from "lucide-react";
 import Attendance from "./Attendance";
 import type { Punch } from "./attendance";
@@ -86,6 +87,7 @@ import Solar from "./Solar";
 import "./style.css";
 
 declare const __WEBSITE__: string;
+declare const __BUILDER__: string;
 const pages = [
   "Overview",
   "Sites",
@@ -221,6 +223,8 @@ function Mix({ entries: all }: { entries: [string, number][] }) {
 }
 // "#embed-light" or "#embed-dark": the plant view alone, inside the i-Solar app.
 const embed = /^#embed-(light|dark)$/.exec(location.hash)?.[1];
+// Opened from inside the app: offer the way back, which an installed app needs.
+const from = /^#from-(app|staff)$/.exec(location.hash)?.[1];
 
 function App() {
   const [prefs, P] = useState<typeof defaults>(() => {
@@ -254,7 +258,8 @@ function App() {
     [machine, V] = useState("All equipment"),
     [ackFilter, W] = useState("All events"),
     [saved, Y] = useState(true),
-    [finding, K] = useState(false);
+    [finding, K] = useState(false),
+    [replay, setReplay] = useState<number | null>(null);
   useEffect(() => {
     document.documentElement.dataset.theme = prefs.theme;
   }, [prefs.theme]);
@@ -284,6 +289,7 @@ function App() {
         (e.target as HTMLElement).tagName,
       );
       if (
+        !embed &&
         (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
           (e.key === "/" && !typing))
       ) {
@@ -318,6 +324,9 @@ function App() {
     pick(d);
   }
   function go(p: number, i = site) {
+    if (embed && p !== 2) return;
+    // The badge counts every site, so the list opens on every site.
+    if (p === 5) J("All sites");
     S(i);
     H(p);
     N(false);
@@ -486,9 +495,10 @@ function App() {
       </div>
     );
   }
+  const shown = replay ?? t;
   const workspace = (
     <>
-      <DeptLine site={site} t={t} selected={dept} pick={pick} />
+      <DeptLine site={site} t={shown} selected={dept} pick={pick} />
       <div className="filters">
         <button className="outline" onClick={() => L(!left)} aria-pressed={left}>
           <PanelLeft />
@@ -558,13 +568,14 @@ function App() {
           dept={dept}
           pick={pick}
           start="inside"
+          onTime={setReplay}
         />
         {right && dept !== null && (
           <aside className="with-dept">
             <DeptCard
               site={site}
               d={dept}
-              t={t}
+              t={shown}
               rate={rate}
               pick={pick}
               choose={choose}
@@ -653,9 +664,17 @@ function App() {
         scoped.filter((m) => m.solar),
         (m) => energy(m, t, r),
       );
-    const rows = groups.map(
-      (m) => [sites[m.i], m.name, energy(m, t, r)] as const,
-    );
+    // Highest first.
+    const rows = groups
+      .map(
+        (m) =>
+          [
+            sites[m.i],
+            m.status === "Offline" ? m.name + " (offline, no readings)" : m.name,
+            energy(m, t, r),
+          ] as const,
+      )
+      .sort((a, b) => b[2] - a[2]);
     const from = arr[0].from;
     const demand = arr.map(({ from, to }) => {
       let v = 0;
@@ -665,6 +684,7 @@ function App() {
     });
     const peak = Math.max(...demand);
     const csv = [
+      ["Simulated demo data, not real meter readings"],
       [
         "From",
         "Through",
@@ -751,7 +771,7 @@ function App() {
           {[
             ["Consumption", f(total, 2) + " kWh"],
             ["Peak • 15 min samples", f(peak) + " kW"],
-            ["Estimated cost", "RM " + f(total * rate, 2)],
+            ["Cost at flat rate, not a TNB bill", "RM " + f(total * rate, 2)],
             ["Site solar", f(solar) + " kWh"],
             [
               "Solar / site load",
@@ -983,6 +1003,12 @@ function App() {
           );
         })}
         <div className="fill" />
+        {from && (
+          <a className="website" title="Back to the i-Solar app" href={from === "staff" ? "../app/index.html?staff#/factory" : "../app/index.html#/factory"}>
+            <ArrowLeft />
+            <span>Back to app</span>
+          </a>
+        )}
         <a className="website" title="I-SOLAR website" href={__WEBSITE__} {...(framed ? { target: "_blank", rel: "noopener" } : {})}>
           <Presentation />
           <span>Website</span>
@@ -1044,7 +1070,7 @@ function App() {
             t={t}
             tariff={prefs.tariff}
             // The calculator has its own public page.
-            quote={() => window.open(__WEBSITE__.replace(/index\.html$/, "build.html"), framed ? "_blank" : "_self")}
+            quote={() => window.open(__BUILDER__, framed ? "_blank" : "_self")}
           />
         )}
         {page === 2 && workspace}
@@ -1294,5 +1320,8 @@ function App() {
     </>
   );
 }
-if (embed) document.documentElement.classList.add("embed");
+if (embed) {
+  document.documentElement.classList.add("embed");
+  new ResizeObserver(() => window.parent.postMessage({ isolarPlant: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+}
 createRoot(document.getElementById("root")!).render(<App />);

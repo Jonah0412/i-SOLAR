@@ -41,7 +41,7 @@ export function Faq() {
         <div className="side">
           <label htmlFor="faq-search">{t("fq.search")}</label>
           <input id="faq-search" type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <p role="status">{t("fq.count", { n: count })}</p>
+          <p role="status">{t(count === 1 ? "fq.one" : "fq.count", { n: count })}</p>
           <ul>
             {groups.map((g) => (
               <li key={g.n}>

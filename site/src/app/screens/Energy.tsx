@@ -27,7 +27,10 @@ export default function Energy() {
     x = list.map((m) => monthName(m.month));
     full = list.map((m) => monthName(m.month, true));
     // Month totals by roof come from the days themselves.
-    made = list.map((m) => (site === "all" ? m.gen : sum(account.days.filter((d) => d.date.startsWith(m.month)).map((d) => gen(d.gen)))));
+    const soFar = account.today.slice(0, account.now).map((h) => gen(h.gen));
+    made = list.map((m) =>
+      site === "all" ? m.gen : sum(account.days.filter((d) => d.date.startsWith(m.month)).map((d) => gen(d.gen))) + (account.date.startsWith(m.month) ? sum(soFar) : 0),
+    );
     used = list.map((m) => m.use);
   } else {
     const list = account.days.slice(span === "week" ? -7 : -30);

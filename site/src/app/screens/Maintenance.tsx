@@ -4,7 +4,7 @@ import settings from "../../../content/site.json";
 import { useAccount, useApp, useStored, type Key } from "../ctx";
 import { addDays } from "../data";
 import { Card, Facts } from "../ui";
-import { useDemoData } from "../staff/store";
+import { noteCancelled, useDemoData } from "../staff/store";
 
 export type Booking = { id: number; service: "cleaning" | "inspection" | "repair"; date: string; time: "am" | "pm"; note: string };
 const services = ["cleaning", "inspection", "repair"] as const;
@@ -18,23 +18,30 @@ export default function Maintenance() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState<Booking["time"]>("am");
   const [note, setNote] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<Key | null>(null);
   const [done, setDone] = useState<Booking | null>(null);
   const first = addDays(account.date, 1);
-  const history = account.visits;
-  // Installation and inspection are not maintenance: the free visit is still to come.
-  const free = !history.some((v) => v.type === "cleaning" || v.type === "repair");
-  const isFree = free && bookings.length === 0;
-  // What i-Solar staff have done with each request.
+  const last = addDays(account.date, 183);
+  // Everything i-Solar has on the books for this customer: asked for here, or booked by staff.
   const { data } = useDemoData();
-  const statusOf = (b: Booking) => data.allJobs.find((j) => j.id === `${profile.id}:${b.id}`)?.status ?? "requested";
-  const upcoming = bookings.filter((b) => b.date >= account.date && statusOf(b) !== "done").sort((a, b) => a.date.localeCompare(b.date));
+  const jobs = data.allJobs.filter((j) => j.customer === profile.id);
+  const upcoming = jobs.filter((j) => j.status !== "done" && j.date >= account.date);
+  const history = [...jobs.filter((j) => j.status === "done").map((j) => ({ date: j.date, type: j.service })), ...account.visits].sort((a, b) => b.date.localeCompare(a.date));
+  // Installation and inspection are not maintenance: the free visit is still to come.
+  const maintenance = (s: string) => s === "cleaning" || s === "repair";
+  const isFree = !history.some((v) => maintenance(v.type)) && !upcoming.some((j) => maintenance(j.service));
   const lastClean = history.find((v) => v.type === "cleaning" || v.type === "install")!.date;
   const due = addDays(lastClean, 182);
+  // A cleaning notice since the last clean means it is due now, whatever the calendar says.
+  const overdue = due <= account.date || account.alerts.some((a) => a.type === "cleaning" && a.date > lastClean);
 
   function book(e: React.FormEvent) {
     e.preventDefault();
-    if (!date || date < first) return setError(true);
+    // The second tap of a double tap finds the form already sent.
+    if (!date && done) return;
+    if (!date || date < first) return setError("mt.e.date");
+    if (date > last) return setError("mt.e.far");
+    if (upcoming.some((j) => j.date === date && j.time === time)) return setError("mt.e.taken");
     const booking = { id: Date.now(), service, date, time, note: note.trim() };
     setBookings([...bookings, booking]);
     setDone(booking);
@@ -63,11 +70,11 @@ export default function Maintenance() {
             </label>
             <label>
               {t("mt.date")}
-              <input type="date" min={first} value={date} onChange={(e) => (setDate(e.target.value), setError(false), setDone(null))} />
+              <input type="date" min={first} max={last} value={date} onChange={(e) => (setDate(e.target.value), setError(null), setDone(null))} />
             </label>
             <label>
               {t("mt.time")}
-              <select value={time} onChange={(e) => setTime(e.target.value as Booking["time"])}>
+              <select value={time} onChange={(e) => (setTime(e.target.value as Booking["time"]), setError(null))}>
                 <option value="am">{t("mt.am")}</option>
                 <option value="pm">{t("mt.pm")}</option>
               </select>
@@ -79,7 +86,7 @@ export default function Maintenance() {
           </div>
           {error && (
             <p className="error" role="alert">
-              {t("mt.e.date")}
+              {t(error)}
             </p>
           )}
           <button type="submit" className="button primary">
@@ -103,26 +110,32 @@ export default function Maintenance() {
         <Card title={t("mt.upcoming")}>
           {upcoming.length ? (
             <ul className="list">
-              {upcoming.map((b) => (
-                <li key={b.id}>
-                  <p>
-                    <strong>{t(`mt.type.${b.service}`)}</strong>
-                    <span>
-                      {day(b.date)}, {t(`mt.${b.time}`)} · {t(statusOf(b) === "confirmed" ? "sf.job.confirmed" : "mt.requested")}
-                    </span>
-                  </p>
-                  <button type="button" className="link" onClick={() => (setBookings(bookings.filter((x) => x.id !== b.id)), setDone(null))}>
-                    {t("mt.cancel")}
-                  </button>
-                </li>
-              ))}
+              {upcoming.map((j) => {
+                // Only a visit asked for here can be taken back here.
+                const own = bookings.find((b) => `${profile.id}:${b.id}` === j.id);
+                return (
+                  <li key={j.id}>
+                    <p>
+                      <strong>{t(`mt.type.${j.service}`)}</strong>
+                      <span>
+                        {day(j.date)}, {t(`mt.${j.time}`)} · {t(j.status === "confirmed" ? "sf.job.confirmed" : "mt.requested")}
+                      </span>
+                    </p>
+                    {own && (
+                      <button type="button" className="link" onClick={() => (setBookings(bookings.filter((x) => x !== own)), setDone(null), noteCancelled(profile.id, profile.name))}>
+                        {t("mt.cancel")}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="hint">{t("mt.none")}</p>
           )}
         </Card>
         <Card title={t("mt.reminders")}>
-          <p>{t(due <= account.date ? "mt.cleanNow" : "mt.cleanDue", { date: day(due) })}</p>
+          <p>{t(overdue ? "mt.cleanNow" : "mt.cleanDue", { date: day(due) })}</p>
         </Card>
       </div>
       <Card title={t("mt.history")} className="span-12">
