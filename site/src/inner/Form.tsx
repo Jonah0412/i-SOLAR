@@ -7,8 +7,8 @@ import { useSite, type Key } from "../i18n";
 import { amount } from "../format";
 
 type Field = "name" | "phone" | "area" | "bill" | "roof" | "type" | "system" | "message";
-type Values = Record<Field, string> & { consent: boolean; marketing: boolean };
-const empty: Values = { name: "", phone: "", area: "", bill: "", roof: "", type: "", system: "", message: "", consent: false, marketing: false };
+type Values = Record<Field, string> & { consent: boolean; marketing: boolean; ems: boolean };
+const empty: Values = { name: "", phone: "", area: "", bill: "", roof: "", type: "", system: "", message: "", consent: false, marketing: false, ems: false };
 
 const roofs: Key[] = ["q.roof.concrete", "q.roof.clay", "q.roof.metal", "q.roof.flat", "q.roof.unsure"];
 const types = { home: "h.calc.home", company: "h.calc.company", factory: "h.calc.factory" } as const;
@@ -21,7 +21,8 @@ function keep(v: Values) {
     const list = JSON.parse(localStorage.getItem("isolar.quotes") ?? "[]");
     const date = new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10);
     const { name, phone, area, roof, type, system, message } = v;
-    list.unshift({ id: `w${Date.now()}`, date, name, phone, area, bill: Number(v.bill), roof, type, system, message });
+    const ems = v.ems && (type === "company" || type === "factory");
+    list.unshift({ id: `w${Date.now()}`, date, name, phone, area, bill: Number(v.bill), roof, type, system, message, ems });
     localStorage.setItem("isolar.quotes", JSON.stringify(list.slice(0, 20)));
   } catch {
     // Storage blocked: the message is still shown to copy.
@@ -38,6 +39,9 @@ export default function Form({ short }: { short?: boolean }) {
   const [live, setLive] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLDivElement>(null);
+  // "trial" when they came asking for the free month.
+  const [trial, setTrial] = useState(false);
+  const offersEms = values.type === "company" || values.type === "factory";
 
   // What the visitor already chose on another page. It is kept, so that the
   // system can be named again after a change of language.
@@ -59,8 +63,10 @@ export default function Form({ short }: { short?: boolean }) {
     const given = (asked.current = new URLSearchParams(location.search));
     const system = chosen(given);
     const type = given.get("type");
+    setTrial(given.get("ems") === "trial");
     setValues((v) => ({
       ...v,
+      ems: given.has("ems"),
       bill: amount(given.get("bill") ?? ""),
       type: type && type in types ? type : "",
       system,
@@ -105,7 +111,8 @@ export default function Form({ short }: { short?: boolean }) {
       ["q.system", values.system],
       ["q.message", values.message],
     ];
-    const text = [t(short ? "q.msgContact" : "q.msg"), ...lines.filter(([, v]) => v.trim()).map(([label, v]) => `${t(label)}: ${v.trim()}`)].join("\n");
+    const asksEms = offersEms && values.ems ? [t(trial ? "q.msgTrial" : "q.msgEms")] : [];
+    const text = [t(short ? "q.msgContact" : "q.msg"), ...lines.filter(([, v]) => v.trim()).map(([label, v]) => `${t(label)}: ${v.trim()}`), ...asksEms].join("\n");
     setMessage(text);
     setCopied(false);
     // With no number and no sheet yet, keep the request in this browser so the
@@ -206,6 +213,17 @@ export default function Form({ short }: { short?: boolean }) {
             </select>
           </div>
           <div className="wide">{input("system", "q.system", {}, true)}</div>
+          {offersEms && (
+            <div className="wide">
+              <label className="tick">
+                <input type="checkbox" name="ems" checked={values.ems} onChange={(e) => set("ems", e.target.checked)} />
+                <span>
+                  {t("q.ems")}
+                  <small>{t("q.emsNote")}</small>
+                </span>
+              </label>
+            </div>
+          )}
         </>
       )}
       <div className="field wide">

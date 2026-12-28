@@ -9,14 +9,15 @@
   ],
   "customers": [
     { "id": "home", "name": "Aisyah Rahman", "segment": "Home", "area": "Seremban", "phone": "012-000 0001", "kwp": 9.6, "status": "active" },
-    { "id": "company", "name": "Teratai Hardware", "segment": "Business", "area": "Nilai", "phone": "012-000 0002", "kwp": 30, "status": "active" },
-    { "id": "factory", "name": "Senawang Food Factory", "segment": "Factory", "area": "Senawang", "phone": "012-000 0003", "kwp": 375, "status": "active" },
+    { "id": "company", "name": "Teratai Hardware", "segment": "Business", "area": "Nilai", "phone": "012-000 0002", "kwp": 30, "status": "active", "ems": true },
+    { "id": "office", "name": "Melati Office Suites", "segment": "Business", "area": "Seremban", "phone": "012-000 0004", "kwp": 20, "status": "active" },
+    { "id": "factory", "name": "Senawang Food Factory", "segment": "Factory", "area": "Senawang", "phone": "012-000 0003", "kwp": 375, "status": "active", "ems": true },
     { "id": "c1", "name": "Tan Wei Ming", "segment": "Home", "area": "Senawang", "phone": "012-000 0021", "kwp": 6, "status": "active" },
     { "id": "c2", "name": "Nurul Huda", "segment": "Home", "area": "Port Dickson", "phone": "012-000 0022", "kwp": 4.8, "status": "active" },
     { "id": "c3", "name": "Suresh Raj", "segment": "Home", "area": "Nilai", "phone": "012-000 0023", "kwp": 8.4, "status": "installing" },
     { "id": "c4", "name": "Rembau Mini Market", "segment": "Business", "area": "Rembau", "phone": "012-000 0024", "kwp": 20, "status": "active" },
     { "id": "c5", "name": "Pilah Printing", "segment": "Business", "area": "Kuala Pilah", "phone": "012-000 0025", "kwp": 45, "status": "installing" },
-    { "id": "c6", "name": "Nilai Plastics", "segment": "Factory", "area": "Nilai", "phone": "012-000 0026", "kwp": 250, "status": "active" },
+    { "id": "c6", "name": "Nilai Plastics", "segment": "Factory", "area": "Nilai", "phone": "012-000 0026", "kwp": 250, "status": "active", "ems": true },
     { "id": "c7", "name": "Lim Kah Seng", "segment": "Home", "area": "Seremban", "phone": "012-000 0027", "kwp": 7.2, "status": "quoted" },
     { "id": "c8", "name": "Siti Aminah", "segment": "Home", "area": "Tampin", "phone": "012-000 0028", "kwp": 4.8, "status": "quoted" }
   ],

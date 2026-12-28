@@ -37,7 +37,7 @@ function ticks(max: number) {
   return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step);
 }
 
-const LEFT = 46;
+const LEFT = 50;
 const TOP = 12;
 const BOTTOM = 26;
 
@@ -54,7 +54,7 @@ function Frame({ kind, label, x, full = x, series, unit, height = 230, expectedF
   const px = (i: number) => LEFT + (kind === "columns" ? slot * (i + 0.5) : slot * i);
   const py = (v: number) => TOP + tall - (v / top) * tall;
   // As many names as fit without touching.
-  const every = Math.ceil((n * (Math.max(...x.map((s) => s.length)) * 7 + 18)) / inner);
+  const every = Math.ceil((n * (Math.max(...x.map((s) => s.length)) * 8 + 18)) / inner);
   const bar = Math.max(2, Math.min(18, (slot * 0.72 - 2 * (series.length - 1)) / series.length));
 
   const column = (cx: number, v: number) => {

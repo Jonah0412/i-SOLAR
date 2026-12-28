@@ -1,8 +1,7 @@
 {
   "packages": [
-    { "id": "small-home", "type": "home", "kwp": 4.8, "panels": 8, "price_full": 18800, "bill": 300, "sample": true },
-    { "id": "large-home", "type": "home", "kwp": 9.6, "panels": 16, "price_full": 33600, "bill": 700, "sample": true },
-    { "id": "commercial", "type": "company", "kwp": 30, "panels": 50, "price_full": 88000, "bill": 3500, "sample": true }
-  ],
-  "ems": { "monthly_price": null, "sample": true }
+    { "id": "small-home", "type": "home", "kwp": 4.8, "panels": 8, "price_from": 18800, "bill": 300, "sample": true },
+    { "id": "large-home", "type": "home", "kwp": 9.6, "panels": 16, "price_from": 33600, "bill": 700, "sample": true },
+    { "id": "commercial", "type": "company", "kwp": 30, "panels": 50, "price_from": 88000, "bill": 3500, "sample": true }
+  ]
 }

@@ -12,15 +12,41 @@
       "bill": 700,
       "price": 48600,
       "installed": "2026-02-16",
-      "sites": [{ "id": "roof", "name": "House roof", "kwp": 9.6 }],
-      "battery": { "kwh": 5 },
-      "ev": { "kw": 7 },
-      "whatsapp": ["012-000 0001"],
-      "visits": [{ "daysAgo": 40, "type": "inspection" }],
+      "sites": [
+        {
+          "id": "roof",
+          "name": "House roof",
+          "kwp": 9.6
+        }
+      ],
+      "battery": {
+        "kwh": 5
+      },
+      "ev": {
+        "kw": 7
+      },
+      "whatsapp": [
+        "012-000 0001"
+      ],
+      "visits": [
+        {
+          "daysAgo": 40,
+          "type": "inspection"
+        }
+      ],
       "alerts": [
-        { "daysAgo": 2, "type": "summary" },
-        { "daysAgo": 9, "type": "cleaning" },
-        { "daysAgo": 40, "type": "confirmed" }
+        {
+          "daysAgo": 2,
+          "type": "summary"
+        },
+        {
+          "daysAgo": 9,
+          "type": "cleaning"
+        },
+        {
+          "daysAgo": 40,
+          "type": "confirmed"
+        }
       ]
     },
     {
@@ -35,13 +61,129 @@
       "bill": 3500,
       "price": 88000,
       "installed": "2026-04-06",
-      "sites": [{ "id": "shop", "name": "Shop roof", "kwp": 30 }],
-      "whatsapp": ["012-000 0002", "012-000 0012"],
-      "visits": [{ "daysAgo": 75, "type": "cleaning" }],
+      "sites": [
+        {
+          "id": "shop",
+          "name": "Shop roof",
+          "kwp": 30
+        }
+      ],
+      "whatsapp": [
+        "012-000 0002",
+        "012-000 0012"
+      ],
+      "visits": [
+        {
+          "daysAgo": 75,
+          "type": "cleaning"
+        }
+      ],
       "alerts": [
-        { "daysAgo": 3, "type": "summary" },
-        { "daysAgo": 21, "type": "offline" },
-        { "daysAgo": 75, "type": "confirmed" }
+        {
+          "daysAgo": 3,
+          "type": "summary"
+        },
+        {
+          "daysAgo": 21,
+          "type": "offline"
+        },
+        {
+          "daysAgo": 75,
+          "type": "confirmed"
+        }
+      ],
+      "ems": true,
+      "team": [
+        {
+          "id": "m1",
+          "name": "Lee Wei Han",
+          "role": "owner",
+          "phone": "012-000 0002"
+        },
+        {
+          "id": "m2",
+          "name": "Nur Aina",
+          "role": "admin",
+          "phone": "012-000 0012"
+        },
+        {
+          "id": "m3",
+          "name": "Kavitha Devi",
+          "role": "admin",
+          "phone": "012-000 0042"
+        },
+        {
+          "id": "m4",
+          "name": "Ahmad Faiz",
+          "role": "viewer",
+          "phone": "012-000 0052"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "segment": "Business",
+      "name": "Melati Office Suites",
+      "person": "Siti Khadijah",
+      "place": "Seremban",
+      "address": "Seremban town centre, 70000 Seremban",
+      "phone": "012-000 0004",
+      "email": "office@example.com",
+      "bill": 2500,
+      "price": 64000,
+      "installed": "2026-05-11",
+      "sites": [
+        {
+          "id": "office",
+          "name": "Office roof",
+          "kwp": 20
+        }
+      ],
+      "ems": false,
+      "team": [
+        {
+          "id": "m1",
+          "name": "Siti Khadijah",
+          "role": "owner",
+          "phone": "012-000 0004"
+        },
+        {
+          "id": "m2",
+          "name": "Goh Jun Wei",
+          "role": "admin",
+          "phone": "012-000 0014"
+        },
+        {
+          "id": "m3",
+          "name": "Farid Ismail",
+          "role": "admin",
+          "phone": "012-000 0044"
+        },
+        {
+          "id": "m4",
+          "name": "Meena Raj",
+          "role": "viewer",
+          "phone": "012-000 0054"
+        }
+      ],
+      "whatsapp": [
+        "012-000 0004"
+      ],
+      "visits": [
+        {
+          "daysAgo": 60,
+          "type": "cleaning"
+        }
+      ],
+      "alerts": [
+        {
+          "daysAgo": 5,
+          "type": "summary"
+        },
+        {
+          "daysAgo": 60,
+          "type": "confirmed"
+        }
       ]
     },
     {
@@ -57,17 +199,92 @@
       "price": 690000,
       "installed": "2026-06-15",
       "sites": [
-        { "id": "a", "name": "Roof A", "kwp": 150 },
-        { "id": "b", "name": "Roof B", "kwp": 125 },
-        { "id": "c", "name": "Roof C", "kwp": 100, "low": { "days": 5, "factor": 0.62 } }
+        {
+          "id": "a",
+          "name": "Roof A",
+          "kwp": 150
+        },
+        {
+          "id": "b",
+          "name": "Roof B",
+          "kwp": 125
+        },
+        {
+          "id": "c",
+          "name": "Roof C",
+          "kwp": 100,
+          "low": {
+            "days": 5,
+            "factor": 0.62
+          }
+        }
       ],
-      "whatsapp": ["012-000 0003", "012-000 0013", "012-000 0023"],
-      "visits": [{ "daysAgo": 50, "type": "cleaning" }, { "daysAgo": 110, "type": "inspection" }],
+      "whatsapp": [
+        "012-000 0003",
+        "012-000 0013",
+        "012-000 0023"
+      ],
+      "visits": [
+        {
+          "daysAgo": 50,
+          "type": "cleaning"
+        },
+        {
+          "daysAgo": 110,
+          "type": "inspection"
+        }
+      ],
       "alerts": [
-        { "daysAgo": 0, "type": "low", "site": "c" },
-        { "daysAgo": 4, "type": "summary" },
-        { "daysAgo": 6, "type": "cleaning" },
-        { "daysAgo": 50, "type": "confirmed" }
+        {
+          "daysAgo": 0,
+          "type": "low",
+          "site": "c"
+        },
+        {
+          "daysAgo": 4,
+          "type": "summary"
+        },
+        {
+          "daysAgo": 6,
+          "type": "cleaning"
+        },
+        {
+          "daysAgo": 50,
+          "type": "confirmed"
+        }
+      ],
+      "ems": true,
+      "battery": {
+        "kwh": 200
+      },
+      "ev": {
+        "kw": 22
+      },
+      "team": [
+        {
+          "id": "m1",
+          "name": "Ravi Kumar",
+          "role": "owner",
+          "phone": "012-000 0003"
+        },
+        {
+          "id": "m2",
+          "name": "Chong Mei Yee",
+          "role": "admin",
+          "phone": "012-000 0013"
+        },
+        {
+          "id": "m3",
+          "name": "Hafiz Rahim",
+          "role": "admin",
+          "phone": "012-000 0023"
+        },
+        {
+          "id": "m4",
+          "name": "Priya Nair",
+          "role": "viewer",
+          "phone": "012-000 0063"
+        }
       ]
     }
   ]

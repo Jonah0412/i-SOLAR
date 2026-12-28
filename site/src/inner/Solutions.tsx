@@ -116,6 +116,7 @@ const needs: Record<Kind, { title: Key; items: [Key, Key, PictureName][] }> = {
       ["sc.n2", "sc.n2p", "design"],
       ["sc.n3", "sc.n3p", "shop"],
       ["sc.n4", "sc.n4p", "wiring"],
+      ["sc.n5", "sc.n5p", "staff"],
     ],
   },
   factory: {
@@ -125,6 +126,7 @@ const needs: Record<Kind, { title: Key; items: [Key, Key, PictureName][] }> = {
       ["sf.n2", "sf.n2p", "factory"],
       ["sf.n3", "sf.n3p", "staff"],
       ["sf.n4", "sf.n4p", "clean"],
+      ["sf.n5", "sf.n5p", "wiring"],
     ],
   },
 };

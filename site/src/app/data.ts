@@ -6,7 +6,10 @@
 import sample from "../../content/dashboard.json";
 import { estimate, type Segment } from "../../../src/savings";
 
-export type Id = "home" | "company" | "factory";
+export type Id = "home" | "company" | "office" | "factory";
+/** A person on a company or factory account. The owner decides who else is on it. */
+export type Role = "owner" | "admin" | "viewer";
+export type Member = { id: string; name: string; role: Role; phone: string };
 export type Site = { id: string; name: string; kwp: number; low?: { days: number; factor: number } };
 export type Visit = { date: string; type: "install" | "cleaning" | "inspection" | "repair" };
 export type Alert = { id: string; date: string; type: "low" | "offline" | "cleaning" | "confirmed" | "summary"; site?: string };
@@ -27,6 +30,9 @@ export type Profile = {
   sites: Site[];
   battery?: { kwh: number };
   ev?: { kw: number };
+  /** Whether the Energy Monitoring System is subscribed. */
+  ems?: boolean;
+  team?: Member[];
   whatsapp: string[];
 };
 /** One day: kWh made by each site, and kWh used. */
@@ -107,16 +113,52 @@ function hours(profile: Profile, date: string, ago: number, use: number): Hour[]
   return used.map((share, h) => ({ gen: perSite.map((v) => v[h]), use: share * use }));
 }
 
-export function sampleAccount(id: Id, clock = Date.now()): Account {
-  const raw = sample.customers.find((c) => c.id === id)!;
+type Raw = Omit<Profile, "segment" | "id" | "team"> & { id: string; segment: string; team?: { id: string; name: string; role: string; phone: string }[]; visits: { daysAgo: number; type: string }[]; alerts: { daysAgo: number; type: string; site?: string }[] };
+
+export const sampleAccount = (id: Id, clock = Date.now()): Account => build(sample.customers.find((c) => c.id === id) as Raw, clock);
+
+/** A customer on the staff list who has no sample of their own: the same kind
+    of system, sized to theirs. */
+export function accountFor(c: { id: string; name: string; segment: Segment; area: string; phone: string; kwp: number; ems?: boolean }, clock = Date.now()): Account {
+  const own = sample.customers.find((s) => s.id === c.id) as Raw | undefined;
+  if (own) return build(own, clock);
+  const like = sample.customers.find((s) => s.id === (c.segment === "Factory" ? "factory" : "company")) as Raw;
+  const ratio = (c.kwp || 10) / sum(like.sites.map((s) => s.kwp));
+  return build(
+    {
+      ...like,
+      id: c.id,
+      name: c.name,
+      person: undefined,
+      place: c.area,
+      address: c.area,
+      phone: c.phone,
+      email: "",
+      bill: Math.round(like.bill * ratio),
+      price: Math.round(like.price * ratio),
+      sites: [{ id: "roof", name: "Main roof", kwp: c.kwp || 10 }],
+      battery: undefined,
+      ev: undefined,
+      ems: c.ems,
+      team: [{ id: "m1", name: c.name, role: "owner", phone: c.phone }],
+      whatsapp: [c.phone],
+      visits: [],
+      alerts: [],
+    },
+    clock,
+  );
+}
+
+function build(raw: Raw, clock: number): Account {
   const { visits, alerts, ...rest } = raw;
   const profile = rest as Profile;
+  const id = profile.id;
   // Malaysia is eight hours ahead of UTC all year.
   const local = new Date(clock + 8 * 3_600_000);
   const date = iso(local.getTime());
   const now = local.getUTCHours();
   const size = sum(profile.sites.map((s) => s.kwp));
-  const plan = estimate({ segment: profile.segment, bill: profile.bill, kwp: size, battery: !!profile.battery });
+  const plan = estimate({ segment: profile.segment, bill: profile.bill, kwp: size, battery: !!profile.battery && profile.segment === "Home" });
   const used = (d: string) => plan.use * (12 / 365) * week[profile.segment][new Date(d).getUTCDay()] * (0.93 + chance(d + id) * 0.14);
 
   const days: Day[] = [];

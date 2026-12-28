@@ -1,7 +1,7 @@
 // The customer app: its own page, separate from the website.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BarChart3, Bell, Box, FileText, LayoutGrid, Leaf, Menu, Moon, PiggyBank, Settings as Gear, Sun, Wrench, X } from "lucide-react";
+import { BarChart3, Bell, Box, FileText, Gauge, LayoutGrid, Leaf, Menu, Moon, PiggyBank, Settings as Gear, Sun, Wrench, X } from "lucide-react";
 import "@fontsource-variable/archivo/wdth.css";
 import "../site.css";
 import "./app.css";
@@ -17,6 +17,9 @@ import Maintenance from "./screens/Maintenance";
 import Alerts from "./screens/Alerts";
 import Settings from "./screens/Settings";
 import Factory from "./screens/Factory";
+import Ems from "./screens/Ems";
+import { EmsForHome, EmsInactive } from "./screens/EmsDoor";
+import { teamOf } from "./ems/model";
 import { InstallHint } from "./install";
 import StaffShell from "./staff/Shell";
 import { readState, useDemoData } from "./staff/store";
@@ -24,6 +27,7 @@ import { client, signOut as signOutServer } from "./staff/server";
 
 const screens = [
   { id: "overview", name: "nav.overview", icon: LayoutGrid },
+  { id: "ems", name: "nav.ems", icon: Gauge },
   { id: "energy", name: "nav.energy", icon: BarChart3 },
   { id: "savings", name: "nav.savings", icon: PiggyBank },
   { id: "maintenance", name: "nav.maintenance", icon: Wrench },
@@ -59,6 +63,8 @@ export function Switches() {
   );
 }
 
+const MEMBER = "isolar.app.member";
+
 function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void }) {
   const { t, day } = useApp();
   const [at, setAt] = useState(hashScreen);
@@ -71,10 +77,16 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
     }
   });
   const moved = useRef(false);
+  // Which of the account's people is looking. The demo lets this be changed.
+  const [memberId, setMemberId] = useState(() => storage.get(MEMBER));
+  const team = teamOf(account.profile);
+  const member = team.find((m) => m.id === memberId) ?? team.find((m) => m.role === "owner");
+  const viewAs = (id: string) => (storage.set(MEMBER, id), setMemberId(id));
+  const actor = { name: member?.name ?? account.profile.person ?? account.profile.name, may: member?.role !== "viewer" };
   const unread = account.alerts.filter((a) => !read.includes(a.id)).length;
   const company = account.profile.segment !== "Home";
-  // The plant view is for factory accounts.
-  const mine = screens.filter((s) => s.id !== "factory" || account.profile.segment === "Factory");
+  // EMS is for company and factory accounts, the plant view for factories.
+  const mine = screens.filter((s) => (s.id !== "factory" || account.profile.segment === "Factory") && (s.id !== "ems" || company));
   const screen: Screen = at.screen === "factory" && account.profile.segment !== "Factory" ? "overview" : at.screen;
 
   useEffect(() => {
@@ -160,12 +172,15 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
             </div>
             {screen === "overview" && <InstallHint />}
             {screen === "overview" && <Overview />}
+            {screen === "ems" && !company && <EmsForHome />}
+            {screen === "ems" && company && !account.profile.ems && <EmsInactive />}
+            {screen === "ems" && company && account.profile.ems && <Ems key={member?.id} actor={actor} viewAs={{ team, value: member?.id ?? "", onChange: viewAs }} />}
             {screen === "energy" && <Energy />}
             {screen === "savings" && <Savings />}
             {screen === "maintenance" && <Maintenance />}
             {screen === "passport" && <Passport />}
             {screen === "alerts" && <Alerts read={read} onRead={(ids) => (setRead(ids), storage.set(`isolar.app.${account.profile.id}.read`, JSON.stringify(ids)))} />}
-            {screen === "settings" && <Settings onSignOut={onSignOut} to={at.extra} />}
+            {screen === "settings" && <Settings onSignOut={onSignOut} to={at.extra} member={member} viewAs={viewAs} />}
             {screen === "factory" && <Factory />}
             {screen === "report" && <Report kind={at.extra === "carbon" ? "carbon" : "monthly"} />}
           </main>
@@ -202,7 +217,7 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
   );
 }
 
-const ids: Id[] = ["home", "company", "factory"];
+const ids: Id[] = ["home", "company", "office", "factory"];
 // Accounts that staff have made in this browser.
 const made = (id: string) => readState().added.find((c) => c.id === id);
 const STAFF = "isolar.staff.user";
@@ -248,7 +263,8 @@ function Waiting({ id, name, onSignOut }: { id: string; name: string; onSignOut:
 const given = new URLSearchParams(location.search);
 
 function firstLang(): Lang {
-  const asked = given.get("lang") ?? storage.get("isolar.lang") ?? navigator.language.slice(0, 2).toLowerCase();
+  // English unless a language has been chosen.
+  const asked = given.get("lang") ?? storage.get("isolar.lang");
   return languages.some((l) => l.id === asked) ? (asked as Lang) : "en";
 }
 
@@ -287,13 +303,15 @@ function Root() {
     storage.set("isolar.theme", v === "system" ? null : v);
     setThemeState(v);
   }, []);
-  const signIn = useCallback((id: string) => {
+  const signIn = useCallback((id: string, member?: string) => {
     storage.set("isolar.app.user", id);
+    storage.set(MEMBER, member ?? null);
     history.replaceState(null, "", location.pathname + "#/overview");
     setWho(id);
   }, []);
   const signOut = useCallback(() => {
     storage.set("isolar.app.user", null);
+    storage.set(MEMBER, null);
     history.replaceState(null, "", location.pathname);
     setWho(null);
   }, []);

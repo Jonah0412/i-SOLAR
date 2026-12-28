@@ -46,8 +46,8 @@ const show = async (page, screen) => {
   await page.waitForTimeout(60);
 };
 const text = (page, selector = "main") => page.locator(selector).first().innerText();
-const screens = ["overview", "energy", "savings", "maintenance", "passport", "alerts", "settings", "report/monthly", "report/carbon"];
-const accounts = ["home", "company", "factory"];
+const screens = ["overview", "ems", "energy", "savings", "maintenance", "passport", "alerts", "settings", "report/monthly", "report/carbon"];
+const accounts = ["home", "company", "office", "factory"];
 const langs = ["en", "ms", "zh"];
 
 await check("every language file has the same phrases and blanks, none empty", async () => {
@@ -84,6 +84,9 @@ await check("sign in by phone: unknown number, wrong code, then in; stays in; si
   const submit = () => page.locator("form button[type=submit]").click();
   await page.getByLabel("Phone number").fill("011-111 1111");
   await submit();
+  assert((await text(page, ".error")).includes("Tick the box"), "signed in without agreeing");
+  await page.locator("input[name=agree]").check();
+  await submit();
   assert((await text(page, ".error")).includes("don’t know this number"), "no message for an unknown number");
   await page.getByLabel("Phone number").fill("+60 12 000 0003");
   await submit();
@@ -108,6 +111,7 @@ await check("sign in by email, by account and password, by sample button and by 
   const page = await open();
   await page.getByRole("radio", { name: "Email" }).click();
   await page.getByLabel("Email address").fill("Company@Example.com");
+  await page.locator("input[name=agree]").check();
   await page.locator("form button[type=submit]").click();
   await page.getByLabel("6-digit code").fill("246810");
   await page.locator("form button[type=submit]").click();
@@ -115,6 +119,7 @@ await check("sign in by email, by account and password, by sample button and by 
   await page.evaluate(() => localStorage.clear());
   await page.goto(base + "app/?lang=en");
   await page.getByRole("radio", { name: "i-Solar account" }).click();
+  await page.locator("input[name=agree]").check();
   await page.getByLabel("Username").fill("home");
   await page.getByLabel("Password").fill("wrong");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -175,7 +180,7 @@ await check("accessibility scan (axe): sign in and every screen, light and dark"
       await signIn.waitForTimeout(100);
       await scan(signIn, `sign in ${colorScheme} ${width}`);
       await signIn.context().close();
-      for (const who of ["home", "factory"]) {
+      for (const who of ["home", "office", "factory"]) {
         const page = await open({ who, colorScheme, viewport: { width, height: 900 } });
         for (const screen of screens) {
           if (who === "home" && screen.startsWith("report")) continue;
@@ -286,11 +291,11 @@ await check("notifications: the count clears once read", async () => {
 
 await check("phone: bottom tabs and the More sheet reach every screen", async () => {
   const page = await open({ who: "company", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  for (const name of ["Energy", "Savings", "Service", "Overview"]) {
+  for (const name of ["EMS", "Energy", "Savings", "Overview"]) {
     await page.locator(".tabs a", { hasText: name }).tap();
     await page.locator(".tabs a[aria-current=page]", { hasText: name }).waitFor();
   }
-  for (const name of ["Solar Passport", "Notifications", "Settings", "Monthly report", "Carbon report"]) {
+  for (const name of ["Maintenance", "Solar Passport", "Notifications", "Settings", "Monthly report", "Carbon report"]) {
     await page.locator(".tabs button").tap();
     await page.locator(".more a", { hasText: name }).tap();
     await page.locator("main h1", { hasText: name }).waitFor();
@@ -396,10 +401,10 @@ await check("staff: a wrong password is refused; each role gets only its own scr
   await page.locator("form button[type=submit]").click();
   assert((await text(page, ".error")).includes("not right"), "a wrong password got in");
   const wanted = {
-    owner: "Today,Customers,Quotations,Bookings,Alerts,3D factory,Team",
-    sales: "Today,Customers,Quotations,3D factory",
-    tech1: "Today,My jobs,3D factory",
-    support: "Today,Customers,Bookings,Alerts,3D factory",
+    owner: "Today,Customers,Quotations,Bookings,Alerts,3D factory,Team,Settings",
+    sales: "Today,Customers,Quotations,3D factory,Settings",
+    tech1: "Today,My jobs,Settings",
+    support: "Today,Customers,Bookings,Alerts,3D factory,Settings",
   };
   for (const [who, list] of Object.entries(wanted)) {
     const tab = await another(page, who);
@@ -470,6 +475,7 @@ await check("staff: the new customer's link signs them in to an honest waiting p
   await page.evaluate(() => sessionStorage.removeItem("isolar.staff.user"));
   await page.goto(link);
   await page.getByRole("radio", { name: "i-Solar account" }).click();
+  await page.locator("input[name=agree]").check();
   await page.getByLabel("Username").fill("testperson");
   await page.getByLabel("Password").fill(password);
   await page.locator("form button[type=submit]").click();
@@ -585,7 +591,7 @@ await check("staff: the owner adds, changes and removes people, but never themse
   await page.locator("form button[type=submit]").click();
   assert((await text(page, ".verdict")).includes("sign in with kamal"), "no sign-in details shown");
   const tab = await another(page, "kamal");
-  assert((await nav(tab)).join() === "Today,Customers,Quotations,3D factory", "new person has the wrong screens");
+  assert((await nav(tab)).join() === "Today,Customers,Quotations,3D factory,Settings", "new person has the wrong screens");
   await page.getByLabel("Role: Kamal").selectOption("support");
   await tab.waitForFunction(() => document.querySelector(".side nav").innerText.includes("Alerts"));
   await page.getByRole("button", { name: "Remove Kamal" }).click();
@@ -599,7 +605,7 @@ await check("staff: customers can be searched and filtered; alerts can be handle
   const page = await staffOf("support");
   await show(page, "customers");
   const rows = () => page.locator(".records li").count();
-  assert((await rows()) === 11, `${await rows()} customers`);
+  assert((await rows()) === 12, `${await rows()} customers`);
   await page.getByLabel("Type").selectOption("Factory");
   assert((await rows()) === 2, "type filter");
   await page.getByLabel("Area").selectOption("Nilai");
@@ -609,6 +615,9 @@ await check("staff: customers can be searched and filtered; alerts can be handle
   await page.getByLabel("Status").selectOption("quoted");
   assert((await rows()) === 2, "status filter");
   await page.getByLabel("Status").selectOption("");
+  await page.getByLabel("EMS").selectOption("on");
+  assert((await rows()) === 3, "EMS on filter");
+  await page.getByLabel("EMS").selectOption("");
   await page.getByLabel("Search name or phone").fill("teratai");
   assert((await rows()) === 1, "search");
   await show(page, "alerts");
@@ -672,7 +681,7 @@ await check("3D factory: inside the app for the factory account and every staff 
   await home.evaluate(() => (location.hash = "/factory"));
   await home.waitForTimeout(200);
   assert((await home.locator(".plant").count()) === 0, "a home account can open the plant");
-  const tech = await staffOf("tech1", "en", { colorScheme: "light" });
+  const tech = await staffOf("support", "en", { colorScheme: "light" });
   await plant(tech);
   // Narrow phones: the frame fits, and the screen is still reachable.
   for (const width of [320, 390]) {
@@ -685,6 +694,109 @@ await check("3D factory: inside the app for the factory account and every staff 
   await factory.context().close();
   await home.context().close();
   await tech.context().close();
+});
+
+await check("EMS: a change is confirmed first, says Applied, is logged and is kept", async () => {
+  const page = await open({ who: "factory" });
+  await show(page, "ems");
+  const inverter = page.getByRole("switch", { name: "Inverter 2 at Roof A", exact: true });
+  const solar = () => page.locator(".grid.ems .big-stat.sky .figure").innerText();
+  const before = await solar();
+  await inverter.click();
+  assert((await text(page, "dialog")).includes("Turn off Inverter 2 at Roof A?"), "no confirm box");
+  await page.getByRole("button", { name: "Cancel" }).click();
+  assert(await inverter.isChecked(), "switched off without a yes");
+  assert(await inverter.evaluate((e) => e === document.activeElement), "focus did not return to the switch");
+  await inverter.click();
+  await page.getByRole("button", { name: "Turn off" }).click();
+  assert((await text(page, ".toast")).includes("Applied"), "no Applied message");
+  assert(!(await inverter.isChecked()), "still on");
+  assert((await solar()) !== before, "the live figure did not change");
+  assert((await text(page, ".log")).includes("Ravi Kumar · turned off Inverter 2, Roof A"), await text(page, ".log"));
+  await page.getByRole("radio", { name: "Time-of-use" }).click();
+  await page.locator(".card", { hasText: "Battery mode" }).getByRole("button", { name: "Apply" }).click();
+  await page.locator("dialog").getByRole("button", { name: "Apply" }).click();
+  await page.getByRole("button", { name: "Start charging" }).click();
+  await page.locator("dialog").getByRole("button", { name: "Start charging" }).click();
+  await page.reload();
+  await show(page, "ems");
+  assert(!(await inverter.isChecked()), "not kept after a reload");
+  assert((await page.locator(".log li").count()) === 3, "three changes, three lines");
+  assert(await page.getByRole("radio", { name: "Time-of-use" }).isChecked(), "battery mode not kept");
+  await page.getByRole("radio", { name: "Roof B" }).click();
+  assert((await page.locator(".inverters > li").count()) === 3, "one roof shows its own inverters");
+  await page.context().close();
+});
+await check("EMS: viewers can look but not change; home and non-subscribers see why not", async () => {
+  const viewer = await open({ who: "factory" });
+  await show(viewer, "ems");
+  await viewer.getByLabel("Demo: view as").selectOption("m4");
+  assert(await viewer.getByRole("switch", { name: "Inverter 1 at Roof A", exact: true }).isDisabled(), "a viewer can switch");
+  assert(await viewer.getByRole("button", { name: "Start charging" }).isDisabled(), "a viewer can charge");
+  assert((await text(viewer)).includes("Ask your admin to change this"), "no reason given");
+  await viewer.context().close();
+
+  const home = await open({ who: "home" });
+  assert(!(await nav(home)).includes("EMS"), "a home account is offered EMS");
+  await home.evaluate(() => (location.hash = "/ems"));
+  await home.getByText("EMS is available for company and factory systems.").waitFor();
+  assert((await home.getByRole("link", { name: "Contact i-Solar" }).count()) === 1, "no way to ask");
+  assert((await home.getByRole("switch").count()) === 0, "a home account got controls");
+  await home.context().close();
+
+  const office = await open({ who: "office" });
+  await show(office, "ems");
+  assert((await text(office)).includes("EMS not active"), "no notice");
+  assert((await office.getByRole("switch").count()) === 0, "controls without EMS");
+  const trial = await office.getByRole("link", { name: "1 month free trial" }).getAttribute("href");
+  await office.goto(new URL(trial, office.url()).href);
+  assert(await office.locator("input[name=ems]").isChecked(), "EMS not ticked on the quotation form");
+  await office.context().close();
+});
+await check("EMS: staff open it from the record; sales can only look; a team member signs in as themselves", async () => {
+  const support = await staffOf("support");
+  await show(support, "customers/factory");
+  await support.getByRole("link", { name: "Open EMS" }).click();
+  await support.getByRole("switch", { name: "Inverter 1 at Roof B", exact: true }).click();
+  await support.getByRole("button", { name: "Turn off" }).click();
+  assert((await text(support, ".log")).includes("Ong Mei Ling (i-Solar)"), "the log does not say who");
+  await show(support, "customers/c6/ems");
+  assert((await support.locator(".inverters > li").count()) === 5, "a customer without a sample has no system");
+  await support.context().close();
+  const sales = await staffOf("sales");
+  await show(sales, "customers/factory/ems");
+  assert(await sales.getByRole("switch", { name: "Inverter 1 at Roof A", exact: true }).isDisabled(), "sales can switch");
+  await show(sales, "customers/home/ems");
+  assert((await sales.locator(".grid.ems").count()) === 0, "EMS on a home system");
+  await sales.context().close();
+
+  const admin = await open();
+  await admin.locator("input[name=agree]").check();
+  await admin.getByLabel("Phone number").fill("012-000 0063");
+  await admin.getByRole("button", { name: "Send me a code" }).click();
+  await admin.getByLabel("6-digit code").fill("246810");
+  await admin.getByRole("button", { name: "Sign in" }).click();
+  await admin.locator("main .title").waitFor();
+  await show(admin, "ems");
+  assert(await admin.getByRole("switch", { name: "Inverter 1 at Roof A", exact: true }).isDisabled(), "the viewer's number signed in as someone else");
+  await show(admin, "settings");
+  assert((await text(admin)).includes("Only the owner can add or remove people"), "a viewer can manage people");
+  await admin.context().close();
+});
+await check("team: the owner adds and removes people", async () => {
+  const page = await open({ who: "company" });
+  await show(page, "settings");
+  const card = page.locator(".card", { hasText: "The owner can change everything" });
+  await card.getByLabel("Name").fill("Devi");
+  await card.getByLabel("Phone number").fill("012-000 0002");
+  await card.getByRole("button", { name: "Add person" }).click();
+  assert((await text(page, ".error")).includes("already on the team"), "the same number twice");
+  await card.getByLabel("Phone number").fill("012-000 0077");
+  await card.getByRole("button", { name: "Add person" }).click();
+  assert((await card.locator(".team li").count()) === 5, "not added");
+  await card.getByRole("button", { name: "Remove Devi" }).click();
+  assert((await card.locator(".team li").count()) === 4, "not removed");
+  await page.context().close();
 });
 
 await check("no errors in the browser console", async () => {

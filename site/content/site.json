@@ -5,5 +5,8 @@
   "address": "",
   "siteUrl": "",
   "dashboard": "app/",
-  "sheet": ""
+  "sheet": "",
+  "hours": "",
+  "insurance": "",
+  "workmanshipYears": 1
 }

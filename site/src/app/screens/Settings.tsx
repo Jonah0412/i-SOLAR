@@ -1,14 +1,131 @@
 import React, { useEffect, useRef, useState } from "react";
-import { LogOut, X } from "lucide-react";
+import { Copy, Lock, LogOut, X } from "lucide-react";
 import { languages, useAccount, useApp, useStored, type Key, type Lang, type Theme } from "../ctx";
 import { Card, Facts, Pills } from "../ui";
 import { InstallSteps } from "../install";
 import { whatsappNumber } from "../staff/store";
+import { teamKey, teamOf } from "../ems/model";
+import type { Member, Role } from "../data";
+import { quoteHref } from "../../whatsapp";
 
 const kinds = ["low", "offline", "cleaning", "confirmed", "summary"] as const;
 export const isPhone = (text: string) => /^(\+?60|0)(1\d{8,9}|[3-9]\d{7,8})$/.test(text.replace(/[\s()-]/g, ""));
 
-export default function Settings({ onSignOut, to }: { onSignOut: () => void; to?: string }) {
+/** The people on a company or factory account. The owner decides who they are. */
+function Team({ member, viewAs }: { member?: Member; viewAs: (id: string) => void }) {
+  const { profile } = useAccount();
+  const { t } = useApp();
+  const [team, setTeam] = useStored<Member[]>(teamKey(profile.id), teamOf(profile));
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [role, setRole] = useState<Role>("viewer");
+  const [error, setError] = useState<Key | null>(null);
+  const owner = member?.role === "owner";
+
+  function add(e: React.FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return setError("tm.e.name");
+    if (!isPhone(phone)) return setError("st.e.phone");
+    if (team.some((m) => whatsappNumber(m.phone) === whatsappNumber(phone))) return setError("tm.e.taken");
+    setTeam([...team, { id: `m${Date.now()}`, name: name.trim(), role, phone: phone.trim() }]);
+    setName("");
+    setPhone("");
+    setError(null);
+  }
+
+  return (
+    <Card title={t("tm.title")} className="span-12">
+      <p className="hint">{t("tm.roles")}</p>
+      <ul className="team">
+        {team.map((m) => (
+          <li key={m.id}>
+            <p>
+              <strong>{m.name}</strong>
+              <span>
+                {m.phone}
+                {m.id === member?.id && ` · ${t("tm.you")}`}
+              </span>
+            </p>
+            {owner && m.role !== "owner" ? (
+              <>
+                <select aria-label={t("tm.roleOf", { name: m.name })} value={m.role} onChange={(e) => setTeam(team.map((x) => (x.id === m.id ? { ...x, role: e.target.value as Role } : x)))}>
+                  <option value="admin">{t("role.admin")}</option>
+                  <option value="viewer">{t("role.viewer")}</option>
+                </select>
+                <button type="button" className="button small" aria-label={t("st.remove", { n: m.name })} onClick={() => setTeam(team.filter((x) => x.id !== m.id))}>
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </>
+            ) : (
+              <span className="chip">{t(`role.${m.role}`)}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {owner ? (
+        <form onSubmit={add} noValidate>
+          <div className="three">
+            <label>
+              {t("st.name")}
+              <input value={name} autoComplete="off" onChange={(e) => (setName(e.target.value), setError(null))} />
+            </label>
+            <label>
+              {t("li.phoneLabel")}
+              <input type="tel" value={phone} autoComplete="off" onChange={(e) => (setPhone(e.target.value), setError(null))} />
+            </label>
+            <label>
+              {t("tm.role")}
+              <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+                <option value="admin">{t("role.admin")}</option>
+                <option value="viewer">{t("role.viewer")}</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" className="button">
+            {t("tm.add")}
+          </button>
+          {error && (
+            <p className="error" role="alert">
+              {t(error)}
+            </p>
+          )}
+        </form>
+      ) : (
+        <p className="locked">
+          <Lock size={16} aria-hidden="true" />
+          {t("tm.ownerOnly")}
+        </p>
+      )}
+      <label>
+        {t("ems.viewAs")}
+        <select value={member?.id ?? ""} onChange={(e) => viewAs(e.target.value)}>
+          {team.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name} ({t(`role.${m.role}`)})
+            </option>
+          ))}
+        </select>
+      </label>
+    </Card>
+  );
+}
+
+function Refer() {
+  const { t } = useApp();
+  const [copied, setCopied] = useState(false);
+  return (
+    <Card title={t("rf.title")} className="span-6">
+      <p>{t("rf.text")}</p>
+      <p className="hint">{t("rf.terms")}</p>
+      <button type="button" className="button" onClick={() => navigator.clipboard?.writeText(t("rf.message")).then(() => setCopied(true))}>
+        <Copy size={18} aria-hidden="true" />
+        {t(copied ? "rf.copied" : "rf.copy")}
+      </button>
+    </Card>
+  );
+}
+
+export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut: () => void; to?: string; member?: Member; viewAs: (id: string) => void }) {
   const install = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (to === "install") install.current?.scrollIntoView({ block: "center" });
@@ -80,15 +197,22 @@ export default function Settings({ onSignOut, to }: { onSignOut: () => void; to?
           ))}
         </ul>
       </Card>
-      <Card title={t("st.plan")} className="span-6">
-        <Facts
-          rows={[
-            [t("st.planName"), t("st.ems")],
-            [t("st.price"), t("st.priceTbc")],
-            [t("st.status"), t("st.active")],
-          ]}
-        />
-      </Card>
+      {many && (
+        <Card title={t("st.ems")} className="span-6">
+          <Facts
+            rows={[
+              [t("st.status"), t(profile.ems ? "st.active" : "st.notActive")],
+              [t("st.freeMonth"), t("ems.free")],
+              [t("st.price"), t("st.priceAsk")],
+            ]}
+          />
+          <a className="button" href={profile.ems ? "#/ems" : quoteHref(lang, { type: profile.segment === "Factory" ? "factory" : "company", ems: "1" })}>
+            {t(profile.ems ? "ems.open" : "ems.quote")}
+          </a>
+        </Card>
+      )}
+      <Refer />
+      {many && <Team member={member} viewAs={viewAs} />}
       <Card title={t("st.profile")} className="span-6">
         <Facts
           rows={[

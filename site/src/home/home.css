@@ -329,3 +329,9 @@ html[data-lang="zh"] .say-x .statement { line-height: 1.4; letter-spacing: 0.02e
   .end-x img { scale: 1; }
   .products-x li:hover { padding-inline: 8px; }
 }
+
+.reviews { margin-top: var(--section); }
+.reviews ul { display: grid; gap: 24px; margin-top: 32px; }
+@media (min-width: 860px) { .reviews ul { grid-template-columns: repeat(3, 1fr); } }
+.reviews blockquote { display: grid; gap: 12px; height: 100%; margin: 0; padding: 24px; border: 1px solid var(--line); border-radius: 16px; }
+.reviews footer { color: var(--quiet); }

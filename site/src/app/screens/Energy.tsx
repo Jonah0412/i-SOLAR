@@ -1,17 +1,17 @@
 import React, { useState } from "react";
 import { useAccount, useApp, type Key } from "../ctx";
-import { months, sum } from "../data";
+import { months, sum, type Account } from "../data";
 import { Card, Facts, Pills } from "../ui";
 import { Columns, Lines } from "../charts";
 import { hourName } from "./Overview";
 
-type Span = "day" | "week" | "month" | "year";
+export type Span = "day" | "week" | "month" | "year";
+export const spans: Span[] = ["day", "week", "month", "year"];
 
-export default function Energy() {
-  const account = useAccount();
-  const { t, num, rm, day, monthName, siteName } = useApp();
-  const [span, setSpan] = useState<Span>("week");
-  const [site, setSite] = useState("all");
+/** What was made and used: the hours of yesterday, the last whole days, or
+    twelve months; for one roof or all of them. */
+export function useSeries(account: Account, span: Span, site: string) {
+  const { day, monthName } = useApp();
   const sites = account.profile.sites;
   const gen = (values: number[]) => (site === "all" ? sum(values) : values[sites.findIndex((s) => s.id === site)]);
 
@@ -39,6 +39,16 @@ export default function Energy() {
     made = list.map((d) => gen(d.gen));
     used = list.map((d) => d.use);
   }
+  return { x, full, made, used };
+}
+
+export default function Energy() {
+  const account = useAccount();
+  const { t, num, rm, day, monthName, siteName } = useApp();
+  const [span, setSpan] = useState<Span>("week");
+  const [site, setSite] = useState("all");
+  const sites = account.profile.sites;
+  const { x, full, made, used } = useSeries(account, span, site);
   // Use is measured for the whole building, so it only shows against all roofs.
   const whole = site === "all";
   const series = [
@@ -53,7 +63,7 @@ export default function Energy() {
   return (
     <div className="grid">
       <div className="span-12 filters">
-        <Pills label={t("en.span")} value={span} onChange={setSpan} options={(["day", "week", "month", "year"] as Span[]).map((id) => ({ id, name: t(`en.${id}` as Key) }))} />
+        <Pills label={t("en.span")} value={span} onChange={setSpan} options={spans.map((id) => ({ id, name: t(`en.${id}` as Key) }))} />
         {sites.length > 1 && <Pills label={t("ov.roof")} value={site} onChange={setSite} options={[{ id: "all", name: t("en.all") }, ...sites.map((s) => ({ id: s.id, name: siteName(s) }))]} />}
       </div>
       <Card title={t(`en.title.${span}` as Key)} className="span-12 strip">

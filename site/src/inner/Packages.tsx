@@ -12,7 +12,7 @@ const inside = ["pr.i1", "pr.i2", "pr.i3", "pr.i4", "pr.i5", "pr.i6", "pr.i7", "
 export function workOut(p: Package) {
   const segment: Segment = p.type === "home" ? "Home" : "Business";
   const result = estimate({ segment, bill: p.bill, kwp: p.kwp });
-  return { saving: result.savings / 12, years: result.savings ? p.price_full / result.savings : 0 };
+  return { saving: result.savings / 12, years: result.savings ? p.price_from / result.savings : 0 };
 }
 
 export default function Packages({ only, heading }: { only?: string; heading: string }) {
@@ -36,7 +36,8 @@ export default function Packages({ only, heading }: { only?: string; heading: st
               <dl>
                 <div>
                   <dt>{t("pk.once")}</dt>
-                  <dd className="price">{money(p.price_full, 0)}</dd>
+                  <dd className="price">{t("pk.from", { price: money(p.price_from, 0) })}</dd>
+                  <dd className="after">{t("pk.after")}</dd>
                 </div>
                 <div>
                   <dt>{t("pk.saving")}</dt>

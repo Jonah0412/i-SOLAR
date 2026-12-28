@@ -1,7 +1,7 @@
 // Sign in. There is no server yet, so codes are shown on screen and only the
 // sample accounts exist. Nothing typed here leaves the device.
 import React, { useEffect, useState } from "react";
-import { Building2, Factory, House, ArrowLeft } from "lucide-react";
+import { Building, Building2, Factory, House, ArrowLeft } from "lucide-react";
 import sample from "../../../content/dashboard.json";
 import { useApp, type Key } from "../ctx";
 import { Pills } from "../ui";
@@ -9,6 +9,9 @@ import { Logo } from "../../Logo";
 import { Switches } from "../main";
 import StaffLogin from "../staff/Login";
 import { readState } from "../staff/store";
+import { teamOf } from "../ems/model";
+import { legalHref } from "../../whatsapp";
+import type { Member } from "../data";
 
 export const DEMO_CODE = "246810";
 export const DEMO_PASSWORD = "solar-demo";
@@ -18,15 +21,21 @@ type Way = "phone" | "email" | "account";
 
 type Props = {
   invite: string | null;
-  onSignIn: (id: string) => void;
+  onSignIn: (id: string, member?: string) => void;
   staffDoor: boolean;
   onStaffDoor: (open: boolean) => void;
   onStaff: (id: string) => void;
 };
 
-/** The sample customers, and accounts that staff have made in this browser. */
-const customers = () => [
+type Who = { id: string; member?: string; phone: string; email: string; password: string };
+
+/** The sample customers, the people on their accounts, and accounts that staff
+    have made in this browser. */
+const customers = (): Who[] => [
   ...sample.customers.map((c) => ({ id: c.id, phone: c.phone, email: c.email, password: DEMO_PASSWORD })),
+  ...sample.customers.flatMap((c) =>
+    teamOf({ id: c.id as "company", team: (c as { team?: Member[] }).team }).map((m) => ({ id: c.id, member: m.id, phone: m.phone, email: "", password: DEMO_PASSWORD })),
+  ),
   ...readState().added.map((c) => ({ id: c.id, phone: c.phone, email: "", password: c.password! })),
 ];
 
@@ -39,15 +48,16 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
   const [email, setEmail] = useState("");
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
-  const [asked, setAsked] = useState<string | null>(null);
+  const [asked, setAsked] = useState<Who | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<Key | null>(null);
+  const [agreed, setAgreed] = useState(false);
 
   // A WhatsApp link carries the account it is for.
   useEffect(() => {
     if (!invited) return;
     setPhone(invited.phone);
-    setAsked(invited.id);
+    setAsked(invited);
   }, [invited]);
 
   const change = (next: Way) => {
@@ -59,9 +69,10 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!agreed) return setError("li.e.agree");
     setError(null);
     if (asked) {
-      if (code.trim() === DEMO_CODE) onSignIn(asked);
+      if (code.trim() === DEMO_CODE) onSignIn(asked.id, asked.member);
       else setError("li.e.code");
       return;
     }
@@ -72,13 +83,16 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
       return;
     }
     const found = all.find((c) => (way === "phone" ? digits(c.phone) === digits(phone) : !!c.email && c.email === email.trim().toLowerCase()));
-    if (found) setAsked(found.id);
+    // A team member's own number signs that person in.
+    const person = way === "phone" ? all.filter((c) => c.member && digits(c.phone) === digits(phone))[0] : undefined;
+    if (found) setAsked(person ?? found);
     else setError(way === "phone" ? "li.e.phone" : "li.e.email");
   }
 
   const samples = [
     { id: "home" as const, name: "li.home" as Key, icon: House },
     { id: "company" as const, name: "li.company" as Key, icon: Building2 },
+    { id: "office" as const, name: "li.office" as Key, icon: Building },
     { id: "factory" as const, name: "li.factory" as Key, icon: Factory },
   ];
 
@@ -150,6 +164,15 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
                     </label>
                   </>
                 )}
+                <label className="agree">
+                  <input type="checkbox" name="agree" checked={agreed} onChange={(e) => (setAgreed(e.target.checked), setError(null))} />
+                  <span>
+                    {t("li.agreeA")}{lang === "zh" ? "" : " "}
+                    <a href={legalHref(lang, "privacy")}>{t("li.privacy")}</a>
+                    {lang === "zh" ? "" : " "}{t("li.and")}{lang === "zh" ? "" : " "}
+                    <a href={legalHref(lang, "terms")}>{t("li.terms")}</a>
+                  </span>
+                </label>
                 {error && (
                   <p className="error" role="alert">
                     {t(error)}

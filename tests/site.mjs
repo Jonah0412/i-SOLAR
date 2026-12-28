@@ -212,14 +212,51 @@ await check("language switch keeps the page and is remembered", async () => {
   await page.context().close();
 });
 
-await check("first visit follows the browser language, and falls back to English", async () => {
-  for (const [locale, path] of [["zh-CN", "zh/"], ["ms-MY", "ms/"], ["en-MY", ""], ["ta-IN", ""]]) {
+await check("a first visit is in English, whatever the browser's language", async () => {
+  for (const locale of ["zh-CN", "ms-MY", "en-MY", "ta-IN"]) {
     const page = await open({ locale });
     await page.goto(base);
     await ready(page);
-    assert(page.url() === base + path, `${locale} went to ${page.url()}`);
+    assert(page.url() === base, `${locale} went to ${page.url()}`);
     await page.context().close();
   }
+});
+
+await check("EMS is optional with no price shown; packages say From; the referral is there", async () => {
+  const page = await open();
+  for (const path of ["pricing/", "ms/pricing/", "zh/pricing/"]) {
+    await go(page, path);
+    const words = await page.locator("main").innerText();
+    assert(!/RM\s*––|RM\s*\d+\s*(\/|a |per )\s*month|subscription|langganan|订阅/i.test(words), `${path} still shows a monthly fee`);
+    assert(words.includes("10%") || words.includes("九折"), `${path} has no referral`);
+  }
+  await go(page, "pricing/");
+  const card = await page.locator(".packs li").first().innerText();
+  assert(card.includes("From RM") && card.includes("Final price after free roof inspection") && card.includes("Sample"), card);
+  assert((await page.locator(".ems .free").innerText()) === "First month free", "no free month badge");
+  await page.locator(".ems a.button").click();
+  await page.waitForURL(/quote\//);
+  await ready(page);
+  assert(await page.locator("input[name=ems]").isChecked(), "EMS not ticked from the pricing page");
+  await page.locator("#f-type").selectOption("home");
+  assert((await page.locator("input[name=ems]").count()) === 0, "EMS offered to a home");
+  await page.context().close();
+});
+
+await check("newsletter: needs an address and a yes, and keeps it on this device", async () => {
+  const page = await open();
+  await go(page, "about/");
+  const form = page.locator(".news");
+  await form.locator("button[type=submit]").click();
+  assert((await form.locator(".error").innerText()).includes("email address"), "an empty address was taken");
+  await form.locator("input[type=email]").fill("me@example.com");
+  await form.locator("button[type=submit]").click();
+  assert((await form.locator(".error").innerText()).includes("Tick the box"), "taken without consent");
+  await form.locator("input[name=agree]").check();
+  await form.locator("button[type=submit]").click();
+  assert((await form.innerText()).includes("saved on this device only"), "no honest confirmation");
+  assert((await page.evaluate(() => localStorage.getItem("isolar.newsletter"))).includes("me@example.com"), "not kept");
+  await page.context().close();
 });
 
 await check("dark and light: follows the system, can be switched, is remembered", async () => {
@@ -386,7 +423,7 @@ await check("FAQ search narrows the list, and each solutions page starts the cal
   const page = await open();
   await go(page, "faq/");
   const all = await page.locator(".faqs details").count();
-  assert(all === 16, `${all} questions`);
+  assert(all === 17, `${all} questions`);
   await page.fill("#faq-search", "battery");
   const some = await page.locator(".faqs details").count();
   assert(some > 0 && some < all, `search left ${some}`);

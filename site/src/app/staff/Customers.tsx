@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { ArrowLeft, Copy, MessageCircle, Plus } from "lucide-react";
-import { useApp, type Key } from "../ctx";
+import React, { useMemo, useState } from "react";
+import { ArrowLeft, Copy, Gauge, MessageCircle, Plus } from "lucide-react";
+import { AccountContext, useApp, type Key } from "../ctx";
 import { Card, Facts } from "../ui";
 import { segmentKey, useStaff } from "./ctx";
 import { JobList } from "./Bookings";
@@ -8,6 +8,8 @@ import { access, may, whatsappNumber, type Customer, type Login, type Status } f
 import { client } from "./server";
 import { isPhone } from "../screens/Settings";
 import type { Segment } from "../../../../src/savings";
+import { accountFor } from "../data";
+import Ems from "../screens/Ems";
 
 const statuses: Status[] = ["active", "installing", "quoted"];
 const segments: Segment[] = ["Home", "Business", "Factory"];
@@ -157,6 +159,7 @@ function Detail({ customer }: { customer: Customer }) {
             [t("sf.area"), customer.area],
             [t("li.phoneLabel"), customer.phone],
             [t("sf.size"), customer.kwp ? `${num(customer.kwp, customer.kwp % 1 ? 1 : 0)} kWp` : t("pp.tbc")],
+            ...(customer.segment !== "Home" ? ([[t("nav.ems"), t(customer.ems ? "sf.emsOn" : "sf.emsOff")]] as [string, string][]) : []),
           ]}
         />
         <p className="job-actions">
@@ -164,6 +167,12 @@ function Detail({ customer }: { customer: Customer }) {
             <MessageCircle size={16} aria-hidden="true" />
             WhatsApp
           </a>
+          {customer.segment !== "Home" && (
+            <a className="button small primary" href={`#/customers/${customer.id}/ems`}>
+              <Gauge size={16} aria-hidden="true" />
+              {t("ems.open")}
+            </a>
+          )}
           {access[me.role].includes("bookings") && may.plan(me.role) && (
             <a className="button small" href={`#/bookings/${customer.id}`}>
               {t("sf.bookVisit")}
@@ -212,13 +221,36 @@ function Detail({ customer }: { customer: Customer }) {
   );
 }
 
-export default function Customers({ open }: { open?: string }) {
+/** The same EMS screen the customer has, opened from their record. */
+function CustomerEms({ customer }: { customer: Customer }) {
+  const { me } = useStaff();
+  const { t } = useApp();
+  const account = useMemo(() => accountFor(customer), [customer]);
+  return (
+    <>
+      <a className="back" href={`#/customers/${customer.id}`}>
+        <ArrowLeft size={18} aria-hidden="true" />
+        {customer.name}
+      </a>
+      {customer.ems ? (
+        <AccountContext.Provider value={account}>
+          <Ems actor={{ name: `${me.name} (i-Solar)`, may: may.control(me.role), staff: true }} />
+        </AccountContext.Provider>
+      ) : (
+        <p className="hint">{t("ems.notActiveStaff")}</p>
+      )}
+    </>
+  );
+}
+
+export default function Customers({ open, view }: { open?: string; view?: string }) {
   const { me, data } = useStaff();
   const { t, num } = useApp();
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
   const [area, setArea] = useState("");
+  const [ems, setEms] = useState("");
 
   if (open?.startsWith("new") && may.addCustomer(me.role))
     return (
@@ -228,7 +260,8 @@ export default function Customers({ open }: { open?: string }) {
       </div>
     );
   const picked = data.customers.find((c) => c.id === open);
-  if (picked) return <Detail customer={picked} />;
+  // Home systems have no EMS; their address shows the record.
+  if (picked) return view === "ems" && picked.segment !== "Home" ? <CustomerEms customer={picked} /> : <Detail customer={picked} />;
 
   const areas = [...new Set(data.customers.map((c) => c.area))].sort();
   const wanted = search.trim().toLowerCase();
@@ -239,6 +272,7 @@ export default function Customers({ open }: { open?: string }) {
       (!type || c.segment === type) &&
       (!status || c.status === status) &&
       (!area || c.area === area) &&
+      (!ems || (c.segment !== "Home" && !!c.ems === (ems === "on"))) &&
       ((c.name + " " + c.phone).toLowerCase().includes(wanted) || (!!digits && c.phone.replace(/\D/g, "").includes(digits))),
   );
   const select = (label: Key, value: string, set: (v: string) => void, options: [string, string][]) => (
@@ -265,6 +299,7 @@ export default function Customers({ open }: { open?: string }) {
           {select("sf.type", type, setType, segments.map((s) => [s, t(segmentKey[s])]))}
           {select("st.status", status, setStatus, statuses.map((s) => [s, t(`sf.status.${s}` as Key)]))}
           {select("sf.area", area, setArea, areas.map((a) => [a, a]))}
+          {select("nav.ems", ems, setEms, [["on", t("sf.emsOn")], ["off", t("sf.emsOff")]])}
         </div>
       </Card>
       <Card title={t("sf.count", { n: found.length })} className="span-12" extra={may.addCustomer(me.role) && (

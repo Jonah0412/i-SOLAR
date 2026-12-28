@@ -3,6 +3,7 @@ import Hero from "./Hero";
 import Day from "./Day";
 import Calc from "./Calc";
 import { End, Kinds, People, Products, Questions, Rebate, Say, Steps } from "./Sections";
+import Reviews from "./Reviews";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <Rebate />
       <Products />
       <People />
+      <Reviews />
       <Questions />
       <End />
     </>

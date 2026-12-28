@@ -134,14 +134,15 @@ const escape = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/
 const siteUrl = settings.siteUrl.replace(/\/?$/, settings.siteUrl ? "/" : "");
 
 // Runs before the page is drawn: the chosen theme, the opening screen on a
-// first visit, and the visitor's language on the front page.
+// first visit, and on the front page the language they chose before. A first
+// visit is in English, whatever the browser is set to.
 const before = (lang, page) => `(function(){var d=document.documentElement;d.classList.remove("no-js");
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("scrolly");setTimeout(function(){if(!("ready" in d.dataset))d.classList.remove("scrolly")},6000)}
 var get=function(s,k){try{return s.getItem(k)}catch(e){return null}};
 var t=get(window.localStorage,"isolar.theme");if(t)d.dataset.theme=t;
 ${
   page === "home" && lang === "en"
-    ? `var l=get(window.localStorage,"isolar.lang")||(navigator.languages||[navigator.language]).map(function(x){return /^(ms|zh)/i.test(x)?x.slice(0,2).toLowerCase():/^en/i.test(x)?"en":""}).filter(Boolean)[0];
+    ? `var l=get(window.localStorage,"isolar.lang");
 if(l==="ms"||l==="zh"){location.replace(l+"/"+(location.protocol==="file:"?"index.html":"")+location.hash);return}
 `
     : ""

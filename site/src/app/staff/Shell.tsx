@@ -1,6 +1,6 @@
 // The staff frame: the same look as the customer app, with each role's screens.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Bell, Box, CalendarDays, FileText, LayoutGrid, LogOut, Menu, UserCog, Users, X } from "lucide-react";
+import { Bell, Box, CalendarDays, FileText, LayoutGrid, LogOut, Menu, Settings as Gear, UserCog, Users, X } from "lucide-react";
 import { useApp, type Key } from "../ctx";
 import { Logo, Mark } from "../../Logo";
 import { Switches } from "../main";
@@ -14,9 +14,10 @@ import Quotes from "./Quotes";
 import Bookings from "./Bookings";
 import Alerts from "./Alerts";
 import Team from "./Team";
+import StaffSettings from "./Settings";
 import Factory from "../screens/Factory";
 
-const icons = { today: LayoutGrid, customers: Users, quotes: FileText, bookings: CalendarDays, alerts: Bell, factory: Box, team: UserCog };
+const icons = { today: LayoutGrid, customers: Users, quotes: FileText, bookings: CalendarDays, alerts: Bell, factory: Box, team: UserCog, settings: Gear };
 
 const hashScreen = () => {
   const [, name, arg, extra] = location.hash.split("/");
@@ -148,12 +149,13 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
               </p>
             )}
             {screen === "today" && <Today />}
-            {screen === "customers" && <Customers open={at.arg} />}
+            {screen === "customers" && <Customers open={at.arg} view={at.extra} />}
             {screen === "quotes" && <Quotes />}
             {screen === "bookings" && <Bookings forCustomer={at.arg} alertId={at.extra} />}
             {screen === "alerts" && <Alerts />}
             {screen === "team" && <Team />}
             {screen === "factory" && <Factory staff />}
+            {screen === "settings" && <StaffSettings onSignOut={onSignOut} />}
           </main>
         </div>
         <nav className="tabs" aria-label={t("x.menu")}>

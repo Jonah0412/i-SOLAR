@@ -63,7 +63,7 @@
       ],
       [
         "What warranty do I get?",
-        "The warranty years are being confirmed. Your written quotation will list them for the panels, inverter and workmanship."
+        "1-year workmanship warranty (to be confirmed). Equipment warranty years are being confirmed; your written quotation will list them for the panels and inverter."
       ]
     ]
   },
@@ -81,15 +81,19 @@
     ]
   },
   {
-    "group": "Payment and EMS subscription",
+    "group": "Payment and EMS",
     "items": [
       [
         "How do I pay?",
-        "The solar system is one full payment. The monitoring dashboard is a monthly subscription."
+        "The solar system is one full payment. EMS monitoring is optional, for company and factory systems, charged separately, with the first month free."
       ],
       [
-        "How much is the dashboard subscription?",
-        "The monthly price is being confirmed."
+        "What is EMS and who can use it?",
+        "EMS is i-Solar’s energy monitoring system for company and factory systems. You see your solar data and control your system. It is an optional add-on."
+      ],
+      [
+        "How much is EMS?",
+        "Contact us for a quote. The first month is free."
       ]
     ]
   }

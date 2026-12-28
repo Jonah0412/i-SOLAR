@@ -1,8 +1,9 @@
-// Pricing: packages paid once, and the dashboard paid monthly.
+// Pricing: packages paid once, and EMS as an optional add-on with no price shown.
 import React from "react";
 import { BellRing, CalendarCheck, FileCheck2, Gauge, PiggyBank } from "lucide-react";
+import settings from "../../content/site.json";
+import ems from "../../content/ems.json";
 import { useSite } from "../i18n";
-import { money } from "../format";
 import { End, Rebate } from "../home/Sections";
 import { PageHero } from "./parts";
 import Packages, { CustomQuote } from "./Packages";
@@ -17,7 +18,7 @@ const features = [
 ] as const;
 
 export default function Pricing() {
-  const { t } = useSite();
+  const { t, href } = useSite();
   return (
     <>
       <PageHero title={t("nav.pricing")} lead={t("page.pricing")} />
@@ -31,16 +32,15 @@ export default function Pricing() {
           ))}
         </ul>
         <p className="quiet">{t("pr.warranty")}</p>
+        {/* Empty until there is a policy to describe (site.json). */}
+        {settings.insurance && <p className="quiet">{settings.insurance}</p>}
       </section>
       <section className="ems" id="ems">
         <div className="wrap">
           <div>
             <h2 data-reveal="lines">{t("pr.ems.h")}</h2>
             <p data-reveal="rise">{t("pr.ems.lead")}</p>
-            <p className="fee">
-              <strong>{t("pr.ems.price")}</strong> {t("pr.ems.per")}
-              <small>{t("pr.ems.tbc")}</small>
-            </p>
+            {ems.free_months > 0 && <p className="free">{t("pr.ems.free")}</p>}
             <ul data-reveal="rise">
               {features.map(([Icon, key]) => (
                 <li key={key}>
@@ -49,6 +49,9 @@ export default function Pricing() {
                 </li>
               ))}
             </ul>
+            <a className="button on-accent" href={`${href("quote")}?type=company&ems=1`}>
+              {t("pr.ems.quote")}
+            </a>
           </div>
           {/* A drawing of the phone screen. The figures are made up. */}
           <figure className="phone" data-reveal="rise">
@@ -56,21 +59,28 @@ export default function Pricing() {
               <p className="status">{t("pr.mock.ok")}</p>
               <p>{t("pr.mock.today")}</p>
               <p className="big">
-                18.4 <small>kWh</small>
+                690 <small>kWh</small>
               </p>
               <div className="day">
                 {[4, 12, 28, 52, 74, 90, 100, 92, 78, 55, 30, 10].map((h, i) => (
                   <i key={i} style={{ height: `${h}%`, transitionDelay: `${i * 40}ms` }} />
                 ))}
               </div>
-              <p>{t("pr.mock.month")}</p>
-              <p className="mid">{money(214, 0)}</p>
-              <p>{t("pr.mock.next")}</p>
-              <p className="mid">{t("pr.mock.date")}</p>
+              {[1, 2, 3].map((n) => (
+                <p className="sw" key={n}>
+                  {t("pr.mock.inv", { n })}
+                  <b />
+                </p>
+              ))}
             </div>
             <figcaption>{t("pr.mock.sample")}</figcaption>
           </figure>
         </div>
+      </section>
+      <section className="refer wrap" data-reveal="rise">
+        <h2>{t("rf.title")}</h2>
+        <p>{t("rf.text")}</p>
+        <p className="quiet">{t("rf.terms")}</p>
       </section>
       <Rebate />
       <End />

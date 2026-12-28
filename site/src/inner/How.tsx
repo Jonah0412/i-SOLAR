@@ -10,7 +10,8 @@ import { PageHero, Story, type PictureName } from "./parts";
 
 const sizes = [3, 5, 8, 10, 12, 15];
 const round100 = (v: number) => Math.round(v / 100) * 100;
-const range = ([a, b]: Range) => `${money(round100(a), 0)} – ${money(round100(b), 0).slice(3)}`;
+/** Prices are shown as a starting figure: the final one needs a look at the roof. */
+const from = ([low]: Range) => money(round100(low), 0);
 const panelsFor = (kwp: number) => Math.ceil((kwp * 1000) / assume.panelWatts);
 
 /** The roof from above, filling with the panels the chosen size needs. */
@@ -142,7 +143,7 @@ function Builder() {
           </div>
           <div>
             <dt>{t("hb.price")}</dt>
-            <dd>{range(r.price)}</dd>
+            <dd>{from(r.price)}</dd>
           </div>
           <div>
             <dt>{t("hb.payback")}</dt>
@@ -153,6 +154,7 @@ function Builder() {
             <dd>{number(r.roof, lang)} m²</dd>
           </div>
         </dl>
+        <p className="note">{t("pk.after")}</p>
         {Number(text) > limit && <p className="note warn">{t("h.calc.tooBig")}</p>}
         {wasted && <p className="note warn">{t("hb.over")}</p>}
         <p className="end">
@@ -172,7 +174,9 @@ function PriceList() {
   return (
     <section className="prices wrap">
       <h2 data-reveal="lines">{t("hb.prices")}</h2>
-      <p data-reveal="rise">{t("hb.pricesNote")}</p>
+      <p data-reveal="rise">
+        {t("hb.pricesNote")} {t("pk.after")}.
+      </p>
       <div className="scroll" data-reveal="rise" tabIndex={0} role="region" aria-label={t("hb.prices")}>
         <table>
           <thead>
@@ -187,14 +191,14 @@ function PriceList() {
               <tr key={row.kwp}>
                 <th scope="row">{row.kwp} kWp</th>
                 <td>{panelsFor(row.kwp)}</td>
-                <td>{range(row.price)}</td>
+                <td>{from(row.price)}</td>
               </tr>
             ))}
             {[5, 10, 15].map((kwh) => (
               <tr key={`b${kwh}`}>
                 <th scope="row">{t("hb.bat.size", { n: kwh })}</th>
                 <td>–</td>
-                <td>{range(batteryPrice(kwh))}</td>
+                <td>{from(batteryPrice(kwh))}</td>
               </tr>
             ))}
             <tr>

@@ -16,12 +16,13 @@ export const roles: Role[] = ["owner", "sales", "installer", "support"];
 /** `username` is what they sign in with: an email once there is a server. */
 export type Staff = { id: string; name: string; role: Role; username: string };
 export type Status = "active" | "installing" | "quoted";
-export type Customer = { id: string; name: string; segment: Segment; area: string; phone: string; kwp: number; status: Status; password?: string; /** The enquiry record this account took over. */ was?: string };
+export type Customer = { id: string; name: string; segment: Segment; area: string; phone: string; kwp: number; status: Status; ems?: boolean; password?: string; /** The enquiry record this account took over. */ was?: string };
 export type Login = { user: string; password: string };
 export type NewCustomer = Pick<Customer, "name" | "segment" | "area" | "phone" | "kwp">;
 export type QuoteStatus = "new" | "contacted" | "quoted" | "won" | "lost";
 export const quoteStatuses: QuoteStatus[] = ["new", "contacted", "quoted", "won", "lost"];
 export type Quote = {
+  ems?: boolean;
   id: string;
   date: string;
   name: string;
@@ -74,13 +75,13 @@ export type State = {
   log: Entry[];
 };
 
-export type Screen = "today" | "customers" | "quotes" | "bookings" | "alerts" | "factory" | "team";
+export type Screen = "today" | "customers" | "quotes" | "bookings" | "alerts" | "factory" | "team" | "settings";
 /** What each role may open. */
 export const access: Record<Role, Screen[]> = {
-  owner: ["today", "customers", "quotes", "bookings", "alerts", "factory", "team"],
-  sales: ["today", "customers", "quotes", "factory"],
-  installer: ["today", "bookings", "factory"],
-  support: ["today", "customers", "bookings", "alerts", "factory"],
+  owner: ["today", "customers", "quotes", "bookings", "alerts", "factory", "team", "settings"],
+  sales: ["today", "customers", "quotes", "factory", "settings"],
+  installer: ["today", "bookings", "settings"],
+  support: ["today", "customers", "bookings", "alerts", "factory", "settings"],
 };
 /** What each role may change. */
 export const may = {
@@ -90,11 +91,13 @@ export const may = {
   finish: (r: Role) => r !== "sales",
   alerts: (r: Role) => r === "owner" || r === "support",
   team: (r: Role) => r === "owner",
+  /** Change a customer's system in EMS. Others only look. */
+  control: (r: Role) => r === "owner" || r === "support",
 };
 
 const KEY = "isolar.staff";
 export const QUOTES_KEY = "isolar.quotes";
-const bookingKeys = ["home", "company", "factory"].map((id) => `isolar.app.${id}.bookings`);
+const bookingKeys = ["home", "company", "office", "factory"].map((id) => `isolar.app.${id}.bookings`);
 
 const parse = <T,>(text: string | null, otherwise: T): T => {
   try {
@@ -132,7 +135,7 @@ function build(state: State, today: string): Data {
 
   const planned = seed.jobs.map(({ inDays, ...j }) => ({ ...j, date: addDays(today, inDays) }) as Job);
   // Visits the sample customers asked for in their own app.
-  const asked = (["home", "company", "factory"] as Id[]).flatMap((id) =>
+  const asked = (["home", "company", "office", "factory"] as Id[]).flatMap((id) =>
     parse<{ id: number; service: Service; date: string; time: "am" | "pm"; note?: string }[]>(storage.get(`isolar.app.${id}.bookings`), []).map(
       (b): Job => ({ id: `${id}:${b.id}`, customer: id, service: b.service, date: b.date, time: b.time, note: b.note, status: "requested" }),
     ),
@@ -141,7 +144,7 @@ function build(state: State, today: string): Data {
     .map((j) => ({ ...j, ...state.jobs[j.id], customer: replaced.get(j.customer) ?? j.customer }))
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
-  const fromAccounts = (["home", "company", "factory"] as Id[]).flatMap((id) =>
+  const fromAccounts = (["home", "company", "office", "factory"] as Id[]).flatMap((id) =>
     sampleAccount(id)
       .alerts.filter((a) => a.type === "low" || a.type === "offline" || a.type === "cleaning")
       .map((a) => ({ id: a.id, customer: id, type: a.type as StaffAlert["type"], date: a.date, site: a.site })),

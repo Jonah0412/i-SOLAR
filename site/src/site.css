@@ -271,6 +271,13 @@ main:not(:has(.closing)) + .site-foot { margin-top: var(--section); }
 .site-foot dl div { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .site-foot dt { min-width: 84px; }
 .site-foot dd { margin: 0; overflow-wrap: anywhere; }
+.news { display: grid; gap: 12px; max-width: 520px; margin-top: 40px; }
+.site-foot .news h2 { margin: 0; }
+.news .line { display: flex; flex-wrap: wrap; gap: 10px; }
+.news input[type="email"] { flex: 1 1 220px; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #6b6b4a; border-radius: var(--radius); background: transparent; color: inherit; font: inherit; }
+.news .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9rem; color: var(--foot-quiet); cursor: pointer; }
+.news .agree input { flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); }
+.news .error { color: #ffb4a8; }
 .wrap.foot-end { width: calc(100% - 2 * var(--gutter)); max-width: calc(1312px - 2 * var(--gutter)); padding-inline: 0; }
 .foot-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 52px; padding-block: 22px 28px; font-size: 0.9rem; color: var(--foot-quiet); border-top: 1px solid var(--line); }
 .foot-end p:last-child { display: flex; flex-wrap: wrap; gap: 6px 20px; }

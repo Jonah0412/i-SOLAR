@@ -63,7 +63,7 @@
       ],
       [
         "Apakah waranti yang saya dapat?",
-        "Tempoh waranti sedang disahkan. Sebut harga bertulis anda akan menyenaraikannya untuk panel, penyongsang dan mutu kerja."
+        "Waranti kerja pemasangan 1 tahun (akan disahkan). Tempoh waranti peralatan sedang disahkan; sebut harga bertulis anda akan menyenaraikannya untuk panel dan penyongsang."
       ]
     ]
   },
@@ -81,15 +81,19 @@
     ]
   },
   {
-    "group": "Bayaran dan langganan EMS",
+    "group": "Bayaran dan EMS",
     "items": [
       [
         "Bagaimana saya membayar?",
-        "Sistem solar dibayar sekali sahaja. Papan pemuka pemantauan ialah langganan bulanan."
+        "Sistem solar dibayar sekali sahaja. Pemantauan EMS adalah pilihan, untuk sistem syarikat dan kilang, dicaj berasingan, dengan bulan pertama percuma."
       ],
       [
-        "Berapakah langganan papan pemuka?",
-        "Harga bulanan sedang disahkan."
+        "Apakah EMS dan siapa boleh menggunakannya?",
+        "EMS ialah sistem pemantauan tenaga i-Solar untuk sistem syarikat dan kilang. Anda melihat data solar dan mengawal sistem anda. Ia tambahan pilihan."
+      ],
+      [
+        "Berapakah harga EMS?",
+        "Hubungi kami untuk sebut harga. Bulan pertama percuma."
       ]
     ]
   }

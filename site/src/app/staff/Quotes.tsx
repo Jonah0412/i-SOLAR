@@ -30,7 +30,7 @@ export default function Quotes() {
         return (
           <Card key={q.id} title={q.name} className="span-6" extra={<span className={`chip ${q.status === "new" ? "good" : ""}`}>{t(`sf.quote.${q.status}`)}</span>}>
             <p>
-              {[q.area, types[q.type] && t(types[q.type]), `${t("sf.bill")} ${rm(q.bill)}`, q.roof && t(`sf.roof.${q.roof.split(".").pop()}` as Key), q.system].filter(Boolean).join(" · ")}
+              {[q.area, types[q.type] && t(types[q.type]), `${t("sf.bill")} ${rm(q.bill)}`, q.roof && t(`sf.roof.${q.roof.split(".").pop()}` as Key), q.system, q.ems && t("nav.ems")].filter(Boolean).join(" · ")}
             </p>
             {q.message && <p className="said">{q.message}</p>}
             <p className="hint">
