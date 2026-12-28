@@ -1,0 +1,96 @@
+[
+  {
+    "group": "Savings and payback",
+    "items": [
+      [
+        "How much can I save on my TNB bill?",
+        "It depends on your bill, your roof and when you use power. The calculator gives an estimate. The roof inspection makes it exact enough to quote."
+      ],
+      [
+        "How long until the system pays for itself?",
+        "For homes, our sample figures usually fall between a few years and a little over ten, mostly set by how much power you use in the day. The calculator shows a range for your bill."
+      ]
+    ]
+  },
+  {
+    "group": "TNB and Solar ATAP",
+    "items": [
+      [
+        "What is Solar ATAP, and do you help with the application?",
+        "Solar ATAP is the programme that credits the solar power you send to the grid against your TNB bill. We help prepare the documents. Applications must be submitted through a Registered PV Service Provider (RPVSP) listed by SEDA; our own registration is in progress, so ask us how yours will be filed."
+      ],
+      [
+        "Is unused export credit carried to next month?",
+        "No. Under the Solar ATAP guidelines, exported energy not used for offset in the same billing period is forfeited. This is why we size a system to your use, not to the largest your roof can hold."
+      ],
+      [
+        "How does the RM3,000 subsidy work, and until when?",
+        "SuRIA Home gives RM600 for each kWac, up to RM3,000 per home. Apply to SEDA by 31 March 2027, then install and submit to TNB by 30 June 2027. Source: PETRA, 16 December 2026. Subject to scheme terms and funds."
+      ],
+      [
+        "Does solar work on cloudy or rainy days?",
+        "Yes, but it makes less. Our estimates use a yearly figure for Malaysian roofs that already includes cloud and rain."
+      ]
+    ]
+  },
+  {
+    "group": "Installation",
+    "items": [
+      [
+        "Will installation damage my roof?",
+        "We check the structure and tiles first, use mounting made for your roof type and seal every fixing. If the roof needs repair, we tell you before any work."
+      ],
+      [
+        "How long does installation take?",
+        "Usually within one day for a home, depending on the site. From enquiry to installation is about one week, subject to approvals."
+      ],
+      [
+        "Do you cover areas outside Negeri Sembilan?",
+        "Our service area is Negeri Sembilan. If you are outside it, ask us."
+      ]
+    ]
+  },
+  {
+    "group": "Equipment and warranty",
+    "items": [
+      [
+        "Do I need a battery?",
+        "No. Solar works without one. A battery keeps some of the day’s power for the evening."
+      ],
+      [
+        "Can I add an EV charger?",
+        "Yes, with the solar system or later. We check your supply first. The charger is quoted separately."
+      ],
+      [
+        "What warranty do I get?",
+        "The warranty years are being confirmed. Your written quotation will list them for the panels, inverter and workmanship."
+      ]
+    ]
+  },
+  {
+    "group": "Maintenance",
+    "items": [
+      [
+        "What maintenance is needed?",
+        "Mostly watching the output, cleaning when dirt builds up and an electrical check from time to time. The first maintenance visit is free with a solar package."
+      ],
+      [
+        "What happens to the panels at the end of their life?",
+        "They should be collected and recycled, not dumped. Glass and aluminium make up most of the weight. Our recycling partner is under discussion."
+      ]
+    ]
+  },
+  {
+    "group": "Payment and EMS subscription",
+    "items": [
+      [
+        "How do I pay?",
+        "The solar system is one full payment. The monitoring dashboard is a monthly subscription."
+      ],
+      [
+        "How much is the dashboard subscription?",
+        "The monthly price is being confirmed."
+      ]
+    ]
+  }
+]

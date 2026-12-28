@@ -1,0 +1,46 @@
+{
+  "note": "Sample data for the staff demo. Every name, number and date is invented. Dates are counted from today, so the demo stays current.",
+  "staff": [
+    { "id": "owner", "name": "Farah Aziz", "role": "owner", "username": "owner" },
+    { "id": "sales", "name": "Daniel Tan", "role": "sales", "username": "sales" },
+    { "id": "tech1", "name": "Muthu Kumar", "role": "installer", "username": "tech1" },
+    { "id": "tech2", "name": "Amir Hamzah", "role": "installer", "username": "tech2" },
+    { "id": "support", "name": "Ong Mei Ling", "role": "support", "username": "support" }
+  ],
+  "customers": [
+    { "id": "home", "name": "Aisyah Rahman", "segment": "Home", "area": "Seremban", "phone": "012-000 0001", "kwp": 9.6, "status": "active" },
+    { "id": "company", "name": "Teratai Hardware", "segment": "Business", "area": "Nilai", "phone": "012-000 0002", "kwp": 30, "status": "active" },
+    { "id": "factory", "name": "Senawang Food Factory", "segment": "Factory", "area": "Senawang", "phone": "012-000 0003", "kwp": 375, "status": "active" },
+    { "id": "c1", "name": "Tan Wei Ming", "segment": "Home", "area": "Senawang", "phone": "012-000 0021", "kwp": 6, "status": "active" },
+    { "id": "c2", "name": "Nurul Huda", "segment": "Home", "area": "Port Dickson", "phone": "012-000 0022", "kwp": 4.8, "status": "active" },
+    { "id": "c3", "name": "Suresh Raj", "segment": "Home", "area": "Nilai", "phone": "012-000 0023", "kwp": 8.4, "status": "installing" },
+    { "id": "c4", "name": "Rembau Mini Market", "segment": "Business", "area": "Rembau", "phone": "012-000 0024", "kwp": 20, "status": "active" },
+    { "id": "c5", "name": "Pilah Printing", "segment": "Business", "area": "Kuala Pilah", "phone": "012-000 0025", "kwp": 45, "status": "installing" },
+    { "id": "c6", "name": "Nilai Plastics", "segment": "Factory", "area": "Nilai", "phone": "012-000 0026", "kwp": 250, "status": "active" },
+    { "id": "c7", "name": "Lim Kah Seng", "segment": "Home", "area": "Seremban", "phone": "012-000 0027", "kwp": 7.2, "status": "quoted" },
+    { "id": "c8", "name": "Siti Aminah", "segment": "Home", "area": "Tampin", "phone": "012-000 0028", "kwp": 4.8, "status": "quoted" }
+  ],
+  "quotes": [
+    { "id": "q1", "daysAgo": 0, "name": "Chong Li Ying", "phone": "012-000 0031", "area": "Seremban", "bill": 420, "roof": "q.roof.clay", "type": "home", "status": "new" },
+    { "id": "q2", "daysAgo": 1, "name": "Hafiz Omar", "phone": "012-000 0032", "area": "Senawang", "bill": 650, "roof": "q.roof.concrete", "type": "home", "system": "4.8 kWp", "status": "new" },
+    { "id": "q3", "daysAgo": 3, "name": "Gopal Trading", "phone": "012-000 0033", "area": "Nilai", "bill": 2800, "roof": "q.roof.metal", "type": "company", "status": "contacted", "owner": "sales" },
+    { "id": "q4", "daysAgo": 6, "name": "Teluk Ice Supply", "phone": "012-000 0034", "area": "Port Dickson", "bill": 18000, "roof": "q.roof.metal", "type": "factory", "status": "quoted", "owner": "sales" },
+    { "id": "q5", "daysAgo": 12, "name": "Lim Kah Seng", "phone": "012-000 0027", "area": "Seremban", "bill": 780, "roof": "q.roof.clay", "type": "home", "status": "won", "owner": "sales" },
+    { "id": "q6", "daysAgo": 20, "name": "Azlan Yusof", "phone": "012-000 0035", "area": "Tampin", "bill": 260, "roof": "q.roof.unsure", "type": "home", "status": "lost", "owner": "sales" }
+  ],
+  "jobs": [
+    { "id": "j1", "customer": "factory", "service": "cleaning", "inDays": 0, "time": "am", "status": "confirmed", "assignee": "tech2" },
+    { "id": "j2", "customer": "c2", "service": "repair", "inDays": 0, "time": "pm", "status": "confirmed", "assignee": "tech1" },
+    { "id": "j3", "customer": "c3", "service": "install", "inDays": 1, "time": "am", "status": "confirmed", "assignee": "tech1" },
+    { "id": "j4", "customer": "c7", "service": "inspection", "inDays": 2, "time": "pm", "status": "requested" },
+    { "id": "j5", "customer": "c5", "service": "install", "inDays": 5, "time": "am", "status": "confirmed", "assignee": "tech2" },
+    { "id": "j6", "customer": "company", "service": "cleaning", "inDays": 9, "time": "pm", "status": "requested" },
+    { "id": "j7", "customer": "c6", "service": "cleaning", "inDays": -6, "time": "am", "status": "done", "assignee": "tech2" },
+    { "id": "j8", "customer": "c1", "service": "inspection", "inDays": -2, "time": "pm", "status": "done", "assignee": "tech1" }
+  ],
+  "alerts": [
+    { "id": "a1", "customer": "c6", "type": "offline", "daysAgo": 0 },
+    { "id": "a2", "customer": "c2", "type": "low", "daysAgo": 1 },
+    { "id": "a3", "customer": "c4", "type": "cleaning", "daysAgo": 4 }
+  ]
+}

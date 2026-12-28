@@ -1,0 +1,96 @@
+[
+  {
+    "group": "Penjimatan dan pulang modal",
+    "items": [
+      [
+        "Berapa banyak saya boleh jimat pada bil TNB?",
+        "Ia bergantung pada bil, bumbung dan waktu anda menggunakan elektrik. Kalkulator memberi anggaran. Pemeriksaan bumbung menjadikannya cukup tepat untuk sebut harga."
+      ],
+      [
+        "Berapa lama untuk sistem pulang modal?",
+        "Bagi rumah, angka contoh kami biasanya antara beberapa tahun hingga lebih sedikit daripada sepuluh tahun, bergantung terutamanya pada penggunaan siang. Kalkulator menunjukkan julat untuk bil anda."
+      ]
+    ]
+  },
+  {
+    "group": "TNB dan Solar ATAP",
+    "items": [
+      [
+        "Apa itu Solar ATAP, dan adakah anda bantu permohonan?",
+        "Solar ATAP ialah program yang mengkreditkan tenaga solar yang dihantar ke grid pada bil TNB anda. Kami bantu sediakan dokumen. Permohonan mesti dihantar melalui Pembekal Perkhidmatan PV Berdaftar (RPVSP) yang disenaraikan oleh SEDA; pendaftaran kami masih dalam proses, jadi tanya kami bagaimana permohonan anda akan difailkan."
+      ],
+      [
+        "Adakah kredit eksport yang tidak diguna dibawa ke bulan depan?",
+        "Tidak. Mengikut garis panduan Solar ATAP, tenaga eksport yang tidak ditolak dalam tempoh bil yang sama akan luput. Sebab itu kami menentukan saiz mengikut penggunaan anda, bukan saiz terbesar yang muat di bumbung."
+      ],
+      [
+        "Bagaimana subsidi RM3,000 berfungsi, dan sehingga bila?",
+        "SuRIA Home memberi RM600 bagi setiap kWac, sehingga RM3,000 setiap rumah. Mohon kepada SEDA selewat-lewatnya 31 Mac 2027, kemudian pasang dan serahkan kepada TNB selewat-lewatnya 30 Jun 2027. Sumber: PETRA, 16 Disember 2026. Tertakluk kepada terma skim dan peruntukan."
+      ],
+      [
+        "Adakah solar berfungsi pada hari mendung atau hujan?",
+        "Ya, tetapi kurang. Anggaran kami menggunakan angka tahunan untuk bumbung di Malaysia yang sudah mengambil kira awan dan hujan."
+      ]
+    ]
+  },
+  {
+    "group": "Pemasangan",
+    "items": [
+      [
+        "Adakah pemasangan akan merosakkan bumbung saya?",
+        "Kami periksa struktur dan jubin dahulu, guna rangka yang sesuai dengan jenis bumbung dan kedap setiap titik pemasangan. Jika bumbung perlu dibaiki, kami maklumkan sebelum kerja bermula."
+      ],
+      [
+        "Berapa lama pemasangan mengambil masa?",
+        "Biasanya dalam satu hari untuk rumah, bergantung pada tapak. Dari pertanyaan hingga pemasangan kira-kira seminggu, tertakluk kepada kelulusan."
+      ],
+      [
+        "Adakah anda meliputi kawasan di luar Negeri Sembilan?",
+        "Kawasan perkhidmatan kami ialah Negeri Sembilan. Jika anda di luarnya, tanya kami."
+      ]
+    ]
+  },
+  {
+    "group": "Peralatan dan waranti",
+    "items": [
+      [
+        "Perlukah saya bateri?",
+        "Tidak. Solar berfungsi tanpanya. Bateri menyimpan sebahagian kuasa siang untuk waktu malam."
+      ],
+      [
+        "Bolehkah saya tambah pengecas EV?",
+        "Boleh, bersama sistem solar atau kemudian. Kami semak bekalan anda dahulu. Pengecas diberi sebut harga berasingan."
+      ],
+      [
+        "Apakah waranti yang saya dapat?",
+        "Tempoh waranti sedang disahkan. Sebut harga bertulis anda akan menyenaraikannya untuk panel, penyongsang dan mutu kerja."
+      ]
+    ]
+  },
+  {
+    "group": "Penyelenggaraan",
+    "items": [
+      [
+        "Apakah penyelenggaraan yang diperlukan?",
+        "Kebanyakannya memantau penjanaan, membersihkan apabila kotoran terkumpul dan pemeriksaan elektrik dari semasa ke semasa. Lawatan penyelenggaraan pertama percuma dengan pakej solar."
+      ],
+      [
+        "Apa berlaku kepada panel di penghujung hayat?",
+        "Ia patut dikumpul dan dikitar semula, bukan dibuang. Kaca dan aluminium merupakan sebahagian besar beratnya. Rakan kitar semula kami sedang dalam perbincangan."
+      ]
+    ]
+  },
+  {
+    "group": "Bayaran dan langganan EMS",
+    "items": [
+      [
+        "Bagaimana saya membayar?",
+        "Sistem solar dibayar sekali sahaja. Papan pemuka pemantauan ialah langganan bulanan."
+      ],
+      [
+        "Berapakah langganan papan pemuka?",
+        "Harga bulanan sedang disahkan."
+      ]
+    ]
+  }
+]

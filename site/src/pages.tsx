@@ -1,0 +1,45 @@
+// Which component draws each page.
+import React from "react";
+import { useSite } from "./i18n";
+import type { RouteId } from "./routes";
+import Home from "./home/Home";
+import { SolutionPage, SolutionsIndex } from "./inner/Solutions";
+import How from "./inner/How";
+import Pricing from "./inner/Pricing";
+import { About, Contact, Quote, Sustainability } from "./inner/Company";
+import { Article, Blog, Faq, Legal } from "./inner/Reading";
+
+const pages: Record<RouteId, () => React.ReactNode> = {
+  home: () => <Home />,
+  solutions: () => <SolutionsIndex />,
+  "solutions-home": () => <SolutionPage kind="home" />,
+  "solutions-company": () => <SolutionPage kind="company" />,
+  "solutions-factory": () => <SolutionPage kind="factory" />,
+  how: () => <How />,
+  pricing: () => <Pricing />,
+  quote: () => <Quote />,
+  about: () => <About />,
+  sustainability: () => <Sustainability />,
+  faq: () => <Faq />,
+  blog: () => <Blog />,
+  "blog-worth": () => <Article id="blog-worth" />,
+  "blog-atap": () => <Article id="blog-atap" />,
+  "blog-care": () => <Article id="blog-care" />,
+  contact: () => <Contact />,
+  privacy: () => <Legal id="privacy" />,
+  terms: () => <Legal id="terms" />,
+};
+
+export function Page({ id }: { id: RouteId | null }) {
+  const { t, href } = useSite();
+  if (id) return <>{pages[id]()}</>;
+  return (
+    <section className="page-head wrap">
+      <h1>{t("title.notFound")}</h1>
+      <p className="lead">{t("page.notFound")}</p>
+      <a className="button primary" href={href("home")}>
+        {t("page.back")}
+      </a>
+    </section>
+  );
+}

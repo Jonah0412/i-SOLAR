@@ -1,0 +1,259 @@
+// The rest of the home page, one section at a time.
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { BatteryCharging, ChevronDown, PlugZap, Sun } from "lucide-react";
+import { useSite, type Key } from "../i18n";
+import { money } from "../format";
+import { route } from "../routes";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { moving, useCount, useProgress } from "./scroll";
+
+// A statement that fills in word by word, then the four reasons behind it.
+export function Say() {
+  const { t, lang } = useSite();
+  const text = t("h.say");
+  const parts = lang === "zh" ? [...text] : text.split(" ").map((w) => w + " ");
+  const ref = useProgress<HTMLParagraphElement>(
+    (p, box) => {
+      const words = box.children;
+      const upto = p * (words.length + 1);
+      for (let i = 0; i < words.length; i++) (words[i] as HTMLElement).style.opacity = String(Math.min(1, Math.max(0.16, upto - i)));
+    },
+    "top 82%",
+    "bottom 45%",
+  );
+  const why: [Key, Key][] = [
+    ["home.safety", "home.safetyText"],
+    ["home.quality", "home.qualityText"],
+    ["home.turnkey", "home.turnkeyText"],
+    ["home.care", "home.careText"],
+  ];
+  return (
+    <section className="say-x">
+      <div className="wrap">
+        <h2>{t("home.why")}</h2>
+        <p className="statement" ref={ref}>
+          {parts.map((word, i) => (
+            <span key={i}>{word}</span>
+          ))}
+        </p>
+        <ul data-reveal="rise">
+          {why.map(([title, body]) => (
+            <li key={title}>
+              <h3>{t(title)}</h3>
+              <p>{t(body)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// Three tall pictures; the one being looked at opens wider.
+export function Kinds() {
+  const { t, href, asset } = useSite();
+  const [open, setOpen] = useState(0);
+  const kinds = [
+    ["solutions-home", "nav.solHome", "home.solHomeText", "home"],
+    ["solutions-company", "nav.solCompany", "home.solCompanyText", "shop"],
+    ["solutions-factory", "nav.solFactory", "home.solFactoryText", "factory"],
+  ] as const;
+  return (
+    <section className="kinds-x wrap">
+      <h2 data-reveal="lines">{t("home.solutions")}</h2>
+      <ul data-reveal="rise">
+        {kinds.map(([id, title, text, picture], i) => (
+          <li key={id} className={i === open ? "open" : undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}>
+            <a href={href(id)} onFocus={() => setOpen(i)}>
+              <img
+                src={asset(`img/${picture}-900.webp`)}
+                srcSet={`${asset(`img/${picture}-560.webp`)} 560w, ${asset(`img/${picture}-900.webp`)} 900w`}
+                sizes="(max-width: 859px) 100vw, 50vw"
+                alt=""
+                loading="lazy"
+              />
+              <span className="words">
+                <strong>{t(title)}</strong>
+                <span className="more-text">{t(text)}</span>
+                <span className="go">{t("h.kinds.open")}</span>
+              </span>
+              <em>{t("h.illus")}</em>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// The seven steps move sideways while the page scrolls down.
+export function Steps() {
+  const { t, href } = useSite();
+  const track = useRef<HTMLOListElement>(null);
+  const ref = useProgress<HTMLElement>((p, box) => {
+    const list = track.current!;
+    const travel = Math.max(0, list.scrollWidth - list.parentElement!.clientWidth);
+    list.style.transform = travel ? `translate3d(${-p * travel}px,0,0)` : "";
+    box.style.setProperty("--p", p.toFixed(4));
+  });
+  // The box is as tall as the sideways journey is long.
+  useLayoutEffect(() => {
+    const size = () => {
+      const list = track.current!;
+      const travel = moving() && innerWidth >= 860 ? list.scrollWidth - list.parentElement!.clientWidth : 0;
+      ref.current!.style.height = travel > 0 ? `${innerHeight + travel}px` : "";
+      if (!travel) list.style.transform = "";
+      // The page just changed height: measure the scroll positions again.
+      ScrollTrigger.refresh();
+    };
+    size();
+    addEventListener("resize", size);
+    return () => removeEventListener("resize", size);
+  }, []);
+  return (
+    <section className="steps-x" ref={ref}>
+      <div className="stage">
+        <div className="wrap head">
+          <h2>{t("h.steps.title")}</h2>
+          <p>{t("h.steps.lead")}</p>
+        </div>
+        <div className="rail wrap" aria-hidden="true">
+          <Sun size={26} />
+        </div>
+        <div className="view">
+          <ol ref={track}>
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+              <li key={n}>
+                <b>{n}</b>
+                <h3>{t(`h.s${n}` as Key)}</h3>
+                <p>{t(`h.s${n}p` as Key)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="wrap">
+          <a className="button" href={href("how")}>
+            {t(route("how").title)}
+          </a>
+        </p>
+      </div>
+    </section>
+  );
+}
+
+export function Rebate() {
+  const { t } = useSite();
+  const format = React.useCallback((v: number) => money(Math.round(v / 50) * 50, 0), []);
+  const figure = useCount(3000, format);
+  return (
+    <section className="rebate-x wrap">
+      <div>
+        <h2 data-reveal="lines">{t("h.rebate.title")}</h2>
+        <p data-reveal="rise">{t("h.rebate.text")}</p>
+      </div>
+      <p className="figure">
+        <span className="upto">{t("h.rebate.big")}</span>
+        <span ref={figure}>RM 3,000</span>
+      </p>
+      <ol data-reveal="rise">
+        {[1, 2].map((n) => (
+          <li key={n}>
+            <strong>{t(`h.rebate.d${n}` as Key)}</strong>
+            <span>{t(`h.rebate.d${n}t` as Key)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="source">{t("h.rebate.source")}</p>
+    </section>
+  );
+}
+
+export function Products() {
+  const { t } = useSite();
+  const rows = [
+    [Sun, "h.pv", "h.pvp"],
+    [BatteryCharging, "h.bat", "h.batp"],
+    [PlugZap, "h.ev", "h.evp"],
+  ] as const;
+  return (
+    <section className="products-x wrap">
+      <h2 data-reveal="lines">{t("h.products")}</h2>
+      <ul data-reveal="rise">
+        {rows.map(([Icon, name, body]) => (
+          <li key={name}>
+            <Icon size={30} aria-hidden="true" />
+            <h3>{t(name)}</h3>
+            <p>{t(body)}</p>
+            <span>{t("h.brand")}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function People() {
+  const { t, href } = useSite();
+  return (
+    <section className="people-x wrap">
+      <figure data-reveal="rise">
+        <blockquote>{t("h.founder.quote")}</blockquote>
+        <figcaption>
+          {t("h.founder.role")} <em>{t("h.founder.draft")}</em>
+        </figcaption>
+      </figure>
+      <div data-reveal="rise">
+        <h2>{t("h.green")}</h2>
+        <p>{t("h.greenText")}</p>
+        <a className="button" href={href("sustainability")}>
+          {t("nav.sustainability")}
+        </a>
+      </div>
+    </section>
+  );
+}
+
+export function Questions() {
+  const { t, href } = useSite();
+  return (
+    <section className="faq-x wrap">
+      <div>
+        <h2 data-reveal="lines">{t("h.faq")}</h2>
+        <a className="button" href={href("faq")}>
+          {t("h.moreFaq")}
+        </a>
+      </div>
+      <div data-reveal="rise">
+        {[1, 2, 3, 4].map((n) => (
+          <details key={n} name="faq">
+            <summary>
+              {t(`h.q${n}` as Key)}
+              <ChevronDown size={20} aria-hidden="true" />
+            </summary>
+            <p>{t(`h.a${n}` as Key)}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function End({ title, to }: { title?: string; to?: string }) {
+  const { t, href, asset } = useSite();
+  const ref = useProgress<HTMLElement>((p, box) => box.style.setProperty("--p", p.toFixed(4)), "top bottom", "bottom bottom");
+  return (
+    <section className="end-x" ref={ref}>
+      <div className="wrap">
+        <h2 data-reveal="lines">{title ?? t("h.end")}</h2>
+        <p data-reveal="rise">{t("home.readyText")}</p>
+        <a className="button on-accent" href={to ?? href("quote")}>
+          {t("cta.book")}
+        </a>
+      </div>
+      <div className="picture">
+        <img src={asset("img/crew-2000.webp")} srcSet={`${asset("img/crew-1100.webp")} 1100w, ${asset("img/crew-2000.webp")} 2000w`} sizes="100vw" alt="" loading="lazy" />
+        <em>{t("h.illus")}</em>
+      </div>
+    </section>
+  );
+}

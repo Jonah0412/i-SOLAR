@@ -1,0 +1,74 @@
+{
+  "note": "Sample data for the demo. Every name, number and date is invented.",
+  "customers": [
+    {
+      "id": "home",
+      "segment": "Home",
+      "name": "Aisyah Rahman",
+      "place": "Seremban 2",
+      "address": "Seremban 2, 70300 Seremban",
+      "phone": "012-000 0001",
+      "email": "home@example.com",
+      "bill": 700,
+      "price": 48600,
+      "installed": "2026-02-16",
+      "sites": [{ "id": "roof", "name": "House roof", "kwp": 9.6 }],
+      "battery": { "kwh": 5 },
+      "ev": { "kw": 7 },
+      "whatsapp": ["012-000 0001"],
+      "visits": [{ "daysAgo": 40, "type": "inspection" }],
+      "alerts": [
+        { "daysAgo": 2, "type": "summary" },
+        { "daysAgo": 9, "type": "cleaning" },
+        { "daysAgo": 40, "type": "confirmed" }
+      ]
+    },
+    {
+      "id": "company",
+      "segment": "Business",
+      "name": "Teratai Hardware",
+      "person": "Lee Wei Han",
+      "place": "Nilai",
+      "address": "Nilai, 71800 Negeri Sembilan",
+      "phone": "012-000 0002",
+      "email": "company@example.com",
+      "bill": 3500,
+      "price": 88000,
+      "installed": "2026-04-06",
+      "sites": [{ "id": "shop", "name": "Shop roof", "kwp": 30 }],
+      "whatsapp": ["012-000 0002", "012-000 0012"],
+      "visits": [{ "daysAgo": 75, "type": "cleaning" }],
+      "alerts": [
+        { "daysAgo": 3, "type": "summary" },
+        { "daysAgo": 21, "type": "offline" },
+        { "daysAgo": 75, "type": "confirmed" }
+      ]
+    },
+    {
+      "id": "factory",
+      "segment": "Factory",
+      "name": "Senawang Food Factory",
+      "person": "Ravi Kumar",
+      "place": "Senawang",
+      "address": "Senawang Industrial Area, 70450 Seremban",
+      "phone": "012-000 0003",
+      "email": "factory@example.com",
+      "bill": 30000,
+      "price": 690000,
+      "installed": "2026-06-15",
+      "sites": [
+        { "id": "a", "name": "Roof A", "kwp": 150 },
+        { "id": "b", "name": "Roof B", "kwp": 125 },
+        { "id": "c", "name": "Roof C", "kwp": 100, "low": { "days": 5, "factor": 0.62 } }
+      ],
+      "whatsapp": ["012-000 0003", "012-000 0013", "012-000 0023"],
+      "visits": [{ "daysAgo": 50, "type": "cleaning" }, { "daysAgo": 110, "type": "inspection" }],
+      "alerts": [
+        { "daysAgo": 0, "type": "low", "site": "c" },
+        { "daysAgo": 4, "type": "summary" },
+        { "daysAgo": 6, "type": "cleaning" },
+        { "daysAgo": 50, "type": "confirmed" }
+      ]
+    }
+  ]
+}
