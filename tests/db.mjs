@@ -172,7 +172,7 @@ await check("installer: marks own due job done, and nothing more", async () => {
   await refused(change(t.tech1, "customers", `id=eq.${A.id}`, { name: "x" }), "editing a customer");
   await allowed(change(t.tech1, "jobs", `id=eq.${J1.id}`, { status: "done" }), "finishing the job");
   await refused(change(t.tech1, "jobs", `id=eq.${J1.id}`, { status: "confirmed" }), "undoing it");
-  const [fresh] = await allowed(add(SERVICE, "customers", { name: "New Roof", segment: "Home", area: "Seremban", phone: "012-000 0099" }), "new customer");
+  const fresh = await allowed(add(SERVICE, "customers", { name: "New Roof", segment: "Home", area: "Seremban", phone: "012-000 0099" }), "new customer");
   const put = await job(fresh, day(0), { service: "install", status: "confirmed" });
   const status = async () => (await seen(SERVICE, "customers", `id=eq.${fresh.id}`))[0].status;
   assert((await status()) === "installing", "active before the work is done");
