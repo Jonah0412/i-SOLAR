@@ -348,6 +348,9 @@ fieldset:disabled label, fieldset:disabled .pills, .switch input:disabled { opac
 .door-card p { max-width: 62ch; }
 .agree { display: flex; flex-direction: row; align-items: center; gap: var(--s3); font-size: var(--t-small); font-weight: var(--w-regular); cursor: pointer; }
 .agree a { text-underline-offset: 3px; }
+/* Consent is a tick box, not an on/off switch. */
+.agree input[type="checkbox"] { appearance: auto; width: 22px; height: 22px; border-radius: 4px; accent-color: var(--accent); }
+.agree input[type="checkbox"]::after { content: none; }
 .ticks { display: grid; gap: var(--s2); }
 .ticks li::before { content: "✓"; margin-right: var(--s2); font-weight: var(--w-strong); color: var(--good); }
 .card > a.button, .card > button.button { justify-self: start; }
