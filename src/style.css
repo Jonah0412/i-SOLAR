@@ -3743,3 +3743,13 @@ nav a.website svg {
 nav a.website:hover {
   background: var(--inset);
 }
+
+/* Inside the i-Solar app nothing is smaller than the app's smallest text. */
+html.embed :is(small, time, kbd),
+html.embed :is(.step b, .support b, .when, .roomtag, .roomtag .num, .roomtag b, .hint, .count, .status, .legend, .readout, .deptline b, .deptcard header, .deptcard dt, .deptcard li .status, .deptcard footer button, .pin span, .pin em, .pin i strong, .store, .demo, .mix .row, th),
+html.embed .graph :is(small, time, strong, b) {
+  font-size: 13px;
+}
+
+/* Three weights in the app. */
+html.embed :is(b, strong, i.num) { font-weight: 600; }

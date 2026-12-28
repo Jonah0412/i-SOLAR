@@ -257,6 +257,8 @@ span[id] { display: block; }
 /* Footer: deep olive in both modes. */
 .site-foot { background: var(--foot); color: var(--foot-ink); --logo: var(--sky); --accent: var(--sky); --line: #3c3c22; --raised: #292914; --ink: #f0efe3; --bg: var(--foot); padding-top: clamp(56px, 7vw, 88px); }
 main:not(:has(.closing)) + .site-foot { margin-top: var(--section); }
+/* A page that ends on the roof picture flows straight into the footer. */
+main:has(.end-x) + .site-foot { margin-top: 0; padding-top: clamp(32px, 4vw, 48px); }
 .foot-grid { display: grid; gap: 44px; }
 @media (min-width: 860px) { .foot-grid { grid-template-columns: 4fr 4fr 3fr; } }
 .foot-brand { display: grid; gap: 16px; align-content: start; justify-items: start; }

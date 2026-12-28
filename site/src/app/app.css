@@ -72,7 +72,7 @@ label input, label select { font-weight: var(--w-regular); font-size: var(--t-bo
 .login-logo { color: var(--logo); }
 .login-logo .logo-art { height: 34px; }
 .login-box h1 { text-transform: uppercase; font-weight: var(--w-strong); font-stretch: 118%; }
-.demo-note { color: var(--quiet); font-size: var(--t-small); }
+.demo-note { font-weight: var(--w-regular); color: var(--quiet); font-size: var(--t-small); }
 .login-box form { display: grid; gap: 14px; width: 100%; }
 .code-note { padding: 12px 14px; border-radius: 14px; background: var(--raised); font-size: var(--t-small); }
 .code-note strong { display: block; }

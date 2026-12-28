@@ -197,7 +197,7 @@ html[data-lang="zh"] .hero-x h1 { margin-top: clamp(96px, 12.5svh, 160px); font-
 @media (max-width: 399px) { .calc-x h2 { font-size: 1.9rem; } .calc-options button { padding-inline: 14px; gap: 10px; font-size: 1rem; } }
 
 /* ---------- 4. Statement ---------- */
-.say-x { padding-block: clamp(88px, 12vw, 180px) 0; }
+.say-x { padding-block: var(--section) 0; }
 .say-x h2 { font-size: 1.15rem; letter-spacing: 0; margin-bottom: 24px; color: var(--quiet); }
 .say-x .statement { max-width: 22ch; font-size: clamp(2.1rem, 5vw, 4.8rem); font-weight: 760; font-stretch: 112%; line-height: 1.12; letter-spacing: -0.015em; }
 html[data-lang="zh"] .say-x .statement { line-height: 1.4; letter-spacing: 0.02em; max-width: 18em; }
@@ -314,14 +314,16 @@ html[data-lang="zh"] .say-x .statement { line-height: 1.4; letter-spacing: 0.02e
 
 /* ---------- 11. The last word ---------- */
 .end-x { --p: 1; position: relative; overflow: hidden; background: #14100a; color: #f5f4ed; }
-.end-x .wrap { position: relative; z-index: 1; display: grid; gap: 16px; justify-items: center; text-align: center; padding-top: clamp(80px, 10vw, 150px); }
+.end-x .wrap { position: relative; z-index: 1; display: grid; gap: 16px; justify-items: center; text-align: center; padding-top: clamp(56px, 6vw, 88px); }
 .end-x h2 { max-width: 16ch; text-transform: uppercase; font-weight: 820; font-stretch: 116%; font-size: clamp(2.4rem, 6vw, 5.6rem); }
 .end-x p { max-width: 46ch; }
 .end-x .button { --on-accent: #f5f4ed; --accent: #161605; margin-top: 8px; }
-.end-x .picture { position: relative; margin-top: 8px; aspect-ratio: 16 / 9; max-height: 100svh; width: 100%; overflow: hidden;
+.end-x .picture { position: relative; margin-top: -8px; aspect-ratio: 21 / 9; min-height: 300px; max-height: 80svh; width: 100%; overflow: hidden;
   -webkit-mask-image: linear-gradient(transparent, #000 20%); mask-image: linear-gradient(transparent, #000 20%); }
 .end-x img { width: 100%; height: 100%; object-fit: cover; scale: calc(1.14 - var(--p) * 0.14); transform-origin: 50% 70%; }
-.end-x em { bottom: 14px; }
+/* The picture runs down into the footer, with no edge between them. */
+.end-x .picture::after { content: ""; position: absolute; inset: 62% 0 -1px; background: linear-gradient(transparent, var(--foot)); pointer-events: none; }
+.end-x em { bottom: 14px; z-index: 1; }
 @media (max-width: 859px) { .end-x .picture { aspect-ratio: 4 / 3; } }
 
 @media (prefers-reduced-motion: reduce) {
