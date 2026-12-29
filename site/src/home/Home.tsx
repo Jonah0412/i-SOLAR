@@ -2,7 +2,7 @@ import React from "react";
 import Hero from "./Hero";
 import Day from "./Day";
 import Calc from "./Calc";
-import { End, Kinds, People, Products, Questions, Rebate, Say, Steps } from "./Sections";
+import { End, Kinds, People, Plant, Products, Questions, Rebate, Say, Steps } from "./Sections";
 import Reviews from "./Reviews";
 
 export default function Home() {
@@ -13,6 +13,7 @@ export default function Home() {
       <Calc />
       <Say />
       <Kinds />
+      <Plant />
       <Steps />
       <Rebate />
       <Products />

@@ -401,10 +401,10 @@ await check("staff: a wrong password is refused; each role gets only its own scr
   await page.locator("form button[type=submit]").click();
   assert((await text(page, ".error")).includes("not right"), "a wrong password got in");
   const wanted = {
-    owner: "Today,Customers,Quotations,Bookings,Alerts,3D factory,Team,Settings",
-    sales: "Today,Customers,Quotations,3D factory,Settings",
+    owner: "Today,Customers,Quotations,Bookings,Alerts,EMS 3D,Team,Settings",
+    sales: "Today,Customers,Quotations,EMS 3D,Settings",
     tech1: "Today,My jobs,Settings",
-    support: "Today,Customers,Bookings,Alerts,3D factory,Settings",
+    support: "Today,Customers,Bookings,Alerts,EMS 3D,Settings",
   };
   for (const [who, list] of Object.entries(wanted)) {
     const tab = await another(page, who);
@@ -592,7 +592,7 @@ await check("staff: the owner adds, changes and removes people, but never themse
   await page.locator("form button[type=submit]").click();
   assert((await text(page, ".verdict")).includes("sign in with kamal"), "no sign-in details shown");
   const tab = await another(page, "kamal");
-  assert((await nav(tab)).join() === "Today,Customers,Quotations,3D factory,Settings", "new person has the wrong screens");
+  assert((await nav(tab)).join() === "Today,Customers,Quotations,EMS 3D,Settings", "new person has the wrong screens");
   await page.getByLabel("Role: Kamal").selectOption("support");
   await tab.waitForFunction(() => document.querySelector(".side nav").innerText.includes("Alerts"));
   await page.getByRole("button", { name: "Remove Kamal" }).click();
@@ -666,7 +666,7 @@ await check("staff: every screen and role, three languages: no missing words, 32
   assert(!problems.length, problems.join("\n"));
 });
 
-await check("3D factory: inside the app for the factory account and every staff role, not for homes", async () => {
+await check("EMS 3D: inside the app for company and factory accounts and every staff role, not for homes", async () => {
   const plant = async (page) => {
     await show(page, "factory");
     const frame = page.frameLocator(".plant iframe");
@@ -678,10 +678,18 @@ await check("3D factory: inside the app for the factory account and every staff 
   const factory = await open({ who: "factory", colorScheme: "light" });
   await plant(factory);
   const home = await open({ who: "home" });
-  assert(!(await nav(home)).includes("3D factory"), "a home account is offered the plant");
+  assert(!(await nav(home)).includes("EMS 3D"), "a home account is offered the plant");
   await home.evaluate(() => (location.hash = "/factory"));
   await home.waitForTimeout(200);
   assert((await home.locator(".plant").count()) === 0, "a home account can open the plant");
+  const company = await open({ who: "company", colorScheme: "light" });
+  await plant(company);
+  const office = await open({ who: "office" });
+  await show(office, "factory");
+  await office.getByRole("heading", { name: "EMS not active" }).waitFor();
+  assert((await office.locator(".plant").count()) === 0, "an account without EMS can open EMS 3D");
+  await company.context().close();
+  await office.context().close();
   const tech = await staffOf("support", "en", { colorScheme: "light" });
   await plant(tech);
   // Narrow phones: the frame fits, and the screen is still reachable.
@@ -691,7 +699,7 @@ await check("3D factory: inside the app for the factory account and every staff 
     assert((await factory.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${width}px scrolls sideways`);
   }
   await factory.getByRole("button", { name: "More" }).click();
-  assert(await factory.locator(".more").getByRole("link", { name: "3D factory" }).isVisible(), "not in the phone menu");
+  assert(await factory.locator(".more").getByRole("link", { name: "EMS 3D" }).isVisible(), "not in the phone menu");
   await factory.context().close();
   await home.context().close();
   await tech.context().close();

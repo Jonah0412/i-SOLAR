@@ -91,7 +91,7 @@ await check("sign-in: no sample accounts or demo labels; a wrong password is ref
   await signIn(owner, OWNER);
   await owner.locator(".who").waitFor();
   assert(!(await owner.locator(".who").innerText()).includes("Sample"), "marked as sample");
-  assert((await nav(owner)) === "Today,Customers,Quotations,Bookings,Alerts,3D factory,Team,Settings", await nav(owner));
+  assert((await nav(owner)) === "Today,Customers,Quotations,Bookings,Alerts,EMS 3D,Team,Settings", await nav(owner));
 });
 
 await check("the owner adds three people, and each signs in on their own device", async () => {
@@ -111,9 +111,9 @@ await check("the owner adds three people, and each signs in on their own device"
   sales = await enter(staff.sales);
   tech = await enter(staff.tech);
   support = await enter(staff.support);
-  assert((await nav(sales)) === "Today,Customers,Quotations,3D factory,Settings", await nav(sales));
+  assert((await nav(sales)) === "Today,Customers,Quotations,EMS 3D,Settings", await nav(sales));
   assert((await nav(tech)) === "Today,My jobs,Settings", await nav(tech));
-  assert((await nav(support)) === "Today,Customers,Bookings,Alerts,3D factory,Settings", await nav(support));
+  assert((await nav(support)) === "Today,Customers,Bookings,Alerts,EMS 3D,Settings", await nav(support));
 });
 
 await check("a website request reaches sales while they watch; a won one becomes a customer account", async () => {

@@ -81,7 +81,26 @@ await check("nothing claims SEDA registration or a company name", async () => {
   }
 });
 
-await check("EMS is only ever called EMS: its full name is nowhere on the website, app or 3D factory", async () => {
+await check("home page: EMS 3D loads only when asked, opens, and closes again", async () => {
+  for (const [lang, width] of [["", 1280], ["ms/", 390], ["zh/", 320]]) {
+    const context = await browser.newContext({ viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    await page.goto(base + lang + "index.html");
+    const section = page.locator(".plant-x");
+    await section.scrollIntoViewIfNeeded();
+    assert((await section.locator("iframe").count()) === 0, "the 3D view loads before anyone asks");
+    await section.locator(".still").click();
+    const frame = page.frameLocator(".plant-x iframe");
+    await frame.locator("canvas").first().waitFor({ timeout: 30000 });
+    assert(await frame.getByRole("button", { name: "Factory B" }).isVisible(), "no factory switch");
+    assert((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${width}px scrolls sideways`);
+    await section.getByRole("button").click();
+    assert((await section.locator("iframe").count()) === 0, "it did not close");
+    await context.close();
+  }
+});
+
+await check("EMS is only ever called EMS: its full name is nowhere on the website, app or EMS 3D", async () => {
   const full = /energy (monitoring|management)|sistem (pemantauan|pengurusan) tenaga|能源(监控|管理)/i;
   const built = (await readdir(dist, { recursive: true })).filter((f) => /\.(html|js|json|webmanifest)$/.test(f));
   for (const file of built) {

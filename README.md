@@ -1,6 +1,6 @@
 # i-Solar
 
-Website, customer app, staff screens and a simulated 3D factory for a solar installer in Negeri Sembilan.
+Website, customer app, staff screens and EMS 3D (a simulated factory) for a solar installer in Negeri Sembilan.
 
 This is a demo. Names, readings, prices and dates are sample data.
 
@@ -14,7 +14,7 @@ npm run site
 npm run site:serve
 ```
 
-Open the address it prints. The website is at `/`, the customer app at `/app/`, the staff screens at `/app/?staff` and the 3D factory at `/factory/`.
+Open the address it prints. The website is at `/`, the customer app at `/app/`, the staff screens at `/app/?staff` and EMS 3D at `/factory/`.
 
 ## Where things are
 
@@ -22,7 +22,7 @@ Open the address it prints. The website is at `/`, the customer app at `/app/`, 
 |---|---|
 | `site/content/` | Text, prices, packages, FAQ and blog, in English, Malay and Chinese |
 | `site/src/` | Website, customer app and staff screens |
-| `src/` | 3D factory dashboard (notes in `src/README.md`) |
+| `src/` | EMS 3D dashboard (notes in `src/README.md`) |
 | `supabase/` | Database rules for the staff screens, not switched on (see `docs/server-plan.md`) |
 | `tests/` | Browser and database tests |
 

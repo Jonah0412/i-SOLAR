@@ -85,9 +85,9 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
   const actor = { name: member?.name ?? account.profile.person ?? account.profile.name, may: member?.role !== "viewer" };
   const unread = account.alerts.filter((a) => !read.includes(a.id)).length;
   const company = account.profile.segment !== "Home";
-  // EMS is for company and factory accounts, the plant view for factories.
-  const mine = screens.filter((s) => (s.id !== "factory" || account.profile.segment === "Factory") && (s.id !== "ems" || company));
-  const screen: Screen = at.screen === "factory" && account.profile.segment !== "Factory" ? "overview" : at.screen;
+  // EMS and its 3D view are for company and factory accounts.
+  const mine = screens.filter((s) => company || (s.id !== "ems" && s.id !== "factory"));
+  const screen: Screen = at.screen === "factory" && !company ? "overview" : at.screen;
 
   useEffect(() => {
     const go = () => {
@@ -181,7 +181,7 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
             {screen === "passport" && <Passport />}
             {screen === "alerts" && <Alerts read={read} onRead={(ids) => (setRead(ids), storage.set(`isolar.app.${account.profile.id}.read`, JSON.stringify(ids)))} />}
             {screen === "settings" && <Settings onSignOut={onSignOut} to={at.extra} member={member} viewAs={viewAs} />}
-            {screen === "factory" && <Factory />}
+            {screen === "factory" && (account.profile.ems ? <Factory /> : <EmsInactive />)}
             {screen === "report" && <Report kind={at.extra === "carbon" ? "carbon" : "monthly"} />}
           </main>
         </div>

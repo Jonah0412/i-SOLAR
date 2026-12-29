@@ -54,7 +54,7 @@ await build({
     },
   },
 });
-// The 3D factory: the earlier dashboard, one self-contained page at factory/.
+// EMS 3D: the earlier dashboard, one self-contained page at factory/.
 // The app shows its plant view in a frame.
 await build({
   configFile: false,

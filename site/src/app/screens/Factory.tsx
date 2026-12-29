@@ -1,4 +1,4 @@
-// The 3D factory: the earlier dashboard's plant view, shown inside the app.
+// EMS 3D: the earlier dashboard's plant view, shown inside the app.
 // Sample readings only; it is a separate page, loaded when this screen opens.
 import React, { useEffect, useRef, useState } from "react";
 import { Maximize2 } from "lucide-react";

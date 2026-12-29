@@ -1,5 +1,5 @@
 // The rest of the home page, one section at a time.
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BatteryCharging, ChevronDown, PlugZap, Sun } from "lucide-react";
 import { useSite, type Key } from "../i18n";
 import { money } from "../format";
@@ -82,6 +82,68 @@ export function Kinds() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+// EMS 3D: a still of the sample plant, swapped for the live view when asked for.
+// The live view is a large file, so nobody downloads it just by reading the page.
+export function Plant() {
+  const { t, href, asset } = useSite();
+  const [open, setOpen] = useState(false);
+  const [height, setHeight] = useState<number>();
+  const frame = useRef<HTMLIFrameElement>(null);
+  const still = useRef<HTMLAnchorElement>(null);
+  const shut = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
+  const page = asset("factory/index.html");
+  // The view says how tall it is, so none of it is cut off.
+  useEffect(() => {
+    const said = (e: MessageEvent) => e.source === frame.current?.contentWindow && typeof e.data?.isolarPlant === "number" && setHeight(e.data.isolarPlant + 2);
+    addEventListener("message", said);
+    return () => removeEventListener("message", said);
+  }, []);
+  // The page changed height, so the scrolling sections below are measured again.
+  useLayoutEffect(() => {
+    ScrollTrigger.refresh();
+  }, [open, height]);
+  // Keyboard users stay where they were when the picture and the view swap.
+  useEffect(() => {
+    if (asked.current) (open ? shut : still).current?.focus({ preventScroll: true });
+  }, [open]);
+  const swap = (next: boolean) => {
+    asked.current = true;
+    setOpen(next);
+  };
+  return (
+    <section className="plant-x wrap">
+      <div className="head">
+        <h2 key={t("h.d3.title")} data-reveal="lines">{t("h.d3.title")}</h2>
+        <p data-reveal="rise">{t("h.d3.text")}</p>
+        <a className="button" href={`${href("quote")}?type=company&ems=1`}>
+          {t("pr.ems.quote")}
+        </a>
+      </div>
+      <figure>
+        {open ? (
+          <iframe ref={frame} title="EMS 3D" src={`${page}#embed-light`} style={height ? { height } : undefined} />
+        ) : (
+          // Without scripts this is a plain link to the whole dashboard.
+          <a className="still" ref={still} href={page} onClick={(e) => (e.preventDefault(), swap(true))}>
+            <img src={asset("img/plant-1520.webp")} srcSet={`${asset("img/plant-760.webp")} 760w, ${asset("img/plant-1520.webp")} 1520w`} sizes="(max-width: 1200px) 100vw, 1200px" width="1520" height="930" alt={t("h.d3.alt")} loading="lazy" />
+            <span className="button primary">{t("h.d3.open")}</span>
+          </a>
+        )}
+        <figcaption>
+          <span>{t("h.d3.note")}</span>
+          {open && (
+            <button type="button" ref={shut} onClick={() => swap(false)}>
+              {t("h.d3.close")}
+            </button>
+          )}
+          <a href={page}>{t("h.d3.full")}</a>
+        </figcaption>
+      </figure>
     </section>
   );
 }
