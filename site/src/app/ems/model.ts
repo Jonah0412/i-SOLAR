@@ -1,4 +1,4 @@
-// The Energy Monitoring System's data: what equipment a system has, what has
+// EMS data: what equipment a system has, what has
 // been switched or set, and what that means right now. It is all simulated and
 // kept in this browser. Real inverter, battery and charger APIs would replace
 // `read`, `change` and `live`; the screen need not change.

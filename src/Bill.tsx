@@ -273,7 +273,7 @@ export default function Bill({
         <header>Energy Efficiency and Conservation Act 2024</header>
         <p>
           A consumer using {f(EECA_GJ, 0)} GJ or more in 12 months must appoint
-          a registered energy manager, run an energy management system and file
+          a registered energy manager, keep a formal system for managing energy use and file
           energy audits. These figures stretch this month's use to a full year.
           Whether your sites count together depends on who holds each TNB
           account, so confirm that with Suruhanjaya Tenaga.

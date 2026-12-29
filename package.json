@@ -1,7 +1,7 @@
 {
   "name": "i-solar",
   "version": "1.0.0",
-  "description": "I-SOLAR simulated industrial energy management demo",
+  "description": "I-SOLAR simulated industrial EMS demo",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && node tools/build.mjs",

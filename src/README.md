@@ -1,4 +1,4 @@
-# I-SOLAR | Industrial energy management demo
+# I-SOLAR | Industrial EMS demo
 
 Open **I-Solar.html** in Chrome or Edge for the offline presentation. The self-contained file needs no server, accounts or network connection. Use a browser window at 100% zoom. The demo has no real equipment connection. Its profile is a local demo identity and provides no authentication.
 

@@ -1,4 +1,4 @@
-// The Energy Monitoring System: see the system and control it. One screen for
+// EMS: see the system and control it. One screen for
 // the phone app and the desktop dashboard, and for staff looking at a
 // customer's system. Company and factory accounts only.
 import React, { useEffect, useRef, useState } from "react";

@@ -81,6 +81,15 @@ await check("nothing claims SEDA registration or a company name", async () => {
   }
 });
 
+await check("EMS is only ever called EMS: its full name is nowhere on the website, app or 3D factory", async () => {
+  const full = /energy (monitoring|management)|sistem (pemantauan|pengurusan) tenaga|能源(监控|管理)/i;
+  const built = (await readdir(dist, { recursive: true })).filter((f) => /\.(html|js|json|webmanifest)$/.test(f));
+  for (const file of built) {
+    const found = full.exec(await readFile(join(dist, file), "utf8"));
+    assert(!found, `${file}: ${found?.[0]}`);
+  }
+});
+
 await check("no sideways scrolling: every page at 320, 390, 768, 1024, 1280 and 1440", async () => {
   const page = await open();
   const bad = [];

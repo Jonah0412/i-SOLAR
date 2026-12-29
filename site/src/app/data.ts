@@ -30,7 +30,7 @@ export type Profile = {
   sites: Site[];
   battery?: { kwh: number };
   ev?: { kw: number };
-  /** Whether the Energy Monitoring System is subscribed. */
+  /** Whether EMS is subscribed. */
   ems?: boolean;
   team?: Member[];
   whatsapp: string[];

@@ -476,7 +476,7 @@
   "ems.log.limit": "将上网限制设为 {n} kW",
   "ems.log.rules": "保存了告警规则",
   "ems.inactive": "EMS 未开通",
-  "ems.inactiveText": "能源监控与控制是可选的增值服务，此账户尚未开通。",
+  "ems.inactiveText": "EMS 是可选的增值服务，此账户尚未开通。",
   "ems.gives1": "实时查看光伏、用电和电网数据",
   "ems.gives2": "开关逆变器并设置功率上限",
   "ems.gives3": "需要处理时收到 WhatsApp 提醒",

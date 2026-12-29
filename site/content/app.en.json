@@ -476,7 +476,7 @@
   "ems.log.limit": "set the export limit to {n} kW",
   "ems.log.rules": "saved the alert rules",
   "ems.inactive": "EMS not active",
-  "ems.inactiveText": "Energy monitoring and control is an optional add-on. It is not switched on for this account.",
+  "ems.inactiveText": "EMS is an optional add-on. It is not switched on for this account.",
   "ems.gives1": "See your solar, use and grid figures live",
   "ems.gives2": "Switch inverters on and off and set limits",
   "ems.gives3": "Get WhatsApp alerts when something needs attention",

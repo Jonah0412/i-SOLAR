@@ -476,7 +476,7 @@
   "ems.log.limit": "menetapkan had eksport kepada {n} kW",
   "ems.log.rules": "menyimpan peraturan amaran",
   "ems.inactive": "EMS tidak aktif",
-  "ems.inactiveText": "Pemantauan dan kawalan tenaga ialah tambahan pilihan. Ia tidak diaktifkan untuk akaun ini.",
+  "ems.inactiveText": "EMS ialah tambahan pilihan. Ia tidak diaktifkan untuk akaun ini.",
   "ems.gives1": "Lihat angka solar, penggunaan dan grid secara langsung",
   "ems.gives2": "Hidup dan matikan penyongsang serta tetapkan had",
   "ems.gives3": "Terima amaran WhatsApp apabila ada yang perlu diperhatikan",
