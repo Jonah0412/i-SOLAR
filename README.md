@@ -14,7 +14,7 @@ npm run site
 npm run site:serve
 ```
 
-Open the address it prints. The website is at `/`, the customer app at `/app/`, the staff screens at `/app/?staff` and EMS 3D at `/factory/`.
+Open the address it prints. There are two links to give people: the website at `/`, and the dashboard at `/app/`, where you choose Customer or i-Solar team at sign-in. EMS 3D opens inside both. The I-REC price is in `site/content/irec.json`.
 
 ## Where things are
 

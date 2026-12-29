@@ -4,6 +4,7 @@ import { Bell, Box, CalendarDays, FileText, LayoutGrid, LogOut, Menu, Settings a
 import { useApp, type Key } from "../ctx";
 import { Logo, Mark } from "../../Logo";
 import { Switches } from "../main";
+import { AccountMenu } from "../account";
 import { StaffContext } from "./ctx";
 import { access, type Screen } from "./store";
 import { useData } from "./useData";
@@ -134,9 +135,7 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
               </span>
             </p>
             <Switches />
-            <button type="button" className="icon-button out" aria-label={t("st.signOut")} onClick={onSignOut}>
-              <LogOut size={20} />
-            </button>
+            <AccountMenu name={me.name} role={t(`sf.role.${me.role}`)} settings="#/settings" onSignOut={onSignOut} />
           </header>
           <main id="main" tabIndex={-1} key={screen + (at.arg ?? "") + (at.extra ?? "")}>
             <div className="title">

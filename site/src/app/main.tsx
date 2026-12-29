@@ -1,7 +1,7 @@
 // The customer app: its own page, separate from the website.
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BarChart3, Bell, Box, FileText, Gauge, LayoutGrid, Leaf, Menu, Moon, PiggyBank, Settings as Gear, Sun, Wrench, X } from "lucide-react";
+import { BadgeCheck, BarChart3, Bell, Gauge, LayoutGrid, LogOut, Moon, Settings as Gear, Sun, Wrench } from "lucide-react";
 import "@fontsource-variable/archivo/wdth.css";
 import "../site.css";
 import "./app.css";
@@ -16,8 +16,10 @@ import { Passport, Report } from "./screens/Passport";
 import Maintenance from "./screens/Maintenance";
 import Alerts from "./screens/Alerts";
 import Settings from "./screens/Settings";
-import Factory from "./screens/Factory";
 import Ems from "./screens/Ems";
+import Irec from "./screens/Irec";
+import Roofs from "./screens/Roofs";
+import { AccountMenu } from "./account";
 import { EmsForHome, EmsInactive } from "./screens/EmsDoor";
 import { teamOf } from "./ems/model";
 import { InstallHint } from "./install";
@@ -25,24 +27,36 @@ import StaffShell from "./staff/Shell";
 import { readState, useDemoData } from "./staff/store";
 import { client, signOut as signOutServer } from "./staff/server";
 
-const screens = [
-  { id: "overview", name: "nav.overview", icon: LayoutGrid },
-  { id: "ems", name: "nav.ems", icon: Gauge },
-  { id: "energy", name: "nav.energy", icon: BarChart3 },
-  { id: "savings", name: "nav.savings", icon: PiggyBank },
-  { id: "maintenance", name: "nav.maintenance", icon: Wrench },
-  { id: "passport", name: "nav.passport", icon: FileText },
-  { id: "alerts", name: "nav.alerts", icon: Bell },
-  { id: "factory", name: "nav.factory", icon: Box },
-  { id: "settings", name: "nav.settings", icon: Gear },
-] as const;
-type Screen = (typeof screens)[number]["id"] | "report";
+// Every screen, by its address. The menu shows only a few groups of them.
+const screens = ["overview", "irec", "ems", "factory", "energy", "roofs", "savings", "maintenance", "passport", "alerts", "settings", "report"] as const;
+type Screen = (typeof screens)[number];
 
 const hashScreen = () => {
   const [, name, extra] = location.hash.split("/");
-  const known = name === "report" || screens.some((s) => s.id === name);
-  return { screen: (known ? name : "overview") as Screen, extra };
+  return { screen: (screens.includes(name as Screen) ? name : "overview") as Screen, extra };
 };
+
+type Page = { href: string; name: Key };
+type Group = { id: string; name: Key; icon: typeof Bell; pages: Page[] };
+
+/** The menu: five things at most. Related screens sit together as tabs. */
+function menu(profile: Account["profile"]): Group[] {
+  const company = profile.segment !== "Home";
+  const only = <T,>(yes: boolean, item: T) => (yes ? [item] : []);
+  return [
+    { id: "overview", name: "nav.overview", icon: LayoutGrid, pages: [{ href: "overview", name: "nav.overview" }] },
+    { id: "irec", name: "nav.irec", icon: BadgeCheck, pages: [{ href: "irec", name: "nav.irec" }, ...only(company, { href: "report/carbon", name: "rp.carbon" as Key })] },
+    // EMS and its 3D view are for company and factory accounts.
+    ...only(company, { id: "ems", name: "nav.ems" as Key, icon: Gauge, pages: [{ href: "ems", name: "nav.ems" as Key }] }),
+    {
+      id: "energy",
+      name: "nav.energy",
+      icon: BarChart3,
+      pages: [{ href: "energy", name: "nav.energy" }, ...only(profile.segment === "Factory", { href: "roofs", name: "ov.roofs" as Key }), { href: "savings", name: "nav.savings" }, ...only(company, { href: "report/monthly", name: "rp.monthly" as Key })],
+    },
+    { id: "service", name: "tab.service", icon: Wrench, pages: [{ href: "maintenance", name: "nav.maintenance" }, { href: "passport", name: "nav.passport" }] },
+  ];
+}
 
 /** Language and light or dark, for the top of the screen. */
 export function Switches() {
@@ -68,7 +82,6 @@ const MEMBER = "isolar.app.member";
 function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void }) {
   const { t, day } = useApp();
   const [at, setAt] = useState(hashScreen);
-  const [more, setMore] = useState(false);
   const [read, setRead] = useState<string[]>(() => {
     try {
       return JSON.parse(storage.get(`isolar.app.${account.profile.id}.read`)!) ?? [];
@@ -85,15 +98,17 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
   const actor = { name: member?.name ?? account.profile.person ?? account.profile.name, may: member?.role !== "viewer" };
   const unread = account.alerts.filter((a) => !read.includes(a.id)).length;
   const company = account.profile.segment !== "Home";
-  // EMS and its 3D view are for company and factory accounts.
-  const mine = screens.filter((s) => company || (s.id !== "ems" && s.id !== "factory"));
-  const screen: Screen = at.screen === "factory" && !company ? "overview" : at.screen;
+  // A screen this account does not have shows the nearest one instead.
+  const screen: Screen = at.screen === "factory" && !company ? "overview" : at.screen === "roofs" && account.profile.segment !== "Factory" ? "energy" : at.screen;
+  const extra = screen === "report" ? (at.extra === "carbon" ? "carbon" : "monthly") : at.extra;
+  const here = screen === "report" ? `report/${extra}` : screen === "factory" ? "ems" : screen;
+  const groups = menu(account.profile);
+  const group = groups.find((g) => g.pages.some((p) => p.href === here));
 
   useEffect(() => {
     const go = () => {
       moved.current = true;
       setAt(hashScreen());
-      setMore(false);
     };
     addEventListener("hashchange", go);
     return () => removeEventListener("hashchange", go);
@@ -103,25 +118,18 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
     // Keyboard and screen reader users start again at the new screen.
     if (moved.current) document.getElementById("main")!.focus({ preventScroll: true });
   }, [screen, at.extra]);
-  useEffect(() => {
-    if (!more) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
-    addEventListener("keydown", esc);
-    return () => removeEventListener("keydown", esc);
-  }, [more]);
-
-  const title = screen === "report" ? t(at.extra === "carbon" ? "rp.carbon" : "rp.monthly") : t(`nav.${screen}` as Key);
+  const title = screen === "report" ? t(extra === "carbon" ? "rp.carbon" : "rp.monthly") : t(screen === "factory" ? "nav.ems" : screen === "roofs" ? "ov.roofs" : (`nav.${screen}` as Key));
   useEffect(() => {
     document.title = `${title} | i-Solar`;
   }, [title]);
 
-  const link = ({ id, name, icon: Icon }: { id: Screen; name: Key; icon: typeof Bell }) => (
-    <a key={id} href={`#/${id}`} aria-current={screen === id ? "page" : undefined}>
+  const link = ({ id, name, icon: Icon, pages }: Group) => (
+    <a key={id} href={`#/${pages[0].href}`} aria-current={group?.id === id ? "page" : undefined}>
       <Icon size={21} aria-hidden="true" />
       <span>{t(name)}</span>
-      {id === "alerts" && unread > 0 && <b aria-label={t("al.unread", { n: unread })}>{unread}</b>}
     </a>
   );
+  const role = member && company ? `${member.name} · ${t(`role.${member.role}`)}` : account.profile.place;
 
   return (
     <AccountContext.Provider value={account}>
@@ -133,20 +141,18 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
           <a className="side-logo" href="#/overview">
             <Logo />
           </a>
-          <nav aria-label={t("x.menu")}>{mine.map(link)}</nav>
-          {company && (
-            <nav aria-label={t("ov.reports")} className="side-small">
-              <a href="#/report/monthly">
-                <FileText size={18} aria-hidden="true" />
-                <span>{t("rp.monthly")}</span>
-              </a>
-              <a href="#/report/carbon">
-                <Leaf size={18} aria-hidden="true" />
-                <span>{t("rp.carbon")}</span>
-              </a>
-            </nav>
-          )}
-          <p className="side-note">{t("x.demo")}</p>
+          <nav aria-label={t("x.menu")}>{groups.map(link)}</nav>
+          <div className="side-end">
+            <a href="#/settings" aria-current={screen === "settings" ? "page" : undefined}>
+              <Gear size={18} aria-hidden="true" />
+              <span>{t("nav.settings")}</span>
+            </a>
+            <button type="button" className="side-out" onClick={onSignOut}>
+              <LogOut size={18} aria-hidden="true" />
+              {t("st.signOut")}
+            </button>
+            <p className="side-note">{t("x.demo")}</p>
+          </div>
         </aside>
         <div className="body">
           <header className="top">
@@ -164,54 +170,45 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
               <Bell size={21} />
               {unread > 0 && <b aria-hidden="true">{unread}</b>}
             </a>
+            <AccountMenu name={account.profile.name} role={role} settings="#/settings" onSignOut={onSignOut}>
+              <Switches />
+            </AccountMenu>
           </header>
           <main id="main" tabIndex={-1} key={screen + (at.extra ?? "")}>
             <div className="title">
               <h1>{title}</h1>
               <p>{day(account.date, { weekday: "long", day: "numeric", month: "long" })}</p>
             </div>
-            {screen === "overview" && <InstallHint />}
+            {group && group.pages.length > 1 && (
+              <nav className="sub" aria-label={t(group.name)}>
+                {group.pages.map((p) => (
+                  <a key={p.href} href={`#/${p.href}`} aria-current={here === p.href ? "page" : undefined}>
+                    {t(p.name)}
+                  </a>
+                ))}
+              </nav>
+            )}
             {screen === "overview" && <Overview />}
-            {screen === "ems" && !company && <EmsForHome />}
-            {screen === "ems" && company && !account.profile.ems && <EmsInactive />}
-            {screen === "ems" && company && account.profile.ems && <Ems key={member?.id} actor={actor} viewAs={{ team, value: member?.id ?? "", onChange: viewAs }} />}
+            {screen === "overview" && <InstallHint />}
+            {screen === "irec" && <Irec />}
+            {(screen === "ems" || screen === "factory") && !company && <EmsForHome />}
+            {(screen === "ems" || screen === "factory") && company && !account.profile.ems && <EmsInactive />}
+            {(screen === "ems" || screen === "factory") && company && account.profile.ems && (
+              <Ems key={member?.id} actor={actor} viewAs={{ team, value: member?.id ?? "", onChange: viewAs }} plant start={screen === "factory" ? "plant" : "live"} />
+            )}
             {screen === "energy" && <Energy />}
+            {screen === "roofs" && <Roofs />}
             {screen === "savings" && <Savings />}
             {screen === "maintenance" && <Maintenance may={actor.may || !company} />}
             {screen === "passport" && <Passport />}
             {screen === "alerts" && <Alerts read={read} onRead={(ids) => (setRead(ids), storage.set(`isolar.app.${account.profile.id}.read`, JSON.stringify(ids)))} />}
             {screen === "settings" && <Settings onSignOut={onSignOut} to={at.extra} member={member} viewAs={viewAs} />}
-            {screen === "factory" && (account.profile.ems ? <Factory /> : <EmsInactive />)}
-            {screen === "report" && <Report kind={at.extra === "carbon" ? "carbon" : "monthly"} />}
+            {screen === "report" && <Report kind={extra === "carbon" ? "carbon" : "monthly"} />}
           </main>
         </div>
         <nav className="tabs" aria-label={t("x.menu")}>
-          {mine.slice(0, 4).map((s) => link(s.id === "maintenance" ? { ...s, name: "tab.service" } : s))}
-          <button type="button" aria-expanded={more} aria-controls="more" onClick={() => setMore(!more)}>
-            {more ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
-            <span>{t("x.more")}</span>
-          </button>
+          {groups.map(link)}
         </nav>
-        {more && (
-          <div className="more" id="more">
-            <button type="button" className="shade" aria-label={t("x.close")} onClick={() => setMore(false)} />
-            <nav aria-label={t("x.more")} onClick={(e) => (e.target as Element).closest("a") && setMore(false)}>
-              {mine.slice(4).map(link)}
-              {company && (
-                <>
-                  <a href="#/report/monthly">
-                    <FileText size={21} aria-hidden="true" />
-                    <span>{t("rp.monthly")}</span>
-                  </a>
-                  <a href="#/report/carbon">
-                    <Leaf size={21} aria-hidden="true" />
-                    <span>{t("rp.carbon")}</span>
-                  </a>
-                </>
-              )}
-            </nav>
-          </div>
-        )}
       </div>
     </AccountContext.Provider>
   );

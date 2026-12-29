@@ -102,7 +102,10 @@ const pages = [
   "Solar & savings",
 ];
 // Sidebar order: Settings stays at the bottom.
-const navOrder = [0, 10, 9, 2, 1, 3, 4, 5, 6, 8, 7];
+// The menu shows the first six; the others sit under "More".
+const navMain = [0, 10, 9, 2, 3, 5];
+const navMore = [1, 4, 6, 8, 7];
+const navOrder = [...navMain, ...navMore];
 const icons = [
   LayoutDashboard,
   Factory,
@@ -251,6 +254,7 @@ function App() {
     [id, D] = useState(-1),
     [drawer, U] = useState(false),
     [menu, N] = useState(false),
+    [extra, setExtra] = useState(false),
     [left, L] = useState(!embed),
     [right, R] = useState(!embed),
     [r, A] = useState(0),
@@ -915,6 +919,9 @@ function App() {
       })),
     ),
   ];
+  // A page under "More" keeps the group open while it is on screen.
+  const showMore = extra || navMore.includes(page);
+  const navShown = showMore ? navOrder : navMain;
   return (
     <>
       <div className="top">
@@ -987,7 +994,7 @@ function App() {
           </svg>
           I-SOLAR
         </div>
-        {navOrder.map((k) => {
+        {navShown.map((k) => {
           const Icon = icons[k];
           return (
             <button
@@ -1002,6 +1009,10 @@ function App() {
             </button>
           );
         })}
+        <button className="more-pages" aria-expanded={showMore} onClick={() => setExtra(!showMore)}>
+          <ChevronRight />
+          <span>{showMore ? "Less" : "More"}</span>
+        </button>
         <div className="fill" />
         {from && (
           <a className="website" title="Back to the i-Solar app" href={from === "staff" ? "../app/index.html?staff#/factory" : "../app/index.html#/factory"}>

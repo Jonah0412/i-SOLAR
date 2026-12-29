@@ -446,5 +446,10 @@
   "nl.e.email": "Enter an email address, such as name@example.com.",
   "nl.e.consent": "Tick the box to agree first.",
   "rv.title": "What our customers say",
-  "pr.mock.inv": "Inverter {n}"
+  "pr.mock.inv": "Inverter {n}",
+  "h.irec.title": "I-REC: what your solar could be worth",
+  "h.irec.text": "An I-REC is a certificate for 1,000 kWh of clean power, which a buyer can use to claim that power. Your dashboard shows what your own output would come to.",
+  "h.irec.open": "Open the dashboard",
+  "h.irec.unit": "per kWh",
+  "h.irec.source": "Sample price, from US$3.45 per MWh for Malaysian solar I-RECs reported by S&P Global Platts on 24 April 2026. It moves and is not an offer. i-Solar does not issue I-RECs, and whether your system can register and sell them must be confirmed first."
 }

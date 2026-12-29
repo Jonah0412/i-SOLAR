@@ -46,7 +46,13 @@ const show = async (page, screen) => {
   await page.waitForTimeout(60);
 };
 const text = (page, selector = "main") => page.locator(selector).first().innerText();
-const screens = ["overview", "ems", "energy", "savings", "maintenance", "passport", "alerts", "settings", "report/monthly", "report/carbon"];
+/** Opens one of the tabs on the EMS screen. */
+const emsTab = (page, name) => page.getByRole("radio", { name, exact: true }).click();
+const signOut = async (page) => {
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.locator(".account-menu").getByRole("button", { name: "Sign out" }).click();
+};
+const screens = ["overview", "irec", "ems", "factory", "energy", "roofs", "savings", "maintenance", "passport", "alerts", "settings", "settings/team", "settings/account", "report/monthly", "report/carbon"];
 const accounts = ["home", "company", "office", "factory"];
 const langs = ["en", "ms", "zh"];
 
@@ -99,8 +105,7 @@ await check("sign in by phone: unknown number, wrong code, then in; stays in; si
   assert((await text(page, ".who strong")) === "Senawang Food Factory", "wrong account");
   await page.reload();
   await page.locator(".who strong").waitFor();
-  await show(page, "settings");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await page.locator(".login-box").waitFor();
   await page.reload();
   await page.locator(".login-box").waitFor();
@@ -253,7 +258,7 @@ await check("savings: bill upload takes a PDF only, amount is compared, account 
   await page.getByLabel("Amount on the bill").fill("300");
   assert((await text(page, ".verdict")).includes("in line"), "normal bill flagged");
   await page.getByLabel("TNB account number").fill("2200-1234-5678");
-  await show(page, "settings");
+  await show(page, "settings/account");
   assert((await page.getByLabel("TNB account number").inputValue()) === "220012345678", "number not shared");
   await show(page, "savings");
   await page.getByRole("button", { name: "Remove this file" }).click();
@@ -289,22 +294,73 @@ await check("notifications: the count clears once read", async () => {
   await page.context().close();
 });
 
-await check("phone: bottom tabs and the More sheet reach every screen", async () => {
-  const page = await open({ who: "company", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  for (const name of ["EMS", "Energy", "Savings", "Overview"]) {
-    await page.locator(".tabs a", { hasText: name }).tap();
-    await page.locator(".tabs a[aria-current=page]", { hasText: name }).waitFor();
+await check("phone: five tabs, the tabs inside them and the account button reach every screen", async () => {
+  const page = await open({ who: "factory", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  assert((await page.locator(".tabs a span").allInnerTexts()).join() === "Overview,I-REC,EMS,Energy,Service", "tabs");
+  const places = { "I-REC": ["I-REC", "Carbon report"], EMS: [], Energy: ["Energy", "Roofs", "Savings", "Monthly report"], Service: ["Maintenance", "Solar Passport"], Overview: [] };
+  for (const [tab, inside] of Object.entries(places)) {
+    await page.locator(".tabs a", { hasText: tab }).tap();
+    await page.locator(".tabs a[aria-current=page]", { hasText: tab }).waitFor();
+    for (const name of inside) {
+      await page.locator(".sub a", { hasText: name }).tap();
+      await page.locator(".sub a[aria-current=page]", { hasText: name }).waitFor();
+    }
   }
-  for (const name of ["Maintenance", "Solar Passport", "Notifications", "Settings", "Monthly report", "Carbon report"]) {
-    await page.locator(".tabs button").tap();
-    await page.locator(".more a", { hasText: name }).tap();
-    await page.locator("main h1", { hasText: name }).waitFor();
-    await page.locator(".more").waitFor({ state: "detached" });
+  await page.locator(".bell").tap();
+  await page.locator("main h1", { hasText: "Notifications" }).waitFor();
+  await page.getByRole("button", { name: "Your account" }).tap();
+  await page.locator(".account-menu a", { hasText: "Settings" }).tap();
+  await page.locator(".account-menu").waitFor({ state: "detached" });
+  for (const name of ["Team", "Account", "Alerts"]) {
+    await page.locator(".sub a", { hasText: name }).tap();
+    await page.locator(".sub a[aria-current=page]", { hasText: name }).waitFor();
   }
-  await page.locator(".tabs button").tap();
+  await page.getByRole("button", { name: "Your account" }).tap();
   await page.keyboard.press("Escape");
-  await page.locator(".more").waitFor({ state: "detached" });
+  await page.locator(".account-menu").waitFor({ state: "detached" });
   await page.context().close();
+
+  const home = await open({ who: "home", viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
+  assert((await home.locator(".tabs a span").allInnerTexts()).join() === "Overview,I-REC,Energy,Service", "home tabs");
+  await home.context().close();
+});
+
+await check("Sign out is in plain sight: the side menu on a computer, the account button on a phone", async () => {
+  for (const [who, width] of [["home", 1440], ["factory", 1440], ["factory", 390], ["home", 320]]) {
+    const page = await open({ who, viewport: { width, height: 800 } });
+    if (width >= 960) assert(await page.locator(".side").getByRole("button", { name: "Sign out" }).isVisible(), "not in the side menu");
+    await page.getByRole("button", { name: "Your account" }).click();
+    const out = page.locator(".account-menu").getByRole("button", { name: "Sign out" });
+    const box = await out.boundingBox();
+    assert(box && box.x >= 0 && box.x + box.width <= width && box.y + box.height <= 800, `${width}: off the screen`);
+    await out.click();
+    await page.locator(".login-box").waitFor();
+    await page.context().close();
+  }
+});
+
+await check("I-REC: a price for each kWh, and what this customer's own solar comes to", async () => {
+  const price = JSON.parse(await readFile("site/content/irec.json", "utf8"));
+  const perKwh = (price.usdPerMwh * price.myrPerUsd) / 1000;
+  const shown = "RM\u00a0" + perKwh.toFixed(3);
+  for (const who of accounts) {
+    const page = await open({ who });
+    assert((await text(page, ".irec-hero")).includes(shown), `${who}: no price on the first screen`);
+    await show(page, "irec");
+    assert((await text(page, ".irec-price")).includes(shown), `${who}: no price`);
+    assert((await text(page)).includes("i-Solar does not issue I-RECs"), `${who}: does not say who issues them`);
+    for (const row of await page.locator(".rows tbody tr").all()) {
+      const [kwh, , money] = (await row.locator("td").allInnerTexts()).map((v) => Number(v.replace(/[^\d.]/g, "")));
+      assert(Math.abs(kwh * perKwh - money) < 0.05, `${who}: ${kwh} kWh is not RM ${money}`);
+    }
+    await page.context().close();
+  }
+  // The website says the same price.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(base + "index.html");
+  assert((await page.locator(".irec-x").innerText()).includes(shown), "the website shows another price");
+  await context.close();
 });
 
 await check("passport and reports print as clean documents (PDF)", async () => {
@@ -395,7 +451,7 @@ const another = async (page, who) => {
 
 await check("staff: a wrong password is refused; each role gets only its own screens", async () => {
   const page = await open();
-  await page.getByRole("button", { name: "For i-Solar staff" }).click();
+  await page.getByRole("radio", { name: "i-Solar team" }).click();
   await page.getByLabel("Username").fill("owner");
   await page.getByLabel("Password").fill("nope");
   await page.locator("form button[type=submit]").click();
@@ -698,8 +754,10 @@ await check("EMS 3D: inside the app for company and factory accounts and every s
     await factory.waitForTimeout(100);
     assert((await factory.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${width}px scrolls sideways`);
   }
-  await factory.getByRole("button", { name: "More" }).click();
-  assert(await factory.locator(".more").getByRole("link", { name: "EMS 3D" }).isVisible(), "not in the phone menu");
+  await show(factory, "ems");
+  assert((await factory.locator(".plant").count()) === 0, "the 3D view loads before its tab is opened");
+  await emsTab(factory, "3D view");
+  await factory.locator(".plant iframe").waitFor();
   await factory.context().close();
   await home.context().close();
   await tech.context().close();
@@ -709,7 +767,12 @@ await check("EMS: a change is confirmed first, says Applied, is logged and is ke
   const page = await open({ who: "factory" });
   await show(page, "ems");
   const inverter = page.getByRole("switch", { name: "Inverter 2 at Roof A", exact: true });
-  const solar = () => page.locator(".grid.ems .big-stat.sky .figure").innerText();
+  const solar = async () => {
+    await emsTab(page, "Live");
+    const now = await page.locator(".grid.ems .big-stat.sky .figure").innerText();
+    await emsTab(page, "Controls");
+    return now;
+  };
   const before = await solar();
   await inverter.click();
   assert((await text(page, "dialog")).includes("Turn off Inverter 2 at Roof A?"), "no confirm box");
@@ -721,7 +784,9 @@ await check("EMS: a change is confirmed first, says Applied, is logged and is ke
   assert((await text(page, ".toast")).includes("Applied"), "no Applied message");
   assert(!(await inverter.isChecked()), "still on");
   assert((await solar()) !== before, "the live figure did not change");
+  await emsTab(page, "Rules and log");
   assert((await text(page, ".log")).includes("Ravi Kumar · turned off Inverter 2, Roof A"), await text(page, ".log"));
+  await emsTab(page, "Controls");
   await page.getByRole("radio", { name: "Time-of-use" }).click();
   await page.locator(".card", { hasText: "Battery mode" }).getByRole("button", { name: "Apply" }).click();
   await page.locator("dialog").getByRole("button", { name: "Apply" }).click();
@@ -729,8 +794,10 @@ await check("EMS: a change is confirmed first, says Applied, is logged and is ke
   await page.locator("dialog").getByRole("button", { name: "Start charging" }).click();
   await page.reload();
   await show(page, "ems");
-  assert(!(await inverter.isChecked()), "not kept after a reload");
+  await emsTab(page, "Rules and log");
   assert((await page.locator(".log li").count()) === 3, "three changes, three lines");
+  await emsTab(page, "Controls");
+  assert(!(await inverter.isChecked()), "not kept after a reload");
   assert(await page.getByRole("radio", { name: "Time-of-use" }).isChecked(), "battery mode not kept");
   await page.getByRole("radio", { name: "Roof B" }).click();
   assert((await page.locator(".inverters > li").count()) === 3, "one roof shows its own inverters");
@@ -740,6 +807,7 @@ await check("EMS: viewers can look but not change; home and non-subscribers see 
   const viewer = await open({ who: "factory" });
   await show(viewer, "ems");
   await viewer.getByLabel("Demo: view as").selectOption("m4");
+  await emsTab(viewer, "Controls");
   assert(await viewer.getByRole("switch", { name: "Inverter 1 at Roof A", exact: true }).isDisabled(), "a viewer can switch");
   assert(await viewer.getByRole("button", { name: "Start charging" }).isDisabled(), "a viewer can charge");
   assert((await text(viewer)).includes("Ask your admin to change this"), "no reason given");
@@ -766,14 +834,18 @@ await check("EMS: staff open it from the record; sales can only look; a team mem
   const support = await staffOf("support");
   await show(support, "customers/factory");
   await support.getByRole("link", { name: "Open EMS" }).click();
+  await emsTab(support, "Controls");
   await support.getByRole("switch", { name: "Inverter 1 at Roof B", exact: true }).click();
   await support.getByRole("button", { name: "Turn off" }).click();
+  await emsTab(support, "Rules and log");
   assert((await text(support, ".log")).includes("Ong Mei Ling (i-Solar)"), "the log does not say who");
   await show(support, "customers/c6/ems");
+  await emsTab(support, "Controls");
   assert((await support.locator(".inverters > li").count()) === 5, "a customer without a sample has no system");
   await support.context().close();
   const sales = await staffOf("sales");
   await show(sales, "customers/factory/ems");
+  await emsTab(sales, "Controls");
   assert(await sales.getByRole("switch", { name: "Inverter 1 at Roof A", exact: true }).isDisabled(), "sales can switch");
   await show(sales, "customers/home/ems");
   assert((await sales.locator(".grid.ems").count()) === 0, "EMS on a home system");
@@ -787,14 +859,15 @@ await check("EMS: staff open it from the record; sales can only look; a team mem
   await admin.getByRole("button", { name: "Sign in" }).click();
   await admin.locator("main .title").waitFor();
   await show(admin, "ems");
+  await emsTab(admin, "Controls");
   assert(await admin.getByRole("switch", { name: "Inverter 1 at Roof A", exact: true }).isDisabled(), "the viewer's number signed in as someone else");
-  await show(admin, "settings");
+  await show(admin, "settings/team");
   assert((await text(admin)).includes("Only the owner can add or remove people"), "a viewer can manage people");
   await admin.context().close();
 });
 await check("team: the owner adds and removes people", async () => {
   const page = await open({ who: "company" });
-  await show(page, "settings");
+  await show(page, "settings/team");
   const card = page.locator(".card", { hasText: "The owner can change everything" });
   await card.getByLabel("Name").fill("Devi");
   await card.getByLabel("Phone number").fill("012-000 0002");
@@ -825,8 +898,10 @@ await check("one WhatsApp list and one battery; a switched-off roof shows everyw
   await show(page, "settings");
   await page.getByRole("button", { name: "Remove 012-000 0023" }).click();
   await show(page, "ems");
+  await emsTab(page, "Rules and log");
   const rules = page.locator(".card", { hasText: "Alert rules" });
   assert(!(await rules.getByRole("switch", { name: /012-000 0023/ }).isChecked()), "a removed number still gets alerts");
+  await emsTab(page, "Controls");
   const level = () => page.locator(".card", { hasText: "Battery mode" }).locator(".mid").innerText();
   const before = await level();
   await page.getByLabel(/Keep in reserve|reserve/i).fill("100");

@@ -446,5 +446,10 @@
   "nl.e.email": "Masukkan alamat e-mel, contohnya nama@example.com.",
   "nl.e.consent": "Tandakan kotak untuk bersetuju dahulu.",
   "rv.title": "Apa kata pelanggan kami",
-  "pr.mock.inv": "Penyongsang {n}"
+  "pr.mock.inv": "Penyongsang {n}",
+  "h.irec.title": "I-REC: berapa nilai solar anda",
+  "h.irec.text": "I-REC ialah sijil bagi 1,000 kWh tenaga bersih, yang boleh digunakan pembeli untuk menuntut tenaga itu. Papan pemuka anda menunjukkan jumlah bagi penjanaan anda sendiri.",
+  "h.irec.open": "Buka papan pemuka",
+  "h.irec.unit": "setiap kWh",
+  "h.irec.source": "Harga contoh, daripada US$3.45 setiap MWh bagi I-REC solar Malaysia yang dilaporkan S&P Global Platts pada 24 April 2026. Ia berubah dan bukan tawaran. i-Solar tidak mengeluarkan I-REC, dan sama ada sistem anda boleh mendaftar dan menjualnya mesti disahkan dahulu."
 }

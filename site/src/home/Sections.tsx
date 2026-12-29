@@ -6,6 +6,7 @@ import { money } from "../format";
 import { route } from "../routes";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { moving, useCount, useProgress } from "./scroll";
+import { irec, sen } from "../irec";
 
 // A statement that fills in word by word, then the four reasons behind it.
 export function Say() {
@@ -86,6 +87,30 @@ export function Kinds() {
   );
 }
 
+// I-REC: the price for each kWh, with where it comes from.
+export function Irec() {
+  const { t, app } = useSite();
+  return (
+    <section className="irec-x wrap">
+      <div className="irec-box">
+        <div>
+          <h2 key={t("h.irec.title")} data-reveal="lines">{t("h.irec.title")}</h2>
+          <p data-reveal="rise">{t("h.irec.text")}</p>
+          <a className="button" href={app}>
+            {t("h.irec.open")}
+          </a>
+        </div>
+        <div className="irec-figure">
+          <p>
+            <strong>{sen(irec.perKwh, 3)}</strong> {t("h.irec.unit")}
+          </p>
+          <small>{t("h.irec.source")}</small>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // EMS 3D: a still of the sample plant, swapped for the live view when asked for.
 // The live view is a large file, so nobody downloads it just by reading the page.
 export function Plant() {
@@ -93,7 +118,7 @@ export function Plant() {
   const [open, setOpen] = useState(false);
   const [height, setHeight] = useState<number>();
   const frame = useRef<HTMLIFrameElement>(null);
-  const still = useRef<HTMLAnchorElement>(null);
+  const still = useRef<HTMLButtonElement>(null);
   const shut = useRef<HTMLButtonElement>(null);
   const asked = useRef(false);
   const page = asset("factory/index.html");
@@ -128,11 +153,10 @@ export function Plant() {
         {open ? (
           <iframe ref={frame} title="EMS 3D" src={`${page}#embed-light`} style={height ? { height } : undefined} />
         ) : (
-          // Without scripts this is a plain link to the whole dashboard.
-          <a className="still" ref={still} href={page} onClick={(e) => (e.preventDefault(), swap(true))}>
+          <button type="button" className="still" ref={still} onClick={() => swap(true)}>
             <img src={asset("img/plant-1520.webp")} srcSet={`${asset("img/plant-760.webp")} 760w, ${asset("img/plant-1520.webp")} 1520w`} sizes="(max-width: 1200px) 100vw, 1200px" width="1520" height="930" alt={t("h.d3.alt")} loading="lazy" />
             <span className="button primary">{t("h.d3.open")}</span>
-          </a>
+          </button>
         )}
         <figcaption>
           <span>{t("h.d3.note")}</span>
@@ -141,7 +165,13 @@ export function Plant() {
               {t("h.d3.close")}
             </button>
           )}
-          <a href={page}>{t("h.d3.full")}</a>
+          {/* Full screen in place, so there is no third address to remember.
+              iPhones cannot do this for a frame, so they are not offered it. */}
+          {open && document.fullscreenEnabled && (
+            <button type="button" onClick={() => frame.current?.requestFullscreen()}>
+              {t("h.d3.full")}
+            </button>
+          )}
         </figcaption>
       </figure>
     </section>

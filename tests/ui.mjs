@@ -57,8 +57,10 @@ async function open(browser, options = {}, address = url) {
 }
 const go = async (page, name) => {
   const button = page.locator(`nav button[title="${name}"]`);
-  if (!(await button.isVisible()))
-    await page.getByRole("button", { name: /menu|navigation/i }).first().click();
+  const menu = page.getByRole("button", { name: /menu|navigation/i }).first();
+  if (await menu.isVisible()) await menu.click();
+  // Some pages sit under "More".
+  if (!(await button.count())) await page.locator("nav .more-pages").click();
   await button.click();
   await page.waitForTimeout(500);
 };
@@ -158,6 +160,9 @@ await check("picking a department shows what it uses and its machines", async ()
 
 await check("the overview opens a department in the plant", async () => {
   const page = await open(browser);
+  // Departments open on request, so the first screen stays short.
+  assert.equal(await page.locator(".depttiles").count(), 0);
+  await page.getByRole("button", { name: "Show departments, bill and events" }).click();
   await page.locator(".depttiles button", { hasText: "Wire bonding" }).click();
   await page.locator(".deptcard").waitFor();
   assert.equal(await page.locator("h1").innerText(), "Semiconductor plant");

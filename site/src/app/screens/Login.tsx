@@ -121,6 +121,16 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
           <span className="login-logo">
             <Logo />
           </span>
+          {/* One address for everyone: say who you are first. */}
+          <Pills
+            label={t("li.role")}
+            value={staffDoor ? "team" : "customer"}
+            onChange={(v) => onStaffDoor(v === "team")}
+            options={[
+              { id: "customer", name: t("li.customer") },
+              { id: "team", name: t("li.team") },
+            ]}
+          />
           {staffDoor ? (
             <StaffLogin onSignIn={onStaff} />
           ) : (
@@ -208,9 +218,6 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
               </div>
             </>
           )}
-          <button type="button" className="link door" onClick={() => onStaffDoor(!staffDoor)}>
-            {t(staffDoor ? "sf.customerDoor" : "sf.door")}
-          </button>
         </div>
       </main>
     </div>

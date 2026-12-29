@@ -148,6 +148,13 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
   const [next, setNext] = useState("");
   const [error, setError] = useState(false);
   const may = member?.role !== "viewer";
+  // Three short tabs in place of one very long page.
+  const part = to === "team" && many ? "team" : to === "account" || to === "install" ? "account" : "alerts";
+  const tabs = [
+    { id: "alerts", href: "#/settings", name: "st.tab.alerts" as Key },
+    ...(many ? [{ id: "team", href: "#/settings/team", name: "st.tab.team" as Key }] : []),
+    { id: "account", href: "#/settings/account", name: "st.tab.account" as Key },
+  ];
   const { change } = useEms(profile);
   const note = (action: string, values: Record<string, string> = {}) => change({}, { by: member?.name ?? profile.name, action, values });
 
@@ -160,14 +167,27 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
     setError(false);
   }
 
-  return (
-    <div className="grid">
+  const look = (
       <Card title={t("st.look")} className="span-6">
         <p className="field-name">{t("st.language")}</p>
         <Pills label={t("st.language")} value={lang} onChange={(v) => setLang(v as Lang)} options={languages.map((l) => ({ id: l.id as string, name: l.name }))} />
         <p className="field-name">{t("st.theme")}</p>
         <Pills label={t("st.theme")} value={theme} onChange={(v) => setTheme(v as Theme)} options={(["system", "light", "dark"] as Theme[]).map((id) => ({ id: id as string, name: t(`st.${id}` as Key) }))} />
       </Card>
+  );
+
+  return (
+    <>
+      <nav className="sub" aria-label={t("nav.settings")}>
+        {tabs.map((x) => (
+          <a key={x.id} href={x.href} aria-current={part === x.id ? "page" : undefined}>
+            {t(x.name)}
+          </a>
+        ))}
+      </nav>
+    <div className="grid">
+      {part === "alerts" && (
+        <>
       <Card title={t("st.whatsapp")} className="span-6">
         <p className="hint">{t(many ? "st.many" : "st.one")}</p>
         <ul className="numbers">
@@ -216,7 +236,11 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
           ))}
         </ul>
       </Card>
-      {many && (
+        </>
+      )}
+      {part === "team" && (
+        <>
+      <Team member={member} viewAs={viewAs} note={note} forget={(phone) => numbers.length > 1 && setNumbers(numbers.filter((x) => whatsappNumber(x) !== whatsappNumber(phone)))} />
         <Card title={t("st.ems")} className="span-6">
           <Facts
             rows={[
@@ -229,9 +253,11 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
             {t(profile.ems ? "ems.open" : "ems.quote")}
           </a>
         </Card>
-      )}
       <Refer />
-      {many && <Team member={member} viewAs={viewAs} note={note} forget={(phone) => numbers.length > 1 && setNumbers(numbers.filter((x) => whatsappNumber(x) !== whatsappNumber(phone)))} />}
+        </>
+      )}
+      {part === "account" && (
+        <>
       <Card title={t("st.profile")} className="span-6">
         <Facts
           rows={[
@@ -248,6 +274,7 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
           <input inputMode="numeric" value={tnb} maxLength={14} disabled={!may} onChange={(e) => setTnb(e.target.value.replace(/\D/g, ""))} />
         </label>
       </Card>
+      {look}
       <Card title={t("in.title")} className="span-6">
         <div ref={install} />
         <InstallSteps />
@@ -256,6 +283,10 @@ export default function Settings({ onSignOut, to, member, viewAs }: { onSignOut:
           {t("st.signOut")}
         </button>
       </Card>
+      {!many && <Refer />}
+        </>
+      )}
     </div>
+    </>
   );
 }

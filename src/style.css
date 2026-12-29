@@ -3753,3 +3753,36 @@ html.embed .graph :is(small, time, strong, b) {
 
 /* Three weights in the app. */
 html.embed :is(b, strong, i.num) { font-weight: 600; }
+
+/* The essentials first: the rest opens when asked for. */
+.show-more {
+  grid-column: 1/-1;
+  justify-self: center;
+  margin: 4px 0;
+}
+.actions > .quiet {
+  width: 100%;
+  justify-content: center;
+  color: var(--mut);
+}
+nav > .more-pages svg {
+  transition: rotate 0.2s;
+}
+nav > .more-pages[aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+@media (max-width: 640px) {
+  /* Four figures in two rows, without the little charts. */
+  .kpi {
+    grid-column: span 6;
+    padding: 10px 12px;
+  }
+  .kpi .bars,
+  .kpi .chip,
+  .kpi > button > svg {
+    display: none;
+  }
+  .kpi strong {
+    font-size: 22px;
+  }
+}

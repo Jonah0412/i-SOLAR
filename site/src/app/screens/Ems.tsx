@@ -2,7 +2,7 @@
 // the phone app and the desktop dashboard, and for staff looking at a
 // customer's system. Company and factory accounts only.
 import React, { useEffect, useRef, useState } from "react";
-import { AlertTriangle, BatteryCharging, Car, Check, Cloud, CloudRain, Lock, PlugZap, Sun } from "lucide-react";
+import { AlertTriangle, BatteryCharging, Car, Check, Lock, PlugZap } from "lucide-react";
 import { useAccount, useApp, useStored, type Key } from "../ctx";
 import { sum, type Member } from "../data";
 import { Bar, Card, Pills } from "../ui";
@@ -11,9 +11,13 @@ import { faulty, inverters, live, modes, share, teamOf, useEms, type Actor, type
 import { readState, whatsappNumber } from "../staff/store";
 import { spans, useSeries, type Span } from "./Energy";
 import { hourName } from "./Overview";
+import Factory from "./Factory";
+import { Weather } from "../weather";
 
 type Ask = { title: string; text: string; verb: string; run: () => void; cancel?: () => void };
-const skies = { sun: Sun, cloud: Cloud, rain: CloudRain };
+// One part at a time, so the screen is never a wall of controls.
+const parts = ["live", "controls", "rules", "plant"] as const;
+type Part = (typeof parts)[number];
 
 /** "Are you sure", with the change spelled out. */
 function Confirm({ ask, onClose }: { ask: Ask; onClose: () => void }) {
@@ -55,9 +59,10 @@ function Stat({ name, value, unit, note, className = "" }: { name: string; value
 
 type ViewAs = { team: Member[]; value: string; onChange: (id: string) => void };
 
-export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }) {
+export default function Ems({ actor, viewAs, plant, start = "live" }: { actor: Actor; viewAs?: ViewAs; plant?: boolean; start?: Part }) {
   const account = useAccount();
   const { t, num, day, siteName, locale } = useApp();
+  const [part, setPart] = useState<Part>(start);
   const { profile, today, now } = account;
   const { settings, log, change } = useEms(profile);
   const [site, setSite] = useState("all");
@@ -191,6 +196,10 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
 
   return (
     <div className="grid ems">
+      <div className="span-12 ems-parts">
+        <Pills label={t("ems.part")} value={part} onChange={setPart} options={parts.filter((id) => plant || id !== "plant").map((id) => ({ id, name: t(`ems.tab.${id}`) }))} />
+      </div>
+      {part !== "plant" && (
       <div className="span-12 ems-bar">
         {profile.sites.length > 1 && <Pills label={t("ems.site")} value={site} onChange={setSite} options={[{ id: "all", name: t("ems.allSites") }, ...profile.sites.map((s) => ({ id: s.id, name: siteName(s) }))]} />}
         {viewAs && viewAs.team.length > 1 && (
@@ -209,7 +218,13 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
           {t("ems.health")} {chip(state)}
         </p>
       </div>
-      {!actor.may && (
+      )}
+      {part === "plant" && (
+        <div className="span-12">
+          <Factory />
+        </div>
+      )}
+      {!actor.may && part !== "plant" && (
         <div className="status span-12">
           <Lock aria-hidden="true" />
           <p>
@@ -218,6 +233,8 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
         </div>
       )}
 
+      {part === "live" && (
+        <>
       <Stat className="sky" name={t("ems.solarNow")} value={kwh(nowKw)} unit="kW" note={nowKw < 0.05 ? t("ems.dark") : at.held > 0.05 && whole ? t("ems.held", { kw: kwh(at.held) }) : undefined} />
       <Stat name={t("ems.madeToday")} value={kwh(madeToday)} unit="kWh" />
       {whole ? (
@@ -240,6 +257,33 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
           <Columns key={span + site} label={t("ems.chart")} x={series.x} full={series.full} series={chart} unit={unit} height={260} />
         )}
       </Card>
+      <Card title={t("ems.alerts")} className="span-6">
+        {active.length ? (
+          <ul className="list">
+            {active.map((a) => (
+              <li key={a.key}>
+                <p>
+                  <strong>{a.what}</strong>
+                  <span>{[a.where, a.when].filter(Boolean).join(" · ")}</span>
+                </p>
+                <AlertTriangle className="warned" size={20} aria-hidden="true" />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="fine">
+            <Check size={20} aria-hidden="true" />
+            {t("ems.noAlerts")}
+          </p>
+        )}
+      </Card>
+
+      <Weather className="span-6" />
+        </>
+      )}
+
+      {part === "controls" && (
+        <>
 
       <Card title={t("ems.inverters")} className="span-12">
         {locked}
@@ -389,28 +433,12 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
         {locked}
       </Card>
 
-      <Card title={t("ems.alerts")} className="span-6">
-        {active.length ? (
-          <ul className="list">
-            {active.map((a) => (
-              <li key={a.key}>
-                <p>
-                  <strong>{a.what}</strong>
-                  <span>{[a.where, a.when].filter(Boolean).join(" · ")}</span>
-                </p>
-                <AlertTriangle className="warned" size={20} aria-hidden="true" />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="fine">
-            <Check size={20} aria-hidden="true" />
-            {t("ems.noAlerts")}
-          </p>
-        )}
-      </Card>
+        </>
+      )}
 
-      <Card title={t("ems.rules")} className="span-6">
+      {part === "rules" && (
+        <>
+      <Card title={t("ems.rules")} className="span-12">
         <fieldset disabled={!actor.may}>
           <label>
             {t("ems.lowRule", { n: rules.low })}
@@ -463,22 +491,6 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
         {locked}
       </Card>
 
-      <Card title={t("ov.weather")} className="span-6" extra={<span className="chip">{t("x.sample")}</span>}>
-        <ul className="weather">
-          {account.forecast.map((f) => {
-            const Icon = skies[f.sky];
-            return (
-              <li key={f.date}>
-                <span>{day(f.date, { weekday: "short", day: "numeric" })}</span>
-                <Icon size={22} aria-hidden="true" />
-                <span className="sky-name">{t(`ov.sky.${f.sky}`)}</span>
-                <strong>{num(f.kwh)} kWh</strong>
-              </li>
-            );
-          })}
-        </ul>
-      </Card>
-
       <Card title={t("ems.logTitle")} className="span-12">
         {log.length ? (
           <ul className="log">
@@ -496,6 +508,8 @@ export default function Ems({ actor, viewAs }: { actor: Actor; viewAs?: ViewAs }
         )}
         <p className="hint">{t("ems.sim")}</p>
       </Card>
+        </>
+      )}
 
       {ask && <Confirm ask={ask} onClose={() => setAsk(null)} />}
       <p className="toast" role="status">

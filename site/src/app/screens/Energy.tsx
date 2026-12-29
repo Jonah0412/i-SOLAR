@@ -1,8 +1,10 @@
 import React, { useState } from "react";
+import { Car } from "lucide-react";
 import { useAccount, useApp, type Key } from "../ctx";
 import { months, sum, type Account } from "../data";
 import { Card, Facts, Pills } from "../ui";
 import { Columns, Lines } from "../charts";
+import { Weather } from "../weather";
 import { hourName } from "./Overview";
 
 export type Span = "day" | "week" | "month" | "year";
@@ -99,6 +101,27 @@ export default function Energy() {
         </ul>
         <p className="hint">{t("en.billNote", { month: monthName(last.month, true) })}</p>
       </Card>
+      {account.profile.segment === "Business" && (
+        <Card className="span-12 strip">
+          <Facts
+            rows={[
+              [t("ov.avoided"), rm(last.saved)],
+              [t("ov.size"), `${num(sum(sites.map((s) => s.kwp)))} kWp`],
+              [t("ov.since"), day(account.profile.installed)],
+            ]}
+          />
+        </Card>
+      )}
+      <Weather className={account.profile.ev ? "span-6" : "span-12"} />
+      {account.profile.ev && (
+        <Card title={t("ov.ev")} className="span-6">
+          <p className="mid">
+            <Car aria-hidden="true" />
+            {num(14.2, 1)} kWh
+          </p>
+          <p className="hint">{t("ov.evNote", { date: day(account.days[account.days.length - 2].date, { day: "numeric", month: "short" }) })}</p>
+        </Card>
+      )}
     </div>
   );
 }

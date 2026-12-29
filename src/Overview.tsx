@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Zap,
   Activity,
@@ -199,6 +199,10 @@ export default function Overview(props: Props) {
   ];
 
   const current = bill(blocks, tariff);
+  // The screen opens with the essentials; the rest is one press away.
+  const [every, setEvery] = useState(false);
+  const [detail, setDetail] = useState(false);
+  const shown = every ? actions : actions.slice(0, 3);
 
   return (
     <div className="overview">
@@ -251,7 +255,7 @@ export default function Overview(props: Props) {
           Do next <span className="fill" />
           <span className="count">{actions.length}</span>
         </header>
-        {actions.map((a, k) => {
+        {shown.map((a, k) => {
           const Icon = a.icon;
           return (
             <div className={"action s-" + a.tone} key={a.title}>
@@ -277,8 +281,19 @@ export default function Overview(props: Props) {
           );
         })}
         {!actions.length && <p>Nothing needs attention.</p>}
+        {actions.length > 3 && (
+          <button className="quiet" aria-expanded={every} onClick={() => setEvery(!every)}>
+            {every ? "Show fewer" : `Show all ${actions.length}`}
+          </button>
+        )}
       </section>
 
+      <button className="pill show-more" aria-expanded={detail} onClick={() => setDetail(!detail)}>
+        {detail ? "Show less" : "Show departments, bill and events"}
+      </button>
+
+      {detail && (
+        <>
       <section className="fleet">
         <header>
           Departments <span className="fill" />
@@ -327,6 +342,8 @@ export default function Overview(props: Props) {
         </header>
         {props.events}
       </section>
+        </>
+      )}
     </div>
   );
 }

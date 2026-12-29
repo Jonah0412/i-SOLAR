@@ -94,7 +94,7 @@ await check("home page: EMS 3D loads only when asked, opens, and closes again", 
     await frame.locator("canvas").first().waitFor({ timeout: 30000 });
     assert(await frame.getByRole("button", { name: "Factory B" }).isVisible(), "no factory switch");
     assert((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${width}px scrolls sideways`);
-    await section.getByRole("button").click();
+    await section.locator("figcaption button").first().click();
     assert((await section.locator("iframe").count()) === 0, "it did not close");
     await context.close();
   }

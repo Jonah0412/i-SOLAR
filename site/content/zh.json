@@ -446,5 +446,10 @@
   "nl.e.email": "请输入电邮地址，例如 name@example.com。",
   "nl.e.consent": "请先勾选同意。",
   "rv.title": "客户评价",
-  "pr.mock.inv": "逆变器 {n}"
+  "pr.mock.inv": "逆变器 {n}",
+  "h.irec.title": "I-REC：您的太阳能可值多少",
+  "h.irec.text": "I-REC 是代表 1,000 kWh 清洁电力的证书，买家可凭此声明使用了这些电力。您的仪表板会显示您自家发电量可折合的金额。",
+  "h.irec.open": "打开仪表板",
+  "h.irec.unit": "每 kWh",
+  "h.irec.source": "示例价格：S&P Global Platts 于 2026 年 4 月 24 日报道马来西亚太阳能 I-REC 每 MWh 3.45 美元。价格会变动，这不是报价。i-Solar 不签发 I-REC，您的系统能否注册并出售，须先确认。"
 }
