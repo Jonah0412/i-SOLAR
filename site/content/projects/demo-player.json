@@ -1,0 +1,16 @@
+{
+  "kind": "demonstration",
+  "order": 20,
+  "title": {
+    "en": "i-Solar Player sample demo",
+    "ms": "Demo contoh i-Solar Player",
+    "zh": "i-Solar Player 示范版"
+  },
+  "summary": {
+    "en": "Sign in with a sample button to see a home, a company or a factory account.",
+    "ms": "Log masuk dengan butang contoh untuk lihat akaun rumah, syarikat atau kilang.",
+    "zh": "点示例按钮登录，查看住宅、公司或工厂账户。"
+  },
+  "image": "img/sol-company-1100.webp",
+  "link": "app"
+}

@@ -1,0 +1,47 @@
+{
+  "category": "roofing",
+  "sample": true,
+  "order": 110,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample cool roof coating",
+    "ms": "Contoh salutan bumbung sejuk",
+    "zh": "示例冷屋面涂层"
+  },
+  "summary": {
+    "en": "A reflective layer that keeps a roof cooler.",
+    "ms": "Lapisan pemantul yang menyejukkan bumbung.",
+    "zh": "反射涂层，让屋面更凉。"
+  },
+  "description": {
+    "en": "Reflects more sunlight than a dark roof, so less heat enters the building. The effect depends on the roof and insulation.",
+    "ms": "Memantulkan lebih banyak cahaya daripada bumbung gelap, maka kurang haba masuk. Kesannya bergantung pada bumbung dan penebat.",
+    "zh": "比深色屋面反射更多阳光，进入室内的热量更少。效果取决于屋面与保温情况。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Type",
+        "ms": "Jenis",
+        "zh": "类型"
+      },
+      "value": "water-based coating or membrane"
+    },
+    {
+      "label": {
+        "en": "Finish",
+        "ms": "Kemasan",
+        "zh": "颜色"
+      },
+      "value": "white or light"
+    }
+  ],
+  "uses": {
+    "en": "Flat and metal roofs.",
+    "ms": "Bumbung rata dan logam.",
+    "zh": "平屋面与金属屋面。"
+  },
+  "image": "img/products/roofing.svg",
+  "datasheet": ""
+}

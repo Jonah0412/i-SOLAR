@@ -54,6 +54,19 @@ export const assume = {
   // Battery: usable share of its size, and days a year it cycles.
   batteryUsable: 0.9,
   batteryDays: 300,
+  // Panels give this much less each year.
+  fade: 0.005,
+  // Cleaning, checks and small repairs, as a share of the system price a year.
+  upkeep: 0.01,
+  // One inverter replacement in 25 years, RM for each kWp.
+  inverter: 400,
+};
+
+/** Savings over 25 years, less upkeep, one inverter change and the price. */
+export const lifetime = (yearly: number, price: number, kwp: number) => {
+  let sum = 0;
+  for (let year = 0; year < 25; year++) sum += yearly * (1 - assume.fade * year) - price * assume.upkeep;
+  return sum - price - kwp * assume.inverter;
 };
 
 export type Segment = "Home" | "Business" | "Factory";
@@ -275,6 +288,12 @@ export type Input = {
   battery?: boolean;
   // A size the visitor picked. Without one, the size is worked out.
   kwp?: number;
+  // Units used a month, if the visitor knows them. Otherwise read from the bill.
+  kwh?: number;
+  // How this roof compares with a good one: 1 is facing the sun, no shade.
+  sun?: number;
+  // A battery of a given size, instead of one sized to the panels.
+  storage?: number;
 };
 
 export function estimate({
@@ -285,23 +304,27 @@ export function estimate({
   roof,
   battery = false,
   kwp: chosen,
+  kwh,
+  sun = 1,
+  storage,
 }: Input): Estimate {
   const s = segments[segment],
     tariff =
       segment === "Home" ? homeBill : segment === "Business" ? shopBill : null,
     paid = Math.max(0, bill),
-    month = tariff ? kwhFor(paid, tariff) : rate > 0 ? paid / rate : 0,
+    month = kwh && kwh > 0 ? kwh : tariff ? kwhFor(paid, tariff) : rate > 0 ? paid / rate : 0,
     use = month * 12,
     dayUse = use * daytime,
-    wanted = (dayUse * s.cover) / assume.yield,
+    each = assume.yield * sun,
+    wanted = each > 0 ? (dayUse * s.cover) / each : 0,
     most = largest(segment, roof),
     asked = chosen ?? wanted,
     kwp = Math.floor(Math.min(asked, most) * 10 + 0.5) / 10,
-    generation = kwp * assume.yield,
+    generation = kwp * each,
     direct = Math.min(generation * s.selfUse, dayUse * s.reach),
     spare = generation - direct,
     // One hour of storage for each kWp, filled from power that would be sold.
-    size = battery ? Math.round(kwp) : 0,
+    size = !kwp ? 0 : storage !== undefined ? storage : battery ? Math.round(kwp) : 0,
     stored = Math.max(
       0,
       Math.min(spare, size * assume.batteryUsable * assume.batteryDays, use - direct),
@@ -312,19 +335,23 @@ export function estimate({
     pack = size ? batteryPrice(size) : [0, 0],
     price: Range = kwp ? [solar[0] + pack[0], solar[1] + pack[1]] : [0, 0];
 
+  // Savings are one modelled bill against another. A figure typed in can fall
+  // in a step of the tariff where no amount of use produces it, and counting
+  // that gap as a saving made the smallest system look best.
+  const baseline = tariff ? tariff(month).total : paid;
   let billAfter: number,
     lines: Estimate["lines"] = null;
   if (tariff) {
     const bought = Math.max(0, use - direct - stored) / 12,
       after = tariff(bought),
       // Homes are credited at the energy charge, businesses at the market price.
-      each =
+      paidEach =
         segment === "Home"
           ? bought > homeRates.tier
             ? homeRates.energyHigh
             : homeRates.energy
           : s.exportRate,
-      credit = Math.min((exported / 12) * each, after.total);
+      credit = Math.min((exported / 12) * paidEach, after.total);
     lines = { now: tariff(month), after, credit };
     billAfter = after.total - credit;
   } else {
@@ -334,8 +361,8 @@ export function estimate({
       paid - ((direct + stored) * save + exported * s.exportRate) / 12,
     );
   }
-  billAfter = Math.min(paid, billAfter);
-  const savings = (paid - billAfter) * 12;
+  const savings = (baseline - Math.min(baseline, billAfter)) * 12;
+  billAfter = Math.max(0, paid - savings / 12);
   return {
     kwp,
     panels: Math.ceil((kwp * 1000) / assume.panelWatts),
@@ -353,11 +380,17 @@ export function estimate({
     savings,
     battery: size,
     price,
-    payback: savings > 0 ? [price[0] / savings, price[1] / savings] : [0, 0],
+    payback: payback(savings, price),
     monthlyBill: bill,
     billAfter,
     lines,
   };
+}
+
+/** Years to get the price back, after upkeep. [0, 0] when it never does. */
+export function payback(savings: number, price: Range): Range {
+  const kept = savings - ((price[0] + price[1]) / 2) * assume.upkeep;
+  return kept > 0 && price[1] > 0 ? [price[0] / kept, price[1] / kept] : [0, 0];
 }
 
 // The year a system has paid for itself, if it goes in at the start of this one.
@@ -385,7 +418,7 @@ export function fastest(input: Input): number {
     saved = 0;
   for (let kwp = least; kwp <= most + 1e-9; kwp += step) {
     const e = estimate({ ...input, kwp });
-    if (!e.savings) continue;
+    if (!e.payback[0]) continue;
     const p = (e.payback[0] + e.payback[1]) / 2;
     // Within a tenth of a year, the size that saves more wins.
     if (p < years - 0.1 || (p < years + 0.1 && e.savings > saved)) {

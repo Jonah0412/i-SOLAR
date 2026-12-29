@@ -56,6 +56,8 @@ export function Passport() {
       <h3>{t("pp.system")}</h3>
       <Facts
         rows={[
+          // A made-up ID: real ones are issued when a site is registered.
+          [t("pp.id"), `SAMPLE-ISOLAR-${profile.id.toUpperCase()}`],
           [t("pp.installed"), day(profile.installed)],
           [t("pp.size"), `${num(size, size % 1 ? 1 : 0)} kWp`],
           [t("pp.panels"), t("pp.panelsValue", { n: num(panels), watts: 600 })],

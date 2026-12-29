@@ -8,7 +8,7 @@
       ],
       [
         "How long until the system pays for itself?",
-        "For homes, our sample figures usually fall between a few years and a little over ten, mostly set by how much power you use in the day. The calculator shows a range for your bill."
+        "For homes without a battery, our sample figures usually fall between about five and ten years. Small bills and batteries take longer. The calculator shows a range for your bill."
       ]
     ]
   },
@@ -42,7 +42,7 @@
       ],
       [
         "How long does installation take?",
-        "Usually within one day for a home, depending on the site. From enquiry to installation is about one week, subject to approvals."
+        "Usually within one day for a home, depending on the site. For a typical home, from enquiry to installation is about one week, subject to approvals."
       ],
       [
         "Do you cover areas outside Negeri Sembilan?",
@@ -89,7 +89,7 @@
       ],
       [
         "What is EMS and who can use it?",
-        "EMS is i-Solar’s add-on for company and factory systems. You see your solar data and control your system. It is optional."
+        "EMS is i-Solar’s add-on for company and factory systems. You see your solar data and control your system. It is optional. The demo uses sample data; links to real equipment are planned."
       ],
       [
         "How much is EMS?",

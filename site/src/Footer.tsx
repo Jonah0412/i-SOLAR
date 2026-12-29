@@ -75,7 +75,8 @@ export default function Footer() {
     // Hidden until site.json has them.
     ...(site.hours ? ([["foot.hours", site.hours]] as const) : []),
   ] as const;
-  const links = menu.flatMap((e) => (e.to ? [{ label: e.label, to: e.to }] : e.items!.filter((i) => !i.hash)));
+  // A group's "Overview" is named after its group here, where the group is not shown.
+  const links = menu.flatMap((e) => (e.to ? [{ label: e.label, to: e.to }] : e.items!.filter((i) => !i.hash).map((i) => ({ label: i.label === "nav.allSolutions" ? e.label : i.label, to: i.to }))));
   return (
     <footer className="site-foot">
       <div className="wrap foot-grid">

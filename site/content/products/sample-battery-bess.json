@@ -1,0 +1,55 @@
+{
+  "category": "batteries",
+  "sample": true,
+  "order": 60,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample battery cabinet, 200 kWh",
+    "ms": "Contoh kabinet bateri, 200 kWh",
+    "zh": "示例储能柜，200 kWh"
+  },
+  "summary": {
+    "en": "Storage for commercial and industrial sites.",
+    "ms": "Storan untuk tapak komersial dan industri.",
+    "zh": "面向工商业场地的储能。"
+  },
+  "description": {
+    "en": "An outdoor cabinet with its own cooling and fire detection. Sizing needs your half-hourly load data.",
+    "ms": "Kabinet luar dengan penyejukan dan pengesanan api sendiri. Saiz ditentukan daripada data beban setiap setengah jam.",
+    "zh": "户外柜式，自带温控与火灾探测。选型需要半小时负荷数据。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Capacity",
+        "ms": "Kapasiti",
+        "zh": "容量"
+      },
+      "value": "about 200 kWh"
+    },
+    {
+      "label": {
+        "en": "Chemistry",
+        "ms": "Kimia",
+        "zh": "电芯类型"
+      },
+      "value": "LFP"
+    },
+    {
+      "label": {
+        "en": "Cooling",
+        "ms": "Penyejukan",
+        "zh": "冷却"
+      },
+      "value": "air or liquid"
+    }
+  ],
+  "uses": {
+    "en": "Factories and large buildings.",
+    "ms": "Kilang dan bangunan besar.",
+    "zh": "工厂与大型建筑。"
+  },
+  "image": "img/products/batteries.svg",
+  "datasheet": ""
+}

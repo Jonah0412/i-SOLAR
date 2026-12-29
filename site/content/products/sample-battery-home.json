@@ -1,0 +1,55 @@
+{
+  "category": "batteries",
+  "sample": true,
+  "order": 50,
+  "featured": true,
+  "brand": "",
+  "name": {
+    "en": "Sample home battery, 5 kWh",
+    "ms": "Contoh bateri rumah, 5 kWh",
+    "zh": "示例家用电池，5 kWh"
+  },
+  "summary": {
+    "en": "Keeps daytime solar for the evening.",
+    "ms": "Menyimpan tenaga siang untuk waktu petang.",
+    "zh": "把白天的太阳能留到晚上用。"
+  },
+  "description": {
+    "en": "A stackable lithium iron phosphate unit. Add units for more storage, within what the inverter allows.",
+    "ms": "Unit litium ferum fosfat boleh bertindan. Tambah unit untuk storan lebih, mengikut had penyongsang.",
+    "zh": "可叠加的磷酸铁锂模块，在逆变器允许范围内扩容。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Capacity",
+        "ms": "Kapasiti",
+        "zh": "容量"
+      },
+      "value": "about 5 kWh"
+    },
+    {
+      "label": {
+        "en": "Chemistry",
+        "ms": "Kimia",
+        "zh": "电芯类型"
+      },
+      "value": "LFP"
+    },
+    {
+      "label": {
+        "en": "Use",
+        "ms": "Penggunaan",
+        "zh": "安装位置"
+      },
+      "value": "indoor or sheltered"
+    }
+  ],
+  "uses": {
+    "en": "Evening use and essential-load backup.",
+    "ms": "Penggunaan petang dan sandaran beban penting.",
+    "zh": "晚间用电与关键负载备电。"
+  },
+  "image": "img/products/batteries.svg",
+  "datasheet": ""
+}

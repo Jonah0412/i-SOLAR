@@ -94,7 +94,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 main:focus { outline: 0; }
 ::selection { background: var(--sky); color: var(--deep); }
-[id] { scroll-margin-top: calc(var(--head) + 20px); }
+[id] { scroll-margin-top: calc(var(--top) + 8px); }
 
 .wrap { width: 100%; max-width: 1312px; margin-inline: auto; padding-inline: var(--gutter); }
 .quiet { color: var(--quiet); font-size: 0.95rem; }
@@ -130,14 +130,16 @@ main:focus { outline: 0; }
 }
 .site-head.scrolled > .bar { box-shadow: 0 14px 40px -22px rgb(10 12 0 / 0.55); }
 .site-head .sheet { pointer-events: auto; }
-main.inner { padding-top: 92px; }
+main.inner { padding-top: var(--top); }
 .home-link { color: var(--logo); flex-shrink: 0; border-radius: 3px; }
 .logo-art { height: 26px; width: auto; }
-.main-nav { margin-inline: auto; }
-.main-nav > ul { display: flex; align-items: center; gap: 2px; }
+/* The links have a row of their own, under the logo and the buttons. */
+.site-head > .bar { flex-wrap: wrap; row-gap: 0; }
+.main-nav { flex-basis: 100%; margin-inline: -10px 0; border-top: 1px solid var(--line); padding-block: 3px; }
+.main-nav > ul { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
 .main-nav > ul > li > a, .main-nav > ul > li > button {
-  display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 12px;
-  font-size: 0.97rem; font-weight: 520; text-decoration: none; white-space: nowrap; border-radius: var(--radius);
+  display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px;
+  font-size: 0.95rem; font-weight: 520; text-decoration: none; white-space: nowrap; border-radius: var(--radius);
 }
 .main-nav > ul > li > a:hover, .main-nav > ul > li > button:hover, .drop.open > button { background: var(--raised); }
 .main-nav [aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
@@ -157,6 +159,7 @@ main.inner { padding-top: 92px; }
 .drop.open li:nth-child(2) { transition-delay: 0.03s; }
 .drop.open li:nth-child(3) { transition-delay: 0.06s; }
 .drop.open li:nth-child(4) { transition-delay: 0.09s; }
+.drop.open li:nth-child(n + 5) { transition-delay: 0.12s; }
 .drop a { display: block; padding: 10px 12px; border-radius: var(--radius); text-decoration: none; }
 .drop a:hover { background: var(--raised); }
 .tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
@@ -168,11 +171,10 @@ main.inner { padding-top: 92px; }
 .head-cta { min-height: 44px; padding: 8px 16px; white-space: nowrap; font-size: 0.95rem; }
 .menu-button, .sheet { display: none; }
 
-@media (min-width: 1280px) and (max-width: 1365px) {
-  .main-nav > ul > li > a, .main-nav > ul > li > button { padding-inline: 8px; }
-  .bar { gap: 12px; }
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .main-nav > ul > li > a, .main-nav > ul > li > button { padding-inline: 5px; font-size: 0.89rem; }
 }
-@media (max-width: 1279px) {
+@media (max-width: 1099px) {
   .main-nav, .login { display: none; }
   .menu-button { display: inline-grid; }
   .no-js .menu-button { display: none; }
@@ -191,7 +193,8 @@ main.inner { padding-top: 92px; }
   .sheet.open nav > ul > li:nth-child(3) { transition-delay: 0.16s; }
   .sheet.open nav > ul > li:nth-child(4) { transition-delay: 0.2s; }
   .sheet.open nav > ul > li:nth-child(5) { transition-delay: 0.24s; }
-  .sheet nav > ul > li > :is(a, button) { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 62px; font-size: 1.45rem; font-weight: 620; font-stretch: 112%; text-decoration: none; text-align: left; }
+  .sheet.open nav > ul > li:nth-child(n + 6) { transition-delay: 0.28s; }
+  .sheet nav > ul > li > :is(a, button) { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 54px; font-size: 1.25rem; font-weight: 620; font-stretch: 112%; text-decoration: none; text-align: left; }
   .sheet button svg { transition: transform 0.3s var(--ease); }
   .sheet button[aria-expanded="true"] svg { transform: rotate(180deg); }
   .expand { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.35s var(--ease); }
@@ -209,6 +212,9 @@ main.inner { padding-top: 92px; }
   .languages a { min-width: 32px; padding: 0 5px; }
 }
 .sheet-theme { display: none; }
+/* How far down the header reaches, for pages that start under it. */
+:root { --top: 92px; }
+@media (min-width: 1100px) { :root { --top: 132px; } }
 @media (max-width: 359px) {
   .tools .theme { display: none; }
   .sheet-theme { display: inline-grid; }

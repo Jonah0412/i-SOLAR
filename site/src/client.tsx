@@ -7,9 +7,10 @@ import "./site.css";
 import "./home/home.css";
 import "./inner/inner.css";
 import App from "./App";
-import { languages, pagePath, words, type Lang } from "./i18n";
-import { route, routes, type RouteId } from "./routes";
+import { languages, meta, pagePath, words, type Lang } from "./i18n";
+import { routes, type RouteId } from "./routes";
 import { reveal, scrollToPlace, smoothScroll, wipe } from "./motion";
+import { startTracking } from "./track";
 
 const html = document.documentElement;
 // The top folder of the site, wherever it has been put.
@@ -28,9 +29,9 @@ function head({ lang, page }: Place) {
   const w = words[lang];
   html.lang = languages.find((l) => l.id === lang)!.locale;
   html.dataset.lang = lang;
-  const name = !page ? w["title.notFound"] : page === "home" ? w["seo.home"] : w[route(page).title];
-  document.title = `${name} | i-Solar`;
-  document.querySelector('meta[name="description"]')?.setAttribute("content", page ? w[route(page).lead] : w["page.notFound"]);
+  const { title, description } = page ? meta(lang, page) : { title: w["title.notFound"], description: w["page.notFound"] };
+  document.title = `${title} | i-Solar`;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", description);
 }
 
 const first: Place = { lang: html.dataset.lang as Lang, page: (html.dataset.route || null) as RouteId | null };
@@ -52,6 +53,7 @@ function Router() {
 
   useEffect(() => {
     html.dataset.ready = "";
+    startTracking();
     smoothScroll();
     history.scrollRestoration = "manual";
     const jump = (hash: string, glide: boolean) => {

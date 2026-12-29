@@ -26,13 +26,36 @@ Open the address it prints. There are two links to give people: the website at `
 | `supabase/` | Database rules for the staff screens, not switched on (see `docs/server-plan.md`) |
 | `tests/` | Browser and database tests |
 
-## Edit the content
+## Update the website
 
-Change the files in `site/content/`, then run `npm run site`.
+**Without code.** Open [Pages CMS](https://app.pagescms.org), sign in with GitHub and choose this repository. The forms come from `.pages.yml`: products, projects, brochures, and the company and contact settings. Each save is a commit; GitHub then rebuilds the website in a few minutes (`.github/workflows/publish.yml`). The repository owner has to sign in once and install the Pages CMS app. Other editors can be invited there by email.
+
+**With code.** Change the files in `site/content/`, run `npm run site` to check, then push to `main`.
+
+| To change | Where |
+|---|---|
+| Products (one file each) | `site/content/products/` |
+| Projects and demonstrations | `site/content/projects/` |
+| Brochures (PDF) | `site/content/documents/`, added by the editor |
+| WhatsApp number, enquiry email, company details, analytics ID | `site/content/site.json` |
+| Page text in English, Malay and Chinese | `site/content/en.json`, `ms.json`, `zh.json` |
+| I-REC price | `site/content/irec.json` |
+| Calculator tariffs and assumptions | `src/tnb.ts`, `src/savings.ts`, `src/strategy.ts` |
+
+## Before launch
+
+- Company details: registered name, SSM number, address, opening hours.
+- WhatsApp number and the email that receives enquiries. Until one is set, the forms say nothing was sent.
+- Real products, brands, datasheets and warranty terms in place of the samples.
+- Named installation and manufacturing partners, once agreed.
+- Completed projects and photos, with each customer's permission.
+- Google Analytics ID, if wanted. Update the privacy notice when it is switched on.
+- An engineer's review of the calculator's assumptions, and current TNB tariff and Solar ATAP rules.
 
 ## Test
 
 ```sh
+npm test
 npm run site:test
 npm run app:test
 ```

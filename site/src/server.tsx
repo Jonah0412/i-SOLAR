@@ -5,6 +5,6 @@ import App from "./App";
 import type { Lang } from "./i18n";
 import type { RouteId } from "./routes";
 
-export { languages, pagePath, toRoot, words } from "./i18n";
+export { languages, meta, pagePath, toRoot, words } from "./i18n";
 export { routes } from "./routes";
 export const render = (lang: Lang, page: RouteId | null) => renderToString(<App lang={lang} page={page} />);

@@ -9,6 +9,9 @@ import { End, Products, Steps } from "../home/Sections";
 import { useCount } from "../home/scroll";
 import { PageHero, Picture, Story, type PictureName } from "./parts";
 import Packages, { CustomQuote } from "./Packages";
+import { Band, WhoDoes } from "./blocks";
+import { Cards } from "./Products";
+import { products } from "../catalogue";
 
 export type Kind = "home" | "company" | "factory";
 const kinds: Record<Kind, { page: RouteId; segment: Segment; bill: number; picture: PictureName; text: Key }> = {
@@ -81,6 +84,24 @@ export function SolutionsIndex() {
         </div>
         <p className="quiet">{t("sol.sample")}</p>
       </section>
+      <Band title="v.bess.h" text="v.bess.text" tag="partners">
+        <p className="actions">
+          <a className="button" href={`${href("products")}?category=batteries`}>
+            {t("v.feat.more")}
+          </a>
+        </p>
+      </Band>
+      <Band title="v.sol.products" text="v.sol.productsT">
+        <Cards list={products.filter((p) => ["panels", "inverters", "batteries", "mounting"].includes(p.category) && p.featured)} />
+      </Band>
+      <Band title="v.sol.calc" text="v.sol.calcT">
+        <p className="actions">
+          <a className="button primary" href={href("calculator")}>
+            {t("nav.calculator")}
+          </a>
+        </p>
+      </Band>
+      <WhoDoes />
       <Steps />
       <End />
     </>
@@ -162,7 +183,7 @@ export function SolutionPage({ kind }: { kind: Kind }) {
       <Story title={t(needs[kind].title)} items={needs[kind].items.map(([head, text, picture]) => ({ head: t(head), text: t(text), picture }))} />
       {kind === "factory" ? <CustomQuote title={t("sf.custom")} text={t("sf.customText")} /> : <Packages only={kind} heading={t("sol.pkgs")} />}
       <Calc initial={k.segment} title="sol.try" />
-      <Products />
+      <Products business={kind !== "home"} />
       <End to={quote} />
     </>
   );

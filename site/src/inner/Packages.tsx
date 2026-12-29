@@ -1,7 +1,7 @@
 // The sample solar packages, on Pricing and the Solutions pages.
 import React from "react";
 import data from "../../content/packages.json";
-import { estimate, type Segment } from "../../../src/savings";
+import { estimate, payback, type Segment } from "../../../src/savings";
 import { useSite, type Key } from "../i18n";
 import { money, number } from "../format";
 
@@ -12,7 +12,8 @@ const inside = ["pr.i1", "pr.i2", "pr.i3", "pr.i4", "pr.i5", "pr.i6", "pr.i7", "
 export function workOut(p: Package) {
   const segment: Segment = p.type === "home" ? "Home" : "Business";
   const result = estimate({ segment, bill: p.bill, kwp: p.kwp });
-  return { saving: result.savings / 12, years: result.savings ? p.price_from / result.savings : 0 };
+  // Counted as the calculator counts it, upkeep included, at the starting price.
+  return { saving: result.savings / 12, years: payback(result.savings, [p.price_from, p.price_from])[0] };
 }
 
 export default function Packages({ only, heading }: { only?: string; heading: string }) {

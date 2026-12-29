@@ -1,0 +1,16 @@
+{
+  "kind": "demonstration",
+  "order": 30,
+  "title": {
+    "en": "Worked examples in the calculator",
+    "ms": "Contoh pengiraan dalam kalkulator",
+    "zh": "计算器中的示例测算"
+  },
+  "summary": {
+    "en": "Try a sample bill and compare three ways of sizing a system.",
+    "ms": "Cuba bil contoh dan bandingkan tiga cara menentukan saiz sistem.",
+    "zh": "用示例电费，比较三种配置思路。"
+  },
+  "image": "img/sol-home-1100.webp",
+  "link": "calculator"
+}

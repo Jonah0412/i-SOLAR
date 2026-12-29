@@ -1,0 +1,47 @@
+{
+  "category": "bipv",
+  "sample": true,
+  "order": 80,
+  "featured": true,
+  "brand": "",
+  "name": {
+    "en": "Sample BIPV glass panel",
+    "ms": "Contoh panel kaca BIPV",
+    "zh": "示例 BIPV 发电玻璃"
+  },
+  "summary": {
+    "en": "Glass that is part of the building and makes power.",
+    "ms": "Kaca yang menjadi sebahagian bangunan dan menjana kuasa.",
+    "zh": "既是建筑构件，也能发电的玻璃。"
+  },
+  "description": {
+    "en": "Laminated glass with solar cells, for skylights, canopies and facades. Designed for each project by qualified consultants.",
+    "ms": "Kaca berlamina dengan sel solar, untuk tingkap bumbung, kanopi dan fasad. Direka bagi setiap projek oleh perunding bertauliah.",
+    "zh": "夹层玻璃内嵌电池片，用于天窗、雨棚与立面。每个项目由合资格顾问设计。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Make-up",
+        "ms": "Binaan",
+        "zh": "结构"
+      },
+      "value": "laminated, custom size"
+    },
+    {
+      "label": {
+        "en": "Light through",
+        "ms": "Cahaya tembus",
+        "zh": "透光率"
+      },
+      "value": "set by cell spacing"
+    }
+  ],
+  "uses": {
+    "en": "Facades, skylights, canopies.",
+    "ms": "Fasad, tingkap bumbung, kanopi.",
+    "zh": "立面、天窗、雨棚。"
+  },
+  "image": "img/products/bipv.svg",
+  "datasheet": ""
+}

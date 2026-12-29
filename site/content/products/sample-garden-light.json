@@ -1,0 +1,47 @@
+{
+  "category": "lighting",
+  "sample": true,
+  "order": 100,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample solar garden light",
+    "ms": "Contoh lampu taman solar",
+    "zh": "示例太阳能庭院灯"
+  },
+  "summary": {
+    "en": "Low lights for paths and landscaping.",
+    "ms": "Lampu rendah untuk laluan dan landskap.",
+    "zh": "用于步道与景观的矮灯。"
+  },
+  "description": {
+    "en": "Self-contained bollard lights that switch on at dusk.",
+    "ms": "Lampu bolard serba lengkap yang menyala ketika senja.",
+    "zh": "一体式草坪灯，天黑自动点亮。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Lamp",
+        "ms": "Lampu",
+        "zh": "光源"
+      },
+      "value": "LED"
+    },
+    {
+      "label": {
+        "en": "Height",
+        "ms": "Tinggi",
+        "zh": "高度"
+      },
+      "value": "about 0.6 m"
+    }
+  ],
+  "uses": {
+    "en": "Gardens and walkways.",
+    "ms": "Taman dan laluan pejalan kaki.",
+    "zh": "花园与步道。"
+  },
+  "image": "img/products/lighting.svg",
+  "datasheet": ""
+}

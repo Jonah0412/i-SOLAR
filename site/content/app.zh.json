@@ -1,6 +1,6 @@
 {
   "x.sample": "示例",
-  "x.demo": "演示版本，数据均为虚构",
+  "x.demo": "i-Solar Player — 示范版",
   "x.illustration": "示意图",
   "x.skip": "跳到内容",
   "x.menu": "页面",
@@ -10,7 +10,7 @@
   "li.line": "您的屋顶，在手机上一目了然。",
   "li.back": "返回官网",
   "li.title": "客户登录",
-  "li.demo": "这是数据虚构的演示版本，您输入的内容不会离开本设备。",
+  "li.demo": "i-Solar Player — 示范版。数据为虚构，您输入的内容不会离开本设备。",
   "li.way": "登录方式",
   "li.phone": "手机号",
   "li.email": "电邮",
@@ -534,7 +534,7 @@
   "ems.handled": "i-Solar 正在处理",
   "ov.offText": "已关闭：{site}。",
   "ov.partOff": "部分关闭",
-  "ov.batterySize": "总容量 {size} kWh，与 EMS 页面一致。",
+  "ov.batterySize": "总容量 {size} kWh。",
   "ems.e.hours": "开始和结束时间不能相同。",
   "ems.e.nobody": "请至少选择一位接收警报的人。",
   "ems.limitZero": "设为 0 kW 时，多余的太阳能不会送出，也没有收益。",
@@ -580,5 +580,6 @@
   "ir.step3": "将证书卖给买家，或用于您自己的清洁能源声明。",
   "ir.note": "i-Solar 不签发 I-REC。您的系统能否注册并出售证书，取决于您参加的太阳能计划，须先确认。证书一经出售，清洁能源声明即归买家所有。",
   "ir.ask": "咨询 I-REC",
-  "ir.askMsg": "您好 i-Solar，我想了解我的系统能否取得 I-REC。"
+  "ir.askMsg": "您好 i-Solar，我想了解我的系统能否取得 I-REC。",
+  "pp.id": "i-Solar 编号"
 }

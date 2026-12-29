@@ -442,9 +442,6 @@ nav .profile {
   margin-top: 4px;
   gap: 7px;
 }
-.fresh .extra {
-  margin-left: -7px;
-}
 .fresh i.live {
   background: #42dfa5;
 }

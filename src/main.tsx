@@ -935,13 +935,16 @@ function App() {
           <small className="fresh">
             <span className="demo">DEMO</span>
             <i className={prefs.live ? "live" : "held"} />
-            {prefs.live ? "Simulated live" : "Paused"}
-            <span className="extra">
-              , {when(t)}
-              {page === 0 &&
-                (waiting
-                  ? `. ${waiting} alert${waiting > 1 ? "s" : ""} at ${sites[site]}`
-                  : `. No open alerts at ${sites[site]}`)}
+            {/* One block of text, so it wraps as a sentence on a narrow screen. */}
+            <span>
+              {prefs.live ? "Simulated live" : "Paused"}
+              <span className="extra">
+                , {when(t)}
+                {page === 0 &&
+                  (waiting
+                    ? `. ${waiting} alert${waiting > 1 ? "s" : ""} at ${sites[site]}`
+                    : `. No open alerts at ${sites[site]}`)}
+              </span>
             </span>
           </small>
         </div>

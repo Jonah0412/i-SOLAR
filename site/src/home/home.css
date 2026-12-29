@@ -16,6 +16,8 @@
   transform: translateY(calc(var(--p) * -30svh)); opacity: calc(1 - var(--p) * 1.25);
 }
 html[data-lang="zh"] .hero-x h1 { margin-top: clamp(96px, 12.5svh, 160px); font-size: clamp(2.6rem, min(5.2vw, 8.4svh), 5.6rem); line-height: 1.16; letter-spacing: 0.02em; }
+/* The header is two rows from here up, so the headline starts lower. */
+@media (min-width: 1100px) { .hero-x h1, html[data-lang="zh"] .hero-x h1 { margin-top: clamp(142px, 18svh, 210px); } }
 .hero-x .word { display: inline-block; overflow: hidden; vertical-align: top; padding-block: 0.02em; }
 .hero-x .letter { display: inline-block; }
 /* The house stands in what is left under the headline, overlapping it a little.
@@ -99,7 +101,7 @@ html[data-lang="zh"] .hero-x h1 { margin-top: clamp(96px, 12.5svh, 160px); font-
 .day-x.s3 h2, .day-x.s4 h2 { color: #f5f4ed; }
 @media (min-height: 600px) {
 .scrolly .day-words { position: absolute; inset: 0; padding-block: 0; pointer-events: none; }
-.scrolly .day-words h2 { position: absolute; left: 0; right: 0; top: 104px; }
+.scrolly .day-words h2 { position: absolute; left: 0; right: 0; top: calc(var(--top) + 12px); }
 .scrolly .day-words ol { position: absolute; left: var(--gutter); bottom: 44px; width: min(400px, calc(100% - 2 * var(--gutter))); margin: 0; }
 .scrolly .day-words li { grid-area: 1 / 1; opacity: 0; transform: translateY(18px); transition: opacity 0.35s, transform 0.5s var(--ease); }
 .scrolly .day-words li.on { opacity: 1; transform: none; }
@@ -194,6 +196,27 @@ html[data-lang="zh"] .hero-x h1 { margin-top: clamp(96px, 12.5svh, 160px); font-
 .calc-answer details { width: 100%; color: #c9c8b0; font-size: 0.88rem; }
 .calc-answer summary { cursor: pointer; text-decoration: underline; text-underline-offset: 4px; padding-block: 8px; }
 .calc-x :focus-visible { outline-color: #aad1ee; }
+.calc-field { display: grid; gap: 6px; width: 100%; min-width: 0; font-size: 0.92rem; color: #c9c8b0; }
+.calc-field input, .calc-field select { width: 100%; min-width: 0; min-height: 46px; padding: 8px 12px; border: 1.5px solid #4a4a2c; border-radius: 12px; background: #161605; color: #f5f4ed; font: inherit; font-size: 1rem; }
+.calc-device form.calc-roof { grid-template-columns: 1fr; justify-items: stretch; gap: 14px; }
+.calc-roof .hint { font-size: 0.85rem; color: #c9c8b0; }
+.calc-check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border: 1.5px solid #3c3c22; border-radius: 14px; font-weight: 650; }
+.calc-check input { width: 22px; height: 22px; flex: none; accent-color: #aad1ee; }
+.calc-check small { display: block; font-weight: 400; font-size: 0.85rem; color: #c9c8b0; }
+@container (min-width: 440px) { .calc-device form.calc-roof { grid-template-columns: 1fr 1fr; } .calc-roof .wide { grid-column: 1 / -1; } }
+.calc-trade { font-size: 0.92rem; color: #c9c8b0; }
+.calc-trade b { color: #f5f4ed; }
+.calc-cases { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; table-layout: fixed; }
+.calc-cases caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+.calc-cases th, .calc-cases td { padding: 8px 4px; border-top: 1px solid #3c3c22; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.calc-cases thead th, .calc-cases tbody th { font-weight: 500; color: #c9c8b0; }
+.calc-cases thead td, .calc-cases tbody th { width: 30%; }
+.calc-answer details h4 { margin: 14px 0 4px; font-size: 0.95rem; color: #f5f4ed; }
+.calc-answer details ul { padding-left: 18px; list-style: disc; }
+.calc-answer dl.calc-list { grid-template-columns: 1fr; }
+.calc-answer dl.calc-list div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; }
+.calc-answer dl.calc-list dd { margin: 0; font-size: 0.95rem; text-align: right; }
+.calc-engineer { font-size: 0.92rem; font-weight: 600; }
 @media (max-width: 399px) { .calc-x h2 { font-size: 1.9rem; } .calc-options button { padding-inline: 14px; gap: 10px; font-size: 1rem; } }
 
 /* ---------- 4. Statement ---------- */
@@ -366,3 +389,15 @@ html[data-lang="zh"] .say-x .statement { line-height: 1.4; letter-spacing: 0.02e
 @media (min-width: 860px) { .reviews ul { grid-template-columns: repeat(3, 1fr); } }
 .reviews blockquote { display: grid; gap: 12px; height: 100%; margin: 0; padding: 24px; border: 1px solid var(--line); border-radius: 16px; }
 .reviews footer { color: var(--quiet); }
+/* An amount never breaks in the middle. */
+.calc-cases td { white-space: nowrap; }
+/* On a narrow phone each case gets its own line, so any amount fits. */
+@media (max-width: 420px) {
+  .calc-cases, .calc-cases caption, .calc-cases tbody, .calc-cases tr { display: block; }
+  .calc-cases { font-size: 0.875rem; }
+  .calc-cases thead { display: none; }
+  .calc-cases tbody th { display: block; width: auto; max-width: none; text-align: left; border: 0; }
+  .calc-cases td { display: flex; justify-content: space-between; gap: 12px; padding-inline: 0; border: 0; }
+  .calc-cases td::before { content: attr(data-case); opacity: 0.8; }
+  .calc-cases tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+}

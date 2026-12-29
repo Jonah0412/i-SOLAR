@@ -89,7 +89,8 @@ export function kwhFor(bill: number, of: (kwh: number) => Lines) {
     if (of(mid).total < bill) low = mid;
     else high = mid;
   }
-  // A bill steps up where an incentive band ends, so a figure inside a step
-  // belongs to whichever side of it is closer.
-  return of(high).total - bill < bill - of(low).total ? high : low;
+  // A bill steps up where a tariff band ends, so some figures cannot be made
+  // by any amount of use. Those are read as the lower side of the step: the
+  // higher one would credit solar with a saving that is only the step itself.
+  return of(high).total <= bill + 0.5 ? high : low;
 }

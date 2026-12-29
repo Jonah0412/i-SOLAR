@@ -154,21 +154,6 @@ export default function Header() {
         <a className="home-link" href={href("home")}>
           <Logo />
         </a>
-        <nav className="main-nav" aria-label={t("nav.label")}>
-          <ul>
-            {menu.map((entry) =>
-              entry.items ? (
-                <Dropdown key={entry.label} entry={entry} open={drop === entry.label} set={(open) => setDrop((now) => (open ? entry.label : now === entry.label ? null : now))} />
-              ) : (
-                <li key={entry.label}>
-                  <a href={href(entry.to!)} aria-current={entry.to === page ? "page" : undefined}>
-                    {t(entry.label)}
-                  </a>
-                </li>
-              ),
-            )}
-          </ul>
-        </nav>
         <div className="tools">
           <Languages />
           <ThemeToggle />
@@ -182,6 +167,21 @@ export default function Header() {
             <MenuIcon size={22} />
           </button>
         </div>
+        <nav className="main-nav" aria-label={t("nav.label")}>
+          <ul>
+            {menu.map((entry) =>
+              entry.items ? (
+                <Dropdown key={entry.label} entry={entry} open={drop === entry.label} set={(open) => setDrop((now) => (open ? entry.label : now === entry.label ? null : now))} />
+              ) : (
+                <li key={entry.label}>
+                  <a href={href(entry.to!)} aria-current={entry.to === page || (entry.to === "products" && page?.startsWith("product:")) ? "page" : undefined}>
+                    {t(entry.label)}
+                  </a>
+                </li>
+              ),
+            )}
+          </ul>
+        </nav>
       </div>
 
       <div id="sheet" ref={panel} className={"sheet" + (sheet ? " open" : "")} role="dialog" aria-modal="true" aria-label={t("nav.menu")} inert={!sheet} data-lenis-prevent>
@@ -195,6 +195,11 @@ export default function Header() {
         </div>
         <nav className="wrap" aria-label={t("nav.label")}>
           <ul>
+            <li>
+              <a href={href("home")} aria-current={page === "home" ? "page" : undefined} onClick={() => setSheet(false)}>
+                {t("nav.home")}
+              </a>
+            </li>
             {menu.map((entry) => (
               <li key={entry.label}>
                 {entry.items ? (

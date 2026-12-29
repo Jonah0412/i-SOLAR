@@ -1,0 +1,47 @@
+{
+  "category": "mounting",
+  "sample": true,
+  "order": 70,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample roof mounting kit",
+    "ms": "Contoh kit pemasangan bumbung",
+    "zh": "示例屋顶支架套件"
+  },
+  "summary": {
+    "en": "Rails, clamps and hooks to suit the roof.",
+    "ms": "Rel, pengapit dan cangkuk mengikut jenis bumbung.",
+    "zh": "按屋面类型配置的导轨、压块与挂钩。"
+  },
+  "description": {
+    "en": "Aluminium rails with stainless fixings. The set is chosen for tile, metal or concrete roofs.",
+    "ms": "Rel aluminium dengan pengikat keluli tahan karat. Set dipilih untuk bumbung genting, logam atau konkrit.",
+    "zh": "铝合金导轨配不锈钢紧固件，按瓦面、金属或混凝土屋面选型。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Rails",
+        "ms": "Rel",
+        "zh": "导轨"
+      },
+      "value": "aluminium"
+    },
+    {
+      "label": {
+        "en": "Fixings",
+        "ms": "Pengikat",
+        "zh": "紧固件"
+      },
+      "value": "stainless steel"
+    }
+  ],
+  "uses": {
+    "en": "Every rooftop system.",
+    "ms": "Setiap sistem atas bumbung.",
+    "zh": "所有屋顶系统。"
+  },
+  "image": "img/products/mounting.svg",
+  "datasheet": ""
+}

@@ -4,6 +4,7 @@ import en from "../content/en.json";
 import ms from "../content/ms.json";
 import zh from "../content/zh.json";
 import { route, type RouteId } from "./routes";
+import { products, say } from "./catalogue";
 
 export const languages = [
   { id: "en", short: "EN", name: "English", locale: "en-MY" },
@@ -17,6 +18,14 @@ export const words: Record<Lang, Record<Key, string>> = { en, ms, zh };
 
 /** Folder of a page inside the site: "", "ms/pricing/" and so on. */
 export const pagePath = (lang: Lang, id: RouteId) => (lang === "en" ? "" : `${lang}/`) + route(id).path;
+/** The name and one-line description of a page, for its tab and search results. */
+export function meta(lang: Lang, page: RouteId) {
+  const w = words[lang];
+  const product = products.find((p) => page === `product:${p.id}`);
+  if (product) return { title: say(product.name, lang), description: say(product.summary, lang) || w["page.products"] };
+  const r = route(page);
+  return { title: page === "home" ? w["seo.home"] : w[r.title], description: w[r.lead] };
+}
 /** The way back to the top of the site from a page. Links stay relative, so the
     site works at any address, including a GitHub Pages project folder. */
 export const toRoot = (path: string) => "../".repeat(path.split("/").length - 1) || "./";

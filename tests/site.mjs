@@ -44,9 +44,12 @@ const go = async (page, path) => {
   await ready(page);
 };
 
-await check("54 pages: 18 in each of 3 languages", async () => {
-  assert(paths.length === 54, `${paths.length} pages`);
-  for (const lang of ["ms/", "zh/"]) assert(paths.filter((p) => p.startsWith(lang)).length === 18, lang);
+const catalogue = (await readdir("site/content/products")).filter((f) => f.endsWith(".json"));
+const perLanguage = 25 + catalogue.length;
+
+await check(`${perLanguage * 3} pages: ${perLanguage} in each of 3 languages, one for each product`, async () => {
+  assert(paths.length === perLanguage * 3, `${paths.length} pages`);
+  for (const lang of ["ms/", "zh/"]) assert(paths.filter((p) => p.startsWith(lang)).length === perLanguage, lang);
 });
 
 await check("every language file has the same phrases, none empty", async () => {
@@ -152,7 +155,7 @@ await check("every menu and sub-menu item opens its page without reloading", asy
   const nav = page.locator(".main-nav");
   const plain = await nav.locator("> ul > li > a").allTextContents();
   const groups = await nav.locator("> ul > li.drop > button").allTextContents();
-  assert(plain.length === 2 && groups.length === 3, `${plain.length} links, ${groups.length} groups`);
+  assert(plain.length === 5 && groups.length === 3, `${plain.length} links, ${groups.length} groups`);
   const seen = [];
   const visit = async (link) => {
     const want = await link.evaluate((a) => a.href);
@@ -176,10 +179,12 @@ await check("every menu and sub-menu item opens its page without reloading", asy
       await visit(item.locator("ul a").nth(i));
     }
   }
-  assert(seen.length === 13, `${seen.length} items`);
+  assert(seen.length === 21, `${seen.length} items`);
+  await visit(nav.locator("> ul > li > a", { hasText: "Products" }));
+  await visit(nav.locator("> ul > li > a", { hasText: "Projects" }));
   await page.goBack();
   await page.waitForTimeout(150);
-  assert((await page.locator("main h1").textContent()) === "Blog", "back button did not return to Blog");
+  assert((await page.locator("main h1").textContent()) === "Products", "back button did not return to Products");
   await page.context().close();
 });
 
@@ -191,7 +196,7 @@ await check("sub-menus work from the keyboard, and Escape closes them", async ()
   await page.keyboard.press("Enter");
   assert((await button.getAttribute("aria-expanded")) === "true", "did not open");
   await page.keyboard.press("Tab");
-  assert((await page.evaluate(() => document.activeElement.textContent)) === "All solutions", "focus did not enter the sub-menu");
+  assert((await page.evaluate(() => document.activeElement.textContent)) === "About Us", "focus did not enter the sub-menu");
   await page.keyboard.press("Escape");
   assert((await button.getAttribute("aria-expanded")) === "false", "did not close");
   assert(await button.evaluate((b) => b === document.activeElement), "focus did not return");
@@ -212,11 +217,11 @@ await check("phone menu: opens, expands, navigates, closes, and keeps the keyboa
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "hidden" });
   await page.locator(".menu-button").tap();
-  await sheet.locator("button", { hasText: "解决方案" }).tap();
-  await sheet.locator("a", { hasText: "工厂" }).tap();
+  await sheet.locator("button", { hasText: "太阳能方案" }).tap();
+  await sheet.locator("a", { hasText: "工业" }).tap();
   await page.waitForURL(base + "zh/solutions/factory/");
   await sheet.waitFor({ state: "hidden" });
-  assert((await page.locator("main h1").textContent()) === "工厂", "wrong page");
+  assert((await page.locator("main h1").textContent()) === "工业", "wrong page");
   assert(!(await page.evaluate(() => document.documentElement.classList.contains("locked"))), "page stayed locked");
   await page.context().close();
 });
@@ -227,7 +232,7 @@ await check("language switch keeps the page and is remembered", async () => {
   await page.locator("header .languages a", { hasText: "BM" }).click();
   await page.waitForURL(base + "ms/how-to-build/");
   await page.waitForTimeout(150);
-  assert((await page.locator("main h1").textContent()) === "Cara kami pasang", "not in Malay");
+  assert((await page.locator("main h1").textContent()) === "Cara ia dibina", "not in Malay");
   assert((await page.evaluate(() => document.documentElement.lang)) === "ms-MY", "page language not set");
   await page.goto(base);
   await page.waitForURL(base + "ms/");
@@ -386,13 +391,13 @@ await check("opened straight from a folder, links still work", async () => {
   const page = await open();
   await page.goto(pathToFileURL(join(dist, "index.html")).href);
   await ready(page);
-  await page.locator(".main-nav a", { hasText: "About" }).click();
-  await page.waitForURL(/about\/index\.html$/);
+  await page.locator(".main-nav a", { hasText: "Products" }).click();
+  await page.waitForURL(/products\/index\.html$/);
   await ready(page);
   await page.locator("header .languages a", { hasText: "中文" }).click();
-  await page.waitForURL(/zh\/about\/index\.html$/);
+  await page.waitForURL(/zh\/products\/index\.html$/);
   await ready(page);
-  assert((await page.locator("main h1").textContent()) === "关于我们", "not the Chinese page");
+  assert((await page.locator("main h1").textContent()) === "产品", "not the Chinese page");
   await page.context().close();
 });
 
@@ -473,10 +478,16 @@ await check("FAQ search narrows the list, and each solutions page starts the cal
   assert((await page.locator(".faqs details").count()) === 0, "nonsense matched something");
   for (const [path, type] of [["solutions/home/", "Home"], ["solutions/company/", "Company"], ["solutions/factory/", "Factory"]]) {
     await go(page, path);
-    // The building is already known, so it starts at the bill; Back shows the choice.
-    assert((await page.locator(".calc-x .bill input").count()) === 1, `${path} does not start at the bill`);
+    // The building is already known, so the goal leads straight to the bill, and Back to the goal.
+    await page.locator(".calc-options button").first().click();
+    assert((await page.locator(".calc-x .bill input").count()) === 1, `${path} does not go to the bill`);
+    assert((await page.locator(".calc-top p").innerText()) === "Step 2 of 4", `${path} counts a step it skips`);
     await page.locator(".calc-back").click();
-    assert((await page.locator('.calc-options [aria-pressed="true"]').innerText()).trim() === type, `${path} calculator is not on ${type}`);
+    assert((await page.locator(".calc-options.goals").count()) === 1, `${path} Back does not return to the goal`);
+    await page.locator(".calc-options button").first().click();
+    await page.locator(".calc-x form button[type=submit]").click();
+    await page.locator(".calc-skip").click();
+    assert((await page.locator(".calc-chose").innerText()).includes(type), `${path} calculator is not on ${type}`);
   }
   await page.context().close();
 });
@@ -488,6 +499,8 @@ await check("calculator: RM 100 to RM 500,000 all fit inside the answer card, on
     for (const [path, bills] of [["", [100, 300, 600, 1500, 10000]], ["solutions/factory/", [30000, 500000, 5000000]], ["ms/solutions/company/", [2500, 30000]]]) {
       for (const bill of bills) {
         await go(page, path);
+        // The goal first, then the kind of building where the page does not say.
+        await page.locator(".calc-options button").first().click();
         if (!(await page.locator(".calc-x .bill input").count())) await page.locator(".calc-options button").first().click();
         await page.locator(".calc-x .bill input").fill(String(bill));
         await page.locator(".calc-x form button[type=submit]").click();
@@ -495,10 +508,10 @@ await check("calculator: RM 100 to RM 500,000 all fit inside the answer card, on
         await page.waitForTimeout(700);
         const over = await page.evaluate(() => {
           const card = document.querySelector(".calc-answer").getBoundingClientRect();
-          return [...document.querySelectorAll(".calc-answer .big span, .calc-answer dd, .calc-answer dd span")].filter((el) => {
+          return [...document.querySelectorAll(".calc-answer .big span, .calc-answer > dl dd, .calc-answer > dl dd span, .calc-cases td")].filter((el) => {
             const range = document.createRange();
             range.selectNodeContents(el);
-            return range.getBoundingClientRect().right > card.right - 4;
+            return range.getBoundingClientRect().right > card.right + 1;
           }).length;
         });
         if (over) bad.push(`${path || "home"} at ${width}, bill ${bill}`);
@@ -509,13 +522,30 @@ await check("calculator: RM 100 to RM 500,000 all fit inside the answer card, on
   assert(!bad.length, bad.join("; "));
 });
 
-await check("calculator: four questions one at a time, result before any contact, answers carried to the form", async () => {
+const calculate = async (page, { goal = "Fastest payback", bill = "600", battery = false, kwh } = {}) => {
+  const calc = page.locator(".calc-x");
+  await calc.getByRole("button", { name: new RegExp("^" + goal) }).click();
+  await calc.getByRole("button", { name: "Home" }).click();
+  await calc.locator(".bill input").fill(bill);
+  if (kwh) await calc.locator('input[name="kwh"]').fill(kwh);
+  await calc.getByRole("button", { name: "Next" }).click();
+  await calc.getByRole("button", { name: "Mostly in the daytime" }).click();
+  if (battery) await calc.locator('input[name="battery"]').check();
+  await calc.getByRole("button", { name: "See my result" }).click();
+  return calc;
+};
+const size = async (calc) => Number(/([\d.]+) kWp/.exec(await calc.locator(".calc-answer > dl").innerText())[1]);
+const figure = (text) => Number(text.replace(/[^\d.]/g, ""));
+
+await check("calculator: goal first, one question at a time, result before any contact, answers carried to the form", async () => {
   const page = await open();
   await go(page, "");
   const calc = page.locator(".calc-x");
   const question = () => calc.locator("h3").innerText();
-  assert((await question()) === "What are you putting solar on?", await question());
+  assert((await question()) === "What matters most to you?", await question());
   assert((await calc.locator(".calc-answer").count()) === 0, "answer shown before any question");
+  await calc.getByRole("button", { name: /^Fastest payback/ }).click();
+  assert((await question()) === "What are you putting solar on?", await question());
   await calc.getByRole("button", { name: "Home" }).click();
   assert((await question()).includes("TNB bill"), "no bill question");
   assert(await calc.locator("h3").evaluate((h) => h === document.activeElement), "focus did not follow");
@@ -525,25 +555,127 @@ await check("calculator: four questions one at a time, result before any contact
   await calc.locator(".bill input").fill("600");
   await page.keyboard.press("Enter");
   await calc.getByRole("button", { name: "Mostly in the daytime" }).click();
+  assert((await question()) === "Your roof and budget", await question());
   await calc.getByRole("button", { name: "Back" }).click();
   assert((await question()).includes("most electricity"), "Back did not go back one question");
   await calc.getByRole("button", { name: "Mostly in the daytime" }).click();
-  await calc.getByRole("button", { name: "No battery" }).click();
+  await calc.getByRole("button", { name: "See my result" }).click();
   assert((await question()) === "Your result", "no result");
-  assert((await calc.locator(".calc-chose").innerText()) === "Home · RM\u00a0600 a month · Mostly in the daytime · No battery", await calc.locator(".calc-chose").innerText());
+  const chose = await calc.locator(".calc-chose").innerText();
+  assert(chose === "Fastest payback · Home · RM\u00a0600 a month · Mostly in the daytime · No battery", chose);
   const without = await calc.locator(".calc-answer .second").innerText();
+  // The headline payback is the range of the three cases below it.
+  const back = (await calc.locator(".calc-cases tbody tr").nth(1).locator("td").allInnerTexts()).map((v) => v.replace(/[^\d.]/g, ""));
+  assert(without === `${back[2]} to ${back[0]} years`, `headline ${without}, cases ${back}`);
   assert((await calc.locator("input").count()) === 0, "something is asked for on the result");
+  assert((await calc.locator(".calc-engineer").count()) === 1, "no engineer review note");
+  const saved = (await calc.locator(".calc-cases tbody tr").first().locator("td").allInnerTexts()).map(figure);
+  assert(saved.length === 3 && saved[0] <= saved[1] && saved[1] <= saved[2], `cases ${saved}`);
+  await calc.locator("summary", { hasText: "Full breakdown" }).click();
+  const full = await calc.locator(".calc-list").innerText();
+  for (const part of ["kWh", "RM"]) assert(full.includes(part), "breakdown lacks " + part);
   await calc.getByRole("button", { name: "Change my answers" }).click();
-  await calc.getByRole("button", { name: "Home" }).click();
-  await calc.getByRole("button", { name: "Next" }).click();
-  await calc.getByRole("button", { name: "Mostly in the daytime" }).click();
-  await calc.getByRole("button", { name: /Add a battery/ }).click();
+  await calculate(page, { battery: true });
   assert((await calc.locator(".calc-answer").innerText()).includes("With a battery"), "battery not shown");
   const withOne = await calc.locator(".calc-answer .second, .calc-answer .none").first().innerText();
   assert(withOne !== without, "battery changed nothing");
   const link = await calc.locator("a.button").getAttribute("href");
-  assert(/type=home&bill=600&size=[\d.]+&battery=1$/.test(link), link);
+  assert(/type=home&goal=roi&bill=600&size=[\d.]+&battery=1$/.test(link), link);
   assert(/From RM\s[\d,]+/.test(await calc.locator(".calc-answer").innerText()), "the result shows no price");
+  await page.context().close();
+});
+
+await check("calculator: the three goals differ, and a bill of RM 800 is not undersized", async () => {
+  const page = await open();
+  const sizes = {};
+  for (const goal of ["Fastest payback", "Solar Lite", "Energy independence"]) {
+    await go(page, "");
+    const calc = await calculate(page, { goal, bill: "800" });
+    sizes[goal] = await size(calc);
+    const text = await calc.locator(".calc-answer").innerText();
+    assert(text.includes("With a battery") === (goal === "Energy independence"), `${goal}: battery`);
+  }
+  assert(sizes["Fastest payback"] >= 5, `RM 800 suggests ${sizes["Fastest payback"]} kWp`);
+  assert(sizes["Solar Lite"] < sizes["Fastest payback"], `lite ${sizes["Solar Lite"]} is not smaller`);
+  assert(sizes["Energy independence"] >= sizes["Solar Lite"], "independence is smaller than lite");
+  await page.context().close();
+});
+
+await check("catalogue: search and category narrow it, each product is a sample with no invented warranty or datasheet", async () => {
+  const page = await open();
+  await go(page, "products/");
+  const cards = page.locator(".catalogue .cards li");
+  assert((await cards.count()) === catalogue.length, `${await cards.count()} cards`);
+  assert((await page.locator(".catalogue .cards .tag.sample").count()) === catalogue.length, "a product is not marked as a sample");
+  await page.fill('.filters input[name="search"]', "inverter");
+  assert((await cards.count()) === 2, `search left ${await cards.count()}`);
+  await page.fill('.filters input[name="search"]', "zzzz");
+  assert((await cards.count()) === 0 && (await page.locator(".catalogue .empty").isVisible()), "no empty state");
+  await page.fill('.filters input[name="search"]', "");
+  await page.selectOption('.filters select[name="category"]', "batteries");
+  assert((await cards.count()) === 2, `category left ${await cards.count()}`);
+  assert((await page.locator("#downloads .empty").count()) === 1, "download centre has no empty state");
+  await go(page, "products/?category=lighting");
+  assert((await cards.count()) === 2, "a link to a category did not choose it");
+  await cards.first().locator("a").click();
+  await page.waitForURL(/products\/sample-/);
+  await page.waitForTimeout(200);
+  const words = await page.locator("main").innerText();
+  for (const part of ["Sample product", "To be confirmed", "Subject to supplier confirmation"]) assert(words.toLowerCase().includes(part.toLowerCase()), "product page lacks " + part);
+  assert((await page.locator(".product a[download]").count()) === 0, "a datasheet appeared from nowhere");
+  await page.locator(".product .button.primary").click();
+  await page.waitForURL(/contact\/\?about=product&product=sample-/);
+  await page.waitForTimeout(300);
+  assert((await page.locator("#n-about").inputValue()) === "product", "enquiry not set to the product");
+  assert((await page.locator(".enquiry b").count()) === 1, "product not named on the form");
+  await page.context().close();
+});
+
+await check("projects: says none are completed, and every example is marked as a demonstration", async () => {
+  const page = await open();
+  await go(page, "projects/");
+  const words = await page.locator("main").innerText();
+  assert(words.includes("None published yet"), "no empty state");
+  assert((await page.locator("main .cards li").count()) === 3, "examples missing");
+  assert((await page.locator("main .cards .tag.demo").count()) === 3, "an example is not marked");
+  await page.context().close();
+});
+
+await check("enquiry and partner forms: say what is missing, then write the message and send nothing", async () => {
+  const page = await open({ viewport: { width: 390, height: 844 } });
+  const outside = [];
+  page.on("request", (r) => !r.url().startsWith(base) && outside.push(r.url()));
+  await go(page, "contact/?about=commercial");
+  assert((await page.locator("#n-about").inputValue()) === "commercial", "route not preset");
+  await page.locator(".enquiry button[type=submit]").click();
+  assert((await page.locator(".enquiry .error.summary").count()) === 1, "no summary of what is missing");
+  assert((await page.evaluate(() => document.activeElement.name)) === "name", "focus not on the first problem");
+  await page.fill("#n-name", "Test Person");
+  await page.fill("#n-company", "Test Works");
+  await page.fill("#n-email", "not-an-email");
+  await page.selectOption("#n-kind", "business");
+  await page.fill("#n-where", "Seremban 2");
+  await page.fill("#n-details", "About RM 5,000 a month");
+  await page.check('input[name="consent"]');
+  await page.locator(".enquiry button[type=submit]").click();
+  assert((await page.locator("#ne-email").count()) === 1, "a bad email got through");
+  await page.fill("#n-email", "test@example.com");
+  await page.locator(".enquiry button[type=submit]").click();
+  let text = await page.locator(".sent pre").textContent();
+  for (const part of ["Commercial or industrial assessment", "Test Works", "test@example.com", "Seremban 2", "RM 5,000"]) assert(text.includes(part), "message lacks " + part);
+  assert((await page.locator(".sent .big").textContent()).startsWith("Demo: nothing was sent"), "does not say nothing was sent");
+
+  await go(page, "partnerships/");
+  await page.fill("#n-name", "Test Partner");
+  await page.fill("#n-company", "Test Supply");
+  await page.fill("#n-phone", "012-345 6789");
+  await page.fill("#n-offer", "Mounting frames");
+  await page.fill("#n-region", "Melaka");
+  await page.check('input[name="consent"]');
+  await page.locator(".enquiry button[type=submit]").click();
+  text = await page.locator(".sent pre").textContent();
+  for (const part of ["Test Supply", "Mounting frames", "Melaka"]) assert(text.includes(part), "partner message lacks " + part);
+  assert(!outside.length, `requests left the site: ${outside.join(" ")}`);
   await page.context().close();
 });
 

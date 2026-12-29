@@ -1,0 +1,46 @@
+# Rebuilds the website after every change to main, including edits made in the
+# content editor, and puts it on the gh-pages branch that GitHub Pages serves.
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run site
+      - name: Replace the gh-pages branch contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages
+          cd pages
+          git rm -rqf .
+          cp -r ../dist-site/. .
+          touch .nojekyll
+          base="/${GITHUB_REPOSITORY#*/}/"
+          sed -i "s#href=\"/\"#href=\"${base}\"#; s#href=\"/ms/\"#href=\"${base}ms/\"#; s#href=\"/zh/\"#href=\"${base}zh/\"#" 404.html
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Publish ${GITHUB_SHA::7}"
+          git push -q origin gh-pages
+          # A push made by the workflow does not always start a Pages build.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages build not requested"

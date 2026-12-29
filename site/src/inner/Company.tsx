@@ -7,6 +7,8 @@ import { End, Say } from "../home/Sections";
 import { useProgress } from "../home/scroll";
 import { PageHero, Picture } from "./parts";
 import Form from "./Form";
+import Enquiry from "./Enquiry";
+import { Band, Points, Tag, WhatsApp, WhoDoes } from "./blocks";
 
 export function Quote() {
   const { t } = useSite();
@@ -64,9 +66,50 @@ function Area() {
 
 export function About() {
   const { t } = useSite();
+  const company: [Key, string][] = [
+    ["v.ab.reg", [settings.registeredName, settings.registrationNo].filter(Boolean).join(", ")],
+    ["foot.address", settings.address],
+  ];
   return (
     <>
       <PageHero title={t("nav.about")} lead={t("page.about")} picture="crew" />
+      <Band title="v.who.h" text="v.who.text">
+        <Points
+          items={[
+            { head: "v.ab.mission", text: "v.ab.missionT" },
+            { head: "v.ab.vision", text: "v.ab.visionT" },
+          ]}
+        />
+        <p className="note">{t("v.ab.net")}</p>
+      </Band>
+      <Band title="v.ab.eco">
+        <ul className="today">
+          {(
+            [
+              ["v.ab.eco1", "now"],
+              ["v.ab.eco2", "partners"],
+              ["v.ab.eco3", "demo"],
+              ["v.ab.eco4", "planned"],
+            ] as const
+          ).map(([what, kind]) => (
+            <li key={what}>
+              <span>{t(what)}</span>
+              <Tag kind={kind} />
+            </li>
+          ))}
+        </ul>
+      </Band>
+      <WhoDoes />
+      <Band title="v.ab.details">
+        <dl className="details">
+          {company.map(([label, value]) => (
+            <div key={label}>
+              <dt>{t(label)}</dt>
+              <dd>{value || t("v.ab.tbc")}</dd>
+            </div>
+          ))}
+        </dl>
+      </Band>
       <section className="founder wrap">
         <h2 key={t("ab.founder")} data-reveal="lines">{t("ab.founder")}</h2>
         <blockquote data-reveal="rise">
@@ -157,12 +200,17 @@ function Carbon() {
 }
 
 export function Sustainability() {
-  const { t } = useSite();
+  const { t, href } = useSite();
   const line = useProgress<HTMLOListElement>((p, list) => list.style.setProperty("--p", p.toFixed(4)), "top 75%", "bottom 55%");
   return (
     <>
       <PageHero title={t("nav.sustainability")} lead={t("page.sustainability")} picture="recycle" />
       <Made />
+      <p className="wrap">
+        <a className="button" href={`${href("energy")}#esg`}>
+          {t("v.esg.link")}
+        </a>
+      </p>
       <section className="life wrap">
         <h2 key={t("su.end")} data-reveal="lines">{t("su.end")}</h2>
         <ol ref={line}>
@@ -193,7 +241,7 @@ export function Contact() {
   return (
     <>
       <PageHero title={t("nav.contact")} lead={t("page.contact")} />
-      <section className="reach wrap">
+      <section className="reach wrap" id="enquiry">
         <div>
           <h2>{t("c.reach")}</h2>
           <dl data-reveal="rise">
@@ -205,10 +253,11 @@ export function Contact() {
             ))}
           </dl>
           <p>{t("ab.areaText")}</p>
+          <WhatsApp about="residential" />
         </div>
         <div>
           <h2>{t("c.form")}</h2>
-          <Form short />
+          <Enquiry />
         </div>
       </section>
     </>

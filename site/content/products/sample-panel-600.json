@@ -1,0 +1,55 @@
+{
+  "category": "panels",
+  "sample": true,
+  "order": 10,
+  "featured": true,
+  "brand": "",
+  "name": {
+    "en": "Sample N-type panel, 600 W class",
+    "ms": "Contoh panel N-type, kelas 600 W",
+    "zh": "示例 N 型组件，600 W 级"
+  },
+  "summary": {
+    "en": "A large glass-glass panel for homes and roofs with room to spare.",
+    "ms": "Panel kaca-kaca besar untuk rumah dan bumbung yang luas.",
+    "zh": "适合住宅与空间充足屋顶的大尺寸双玻组件。"
+  },
+  "description": {
+    "en": "N-type cells in a double-glass frame. Fewer panels for the same size of system, which means fewer roof fixings.",
+    "ms": "Sel N-type dalam bingkai dua kaca. Kurang panel bagi saiz sistem yang sama, maka kurang pemasangan pada bumbung.",
+    "zh": "N 型电池、双玻结构。同样装机量所需块数更少，屋顶固定点也更少。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Power",
+        "ms": "Kuasa",
+        "zh": "功率"
+      },
+      "value": "about 600 W"
+    },
+    {
+      "label": {
+        "en": "Size",
+        "ms": "Saiz",
+        "zh": "尺寸"
+      },
+      "value": "about 2.4 × 1.1 m"
+    },
+    {
+      "label": {
+        "en": "Weight",
+        "ms": "Berat",
+        "zh": "重量"
+      },
+      "value": "about 33 kg"
+    }
+  ],
+  "uses": {
+    "en": "Home and commercial rooftops.",
+    "ms": "Bumbung rumah dan komersial.",
+    "zh": "住宅与商业屋顶。"
+  },
+  "image": "img/products/panels.svg",
+  "datasheet": ""
+}

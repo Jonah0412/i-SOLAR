@@ -1,10 +1,11 @@
-// The quotation and contact forms. Nothing is stored by this site: a filled
-// form becomes a WhatsApp message, which the visitor sends themselves.
+// The quotation form. Nothing is stored by this site: a filled form becomes a
+// WhatsApp message, which the visitor sends themselves.
 import React, { useLayoutEffect, useRef, useState } from "react";
 import settings from "../../content/site.json";
 import packages from "../../content/packages.json";
 import { useSite, type Key } from "../i18n";
 import { amount } from "../format";
+import { track } from "../track";
 
 type Field = "name" | "phone" | "area" | "bill" | "roof" | "type" | "system" | "message";
 type Values = Record<Field, string> & { consent: boolean; marketing: boolean; ems: boolean };
@@ -29,7 +30,7 @@ function keep(v: Values) {
   }
 }
 
-export default function Form({ short }: { short?: boolean }) {
+export default function Form() {
   const { t, href, lang } = useSite();
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<Partial<Record<Field | "consent", Key>>>({});
@@ -41,6 +42,8 @@ export default function Form({ short }: { short?: boolean }) {
   const done = useRef<HTMLDivElement>(null);
   // "trial" when they came asking for the free month.
   const [trial, setTrial] = useState(false);
+  // The goal picked in the calculator, if they came from it.
+  const [goal, setGoal] = useState<"" | "roi" | "lite" | "independent">("");
   const offersEms = values.type === "company" || values.type === "factory";
 
   // What the visitor already chose on another page. It is kept, so that the
@@ -64,11 +67,21 @@ export default function Form({ short }: { short?: boolean }) {
     const system = chosen(given);
     const type = given.get("type");
     setTrial(given.get("ems") === "trial");
+    const wanted = given.get("goal");
+    if (wanted === "roi" || wanted === "lite" || wanted === "independent") setGoal(wanted);
+    // Typed or located in the calculator, and kept on this device.
+    let where = "";
+    try {
+      where = sessionStorage.getItem("isolar.where") ?? "";
+    } catch {
+      // Storage blocked: they can type it.
+    }
     setValues((v) => ({
       ...v,
       ems: given.has("ems"),
       bill: amount(given.get("bill") ?? ""),
       type: type && type in types ? type : "",
+      area: v.area || where,
       system,
     }));
   }, []);
@@ -87,13 +100,9 @@ export default function Form({ short }: { short?: boolean }) {
     const found: typeof errors = {};
     if (!values.name.trim()) found.name = "q.e.name";
     if (!isPhone(values.phone)) found.phone = "q.e.phone";
-    if (short) {
-      if (!values.message.trim()) found.message = "q.e.message";
-    } else {
-      if (!values.area.trim()) found.area = "q.e.area";
-      if (!(Number(values.bill) > 0)) found.bill = "q.e.bill";
-      if (!values.roof) found.roof = "q.e.roof";
-    }
+    if (!values.area.trim()) found.area = "q.e.area";
+    if (!(Number(values.bill) > 0)) found.bill = "q.e.bill";
+    if (!values.roof) found.roof = "q.e.roof";
     if (!values.consent) found.consent = "q.e.consent";
     setErrors(found);
     const first = Object.keys(found)[0];
@@ -109,15 +118,17 @@ export default function Form({ short }: { short?: boolean }) {
       ["q.roof", values.roof && t(values.roof as Key)],
       ["q.type", values.type && t(types[values.type as keyof typeof types])],
       ["q.system", values.system],
+      ["cx.q0", goal ? t(goal === "independent" ? "cx.ind" : `cx.${goal}`) : ""],
       ["q.message", values.message],
     ];
     const asksEms = offersEms && values.ems ? [t(trial ? "q.msgTrial" : "q.msgEms")] : [];
-    const text = [t(short ? "q.msgContact" : "q.msg"), ...lines.filter(([, v]) => v.trim()).map(([label, v]) => `${t(label)}: ${v.trim()}`), ...asksEms].join("\n");
+    const text = [t("q.msg"), ...lines.filter(([, v]) => v.trim()).map(([label, v]) => `${t(label)}: ${v.trim()}`), ...asksEms].join("\n");
     setMessage(text);
     setCopied(false);
+    track("quote_ready", { type: values.type });
     // With no number and no sheet yet, keep the request in this browser so the
     // demo's staff inbox can show it. Nothing leaves the device.
-    if (!short && !settings.whatsapp && !settings.sheet) keep(values);
+    if (!settings.whatsapp && !settings.sheet) keep(values);
     if (settings.sheet) fetch(settings.sheet, { method: "POST", mode: "no-cors", body: JSON.stringify({ ...values, lang }) }).catch(() => {});
     if (settings.whatsapp) window.open(`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     requestAnimationFrame(() => done.current?.focus());
@@ -152,7 +163,7 @@ export default function Form({ short }: { short?: boolean }) {
       <div className="sent" ref={done} tabIndex={-1} role="status">
         <h2>{t("q.ready")}</h2>
         <p className="big">{t(settings.whatsapp ? "q.sent" : "q.preview")}</p>
-        {!short && !settings.whatsapp && !settings.sheet && <p>{t("q.previewStaff")}</p>}
+        {!settings.whatsapp && !settings.sheet && <p>{t("q.previewStaff")}</p>}
         <pre>{message}</pre>
         <p className="actions">
           {settings.whatsapp && (
@@ -179,8 +190,7 @@ export default function Form({ short }: { short?: boolean }) {
       )}
       {input("name", "q.name", { autoComplete: "name" })}
       {input("phone", "q.phone", { type: "tel", autoComplete: "tel" }, false, "q.phoneHint")}
-      {!short && (
-        <>
+      <>
           {input("area", "q.area", { autoComplete: "address-level2" })}
           {input("bill", "q.bill", { inputMode: "decimal", onChange: (e) => set("bill", amount(e.target.value)) })}
           <div className="field">
@@ -224,13 +234,12 @@ export default function Form({ short }: { short?: boolean }) {
               </label>
             </div>
           )}
-        </>
-      )}
+      </>
       <div className="field wide">
         <label htmlFor="f-message">
-          {t("q.message")} {!short && <span>({t("q.optional")})</span>}
+          {t("q.message")} <span>({t("q.optional")})</span>
         </label>
-        <textarea id="f-message" name="message" rows={4} value={values.message} onChange={(e) => set("message", e.target.value)} required={short} aria-invalid={errors.message ? true : undefined} aria-describedby={errors.message ? "e-message" : undefined} />
+        <textarea id="f-message" name="message" rows={4} value={values.message} onChange={(e) => set("message", e.target.value)} aria-invalid={errors.message ? true : undefined} aria-describedby={errors.message ? "e-message" : undefined} />
         {errors.message && (
           <p className="error" id="e-message">
             {t(errors.message)}

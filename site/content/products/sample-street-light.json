@@ -1,0 +1,55 @@
+{
+  "category": "lighting",
+  "sample": true,
+  "order": 90,
+  "featured": true,
+  "brand": "",
+  "name": {
+    "en": "Sample solar street light",
+    "ms": "Contoh lampu jalan solar",
+    "zh": "示例太阳能路灯"
+  },
+  "summary": {
+    "en": "A pole light with its own panel and battery.",
+    "ms": "Lampu tiang dengan panel dan bateri sendiri.",
+    "zh": "自带光伏板与电池的灯杆灯。"
+  },
+  "description": {
+    "en": "No trenching or power supply. Brightness and hours are matched to the road or car park.",
+    "ms": "Tidak perlu parit atau bekalan elektrik. Kecerahan dan jam disesuaikan dengan jalan atau tempat letak kereta.",
+    "zh": "无需开挖布线或接电。亮度与时长按道路或停车场配置。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Lamp",
+        "ms": "Lampu",
+        "zh": "光源"
+      },
+      "value": "LED"
+    },
+    {
+      "label": {
+        "en": "Light output",
+        "ms": "Output cahaya",
+        "zh": "光通量"
+      },
+      "value": "about 6,000 lm"
+    },
+    {
+      "label": {
+        "en": "Runs",
+        "ms": "Tempoh",
+        "zh": "续航"
+      },
+      "value": "dusk to dawn, dimmed late"
+    }
+  ],
+  "uses": {
+    "en": "Roads, car parks, estates.",
+    "ms": "Jalan, tempat letak kereta, taman perumahan.",
+    "zh": "道路、停车场、社区。"
+  },
+  "image": "img/products/lighting.svg",
+  "datasheet": ""
+}

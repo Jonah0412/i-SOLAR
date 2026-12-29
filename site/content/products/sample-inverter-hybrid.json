@@ -1,0 +1,55 @@
+{
+  "category": "inverters",
+  "sample": true,
+  "order": 40,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample hybrid inverter, 10 kW",
+    "ms": "Contoh penyongsang hibrid, 10 kW",
+    "zh": "示例混合逆变器，10 kW"
+  },
+  "summary": {
+    "en": "Runs panels and a battery together, with backup for chosen circuits.",
+    "ms": "Mengendalikan panel dan bateri bersama, dengan sandaran untuk litar terpilih.",
+    "zh": "同时管理组件与电池，并为指定回路备电。"
+  },
+  "description": {
+    "en": "Stores spare solar power and can feed essential circuits in a power cut, when set up for it.",
+    "ms": "Menyimpan lebihan tenaga solar dan boleh membekalkan litar penting semasa bekalan terputus, jika ditetapkan.",
+    "zh": "储存多余的太阳能；按需配置后，停电时可给关键回路供电。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "AC output",
+        "ms": "Output AC",
+        "zh": "交流输出"
+      },
+      "value": "10 kW"
+    },
+    {
+      "label": {
+        "en": "Phase",
+        "ms": "Fasa",
+        "zh": "相数"
+      },
+      "value": "3"
+    },
+    {
+      "label": {
+        "en": "Backup output",
+        "ms": "Output sandaran",
+        "zh": "备电输出"
+      },
+      "value": "yes, set up per site"
+    }
+  ],
+  "uses": {
+    "en": "Homes and businesses that want a battery.",
+    "ms": "Rumah dan perniagaan yang mahukan bateri.",
+    "zh": "需要电池的住宅与企业。"
+  },
+  "image": "img/products/inverters.svg",
+  "datasheet": ""
+}

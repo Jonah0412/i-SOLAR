@@ -1,6 +1,6 @@
 {
   "x.sample": "Contoh",
-  "x.demo": "Demo dengan data rekaan",
+  "x.demo": "i-Solar Player — demo contoh",
   "x.illustration": "Ilustrasi",
   "x.skip": "Langkau ke kandungan",
   "x.menu": "Skrin",
@@ -10,7 +10,7 @@
   "li.line": "Bumbung anda, di telefon anda.",
   "li.back": "Laman web",
   "li.title": "Log masuk pelanggan",
-  "li.demo": "Ini demo dengan data rekaan. Apa yang anda taip kekal pada peranti ini.",
+  "li.demo": "i-Solar Player — demo contoh. Datanya rekaan dan apa yang anda taip tidak keluar dari peranti ini.",
   "li.way": "Log masuk dengan",
   "li.phone": "Telefon",
   "li.email": "E-mel",
@@ -534,7 +534,7 @@
   "ems.handled": "i-Solar sedang uruskan",
   "ov.offText": "Dimatikan: {site}.",
   "ov.partOff": "Sebahagian dimatikan",
-  "ov.batterySize": "Daripada {size} kWh, sama seperti halaman EMS.",
+  "ov.batterySize": "Daripada {size} kWh.",
   "ems.e.hours": "Masa mula dan tamat mesti berbeza.",
   "ems.e.nobody": "Pilih sekurang-kurangnya seorang untuk menerima amaran.",
   "ems.limitZero": "Pada 0 kW, lebihan solar ditahan dan tidak memberi pulangan.",
@@ -580,5 +580,6 @@
   "ir.step3": "Jual sijil itu kepada pembeli, atau guna untuk tuntutan tenaga bersih anda sendiri.",
   "ir.note": "i-Solar tidak mengeluarkan I-REC. Sama ada sistem anda boleh didaftarkan dan menjualnya bergantung pada skim solar anda, dan mesti disahkan dahulu. Sebaik sahaja sijil dijual, tuntutan tenaga bersih menjadi milik pembeli.",
   "ir.ask": "Tanya tentang I-REC",
-  "ir.askMsg": "Hai i-Solar, saya ingin tahu sama ada sistem saya boleh mendapat I-REC."
+  "ir.askMsg": "Hai i-Solar, saya ingin tahu sama ada sistem saya boleh mendapat I-REC.",
+  "pp.id": "ID i-Solar"
 }

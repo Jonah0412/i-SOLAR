@@ -1,6 +1,6 @@
 {
   "x.sample": "Sample",
-  "x.demo": "Demo with invented data",
+  "x.demo": "i-Solar Player — sample demo",
   "x.illustration": "Illustration",
   "x.skip": "Skip to content",
   "x.menu": "Screens",
@@ -10,7 +10,7 @@
   "li.line": "Your roof, on your phone.",
   "li.back": "Website",
   "li.title": "Customer login",
-  "li.demo": "This is a demo with invented data. Nothing you type leaves this device.",
+  "li.demo": "i-Solar Player — sample demo. The data is invented and nothing you type leaves this device.",
   "li.way": "Sign in with",
   "li.phone": "Phone",
   "li.email": "Email",
@@ -534,7 +534,7 @@
   "ems.handled": "i-Solar is on it",
   "ov.offText": "Switched off: {site}.",
   "ov.partOff": "Partly off",
-  "ov.batterySize": "Of {size} kWh, as on the EMS page.",
+  "ov.batterySize": "Of {size} kWh.",
   "ems.e.hours": "Start and end times must differ.",
   "ems.e.nobody": "Choose at least one person to get alerts.",
   "ems.limitZero": "At 0 kW, spare solar is held back and earns nothing.",
@@ -580,5 +580,6 @@
   "ir.step3": "Sell the certificate to a buyer, or use it for your own clean-energy claim.",
   "ir.note": "i-Solar does not issue I-RECs. Whether your system can be registered and sell them depends on your solar scheme, and must be confirmed first. Once you sell a certificate, the clean-energy claim belongs to the buyer.",
   "ir.ask": "Ask about I-REC",
-  "ir.askMsg": "Hello i-Solar, I would like to know if my system can get I-RECs."
+  "ir.askMsg": "Hello i-Solar, I would like to know if my system can get I-RECs.",
+  "pp.id": "i-Solar ID"
 }

@@ -33,6 +33,7 @@ import { load } from "../src/data";
 import { deptStats } from "../src/Departments";
 import { batteryPrice, breakEven, estimate, fastest, segmentNames, segments, sizeSteps, systemPrice } from "../src/savings";
 import { homeBill, kwhFor, shopBill } from "../src/tnb";
+import { plan, strategies } from "../src/strategy";
 import { solarDays, solarReport } from "../src/solar";
 
 const near = (a: number, b: number, tolerance = 1e-6) =>
@@ -323,4 +324,48 @@ test("a picked size is priced against the bill, and the fastest one pays back so
   }
   assert.equal(breakEven([4.5, 6.2])!.join("-"), "2031-2033");
   assert.equal(breakEven([30, 40]), null);
+});
+
+test("a bill on a tariff step is not undersized, and savings need solar", () => {
+  // RM 800 sits where the home tariff jumps; it used to suggest 2 kWp.
+  const best = fastest({ segment: "Home", bill: 800 });
+  assert.ok(best >= 5, `${best} kWp`);
+  assert.equal(estimate({ segment: "Home", bill: 800, kwp: 0 }).savings, 0);
+});
+
+test("the three calculator goals size and price systems differently", () => {
+  for (const [segment, bill] of [["Home", 350], ["Home", 800], ["Business", 2500], ["Factory", 30000]] as const) {
+    const [roi, lite, own] = strategies.map((strategy) => plan({ strategy, segment, bill })!);
+    assert.ok(lite.estimate.kwp <= roi.estimate.kwp, `${segment} ${bill}: lite is larger`);
+    assert.ok(own.estimate.kwp >= roi.estimate.kwp || own.held, `${segment} ${bill}: independence is smaller`);
+    assert.ok(own.estimate.battery > 0 && roi.estimate.battery === 0, "battery");
+    assert.equal(own.extra, null);
+    for (const p of [roi, lite, own]) {
+      const [low, mid, high] = p.cases;
+      assert.ok(low.savings <= mid.savings && mid.savings <= high.savings, "cases out of order");
+      assert.ok(mid.savings <= bill * 12, "saves more than the bill");
+    }
+  }
+});
+
+test("a poor roof makes less, a small roof or budget holds the size down", () => {
+  const base = { strategy: "roi", segment: "Home", bill: 600 } as const;
+  const good = plan(base)!;
+  assert.ok(plan({ ...base, shade: "heavy" })!.cases[1].generation / plan({ ...base, shade: "heavy" })!.estimate.kwp < good.cases[1].generation / good.estimate.kwp);
+  const small = plan({ ...base, area: 12 })!;
+  assert.equal(small.held, "roof");
+  assert.ok(small.estimate.kwp < good.estimate.kwp);
+  const cheap = plan({ ...base, budget: 12000 })!;
+  assert.equal(cheap.held, "budget");
+  assert.ok(cheap.estimate.kwp < good.estimate.kwp);
+});
+
+test("a home is sized for single phase unless it says it has three", () => {
+  const base = { strategy: "independent", segment: "Home", bill: 900 } as const;
+  for (const phase of ["unsure", "single"] as const) {
+    const p = plan({ ...base, phase })!;
+    assert.ok(p.estimate.kwp <= 5, `${phase}: ${p.estimate.kwp} kWp`);
+    assert.equal(p.held, "rules");
+  }
+  assert.ok(plan({ ...base, phase: "three" })!.estimate.kwp > 5);
 });

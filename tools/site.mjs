@@ -153,9 +153,9 @@ for (const { id: lang, locale } of site.languages)
   for (const route of site.routes) {
     const path = site.pagePath(lang, route.id);
     const root = site.toRoot(path);
-    const w = site.words[lang];
-    const title = `${route.id === "home" ? w["seo.home"] : w[route.title]} | i-Solar`;
-    const description = w[route.lead];
+    const about = site.meta(lang, route.id);
+    const title = `${about.title} | i-Solar`;
+    const description = about.description;
     const address = (l) => siteUrl + site.pagePath(l, route.id);
     const alternates = siteUrl
       ? [
@@ -164,6 +164,23 @@ for (const { id: lang, locale } of site.languages)
           `<link rel="alternate" hreflang="x-default" href="${address("en")}">`,
         ].join("\n")
       : "";
+    // Sample products are not for search results.
+    const hidden = route.id.startsWith("product:") ? '<meta name="robots" content="noindex">\n' : "";
+    // Who the site is about, from the settings. Nothing unconfirmed is claimed.
+    const company =
+      route.id === "home"
+        ? `<script type="application/ld+json">${JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "i-Solar",
+            description,
+            areaServed: "Negeri Sembilan, Malaysia",
+            ...(siteUrl ? { url: address(lang), logo: `${siteUrl}favicon.svg` } : {}),
+            ...(settings.email ? { email: settings.email } : {}),
+            ...(settings.whatsapp ? { telephone: `+${settings.whatsapp}` } : {}),
+            ...(settings.address ? { address: settings.address } : {}),
+          }).replace(/</g, "\\u003c")}</script>`
+        : "";
     const html = `<!doctype html>
 <html lang="${locale}" class="no-js" data-lang="${lang}" data-route="${route.id}" data-root="${root}">
 <head>
@@ -175,7 +192,8 @@ for (const { id: lang, locale } of site.languages)
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="${root}favicon.svg">
-${alternates}
+${hidden}${alternates}
+${company}
 <script>${before(lang, route.id)}</script>
 <link rel="stylesheet" href="${root}assets/site.css">
 <script defer src="${root}assets/site.js"></script>
@@ -189,6 +207,13 @@ ${alternates}
     await writeFile(resolve(out, path, "index.html"), html);
     count++;
   }
+
+// The list of pages for search engines.
+if (siteUrl) {
+  const pages = site.routes.filter((r) => !r.id.startsWith("product:")).flatMap((r) => site.languages.map((l) => siteUrl + site.pagePath(l.id, r.id)));
+  await writeFile(resolve(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u) => `<url><loc>${escape(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
+  await writeFile(resolve(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
+}
 
 // GitHub Pages shows this for any address that does not exist. It cannot know
 // how deep that address is, so it carries its own styles and works out home.

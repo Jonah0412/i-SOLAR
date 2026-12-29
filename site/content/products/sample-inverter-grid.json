@@ -1,0 +1,55 @@
+{
+  "category": "inverters",
+  "sample": true,
+  "order": 30,
+  "featured": true,
+  "brand": "",
+  "name": {
+    "en": "Sample string inverter, 5 kW",
+    "ms": "Contoh penyongsang rentetan, 5 kW",
+    "zh": "示例组串逆变器，5 kW"
+  },
+  "summary": {
+    "en": "Turns panel power into power your home can use.",
+    "ms": "Menukar kuasa panel kepada kuasa untuk rumah.",
+    "zh": "把组件直流电变成家里可用的电。"
+  },
+  "description": {
+    "en": "A grid-connected inverter for a system without a battery, with its own phone app for output readings.",
+    "ms": "Penyongsang sambungan grid untuk sistem tanpa bateri, dengan aplikasi telefon untuk bacaan output.",
+    "zh": "并网逆变器，适用于不带电池的系统，自带手机应用查看发电。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "AC output",
+        "ms": "Output AC",
+        "zh": "交流输出"
+      },
+      "value": "5 kW"
+    },
+    {
+      "label": {
+        "en": "Phase",
+        "ms": "Fasa",
+        "zh": "相数"
+      },
+      "value": "1"
+    },
+    {
+      "label": {
+        "en": "Trackers",
+        "ms": "Penjejak MPPT",
+        "zh": "MPPT 路数"
+      },
+      "value": "2"
+    }
+  ],
+  "uses": {
+    "en": "Homes and small shops.",
+    "ms": "Rumah dan kedai kecil.",
+    "zh": "住宅与小店铺。"
+  },
+  "image": "img/products/inverters.svg",
+  "datasheet": ""
+}

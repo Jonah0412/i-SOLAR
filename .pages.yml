@@ -1,0 +1,242 @@
+# Content editor (Pages CMS, https://pagescms.org). Staff edit products,
+# documents, projects and contact settings in a web form; each save is a commit,
+# and .github/workflows/publish.yml then rebuilds the website.
+media:
+  - name: images
+    label: Pictures
+    input: site/public/uploads
+    output: /uploads
+    extensions: [jpg, jpeg, png, webp, svg]
+    rename: safe
+  - name: documents
+    label: Datasheets and brochures
+    input: site/public/uploads/documents
+    output: /uploads/documents
+    extensions: [pdf]
+    rename: safe
+
+content:
+  - name: products
+    label: Products
+    type: collection
+    path: site/content/products
+    format: json
+    filename: "{fields.category}-{year}-{month}-{day}.json"
+    fields:
+      - name: name
+        label: Name
+        type: object
+        fields:
+          - name: en
+            label: English
+            type: string
+            required: true
+          - name: ms
+            label: Bahasa Malaysia
+            type: string
+          - name: zh
+            label: 中文
+            type: string
+      - name: category
+        label: Category
+        type: select
+        required: true
+        options:
+          values:
+            - { value: panels, label: Solar panels }
+            - { value: inverters, label: Inverters }
+            - { value: batteries, label: Batteries }
+            - { value: mounting, label: Mounting and accessories }
+            - { value: bipv, label: BIPV glass }
+            - { value: lighting, label: Solar lighting }
+            - { value: roofing, label: Cool roofing }
+            - { value: glazing, label: Glazing }
+            - { value: insulation, label: Insulation }
+            - { value: ems, label: EMS equipment }
+      - name: brand
+        label: Brand
+        type: string
+      - name: sample
+        label: Sample product (untick only for a real, confirmed product)
+        type: boolean
+        default: true
+      - name: featured
+        label: Show on the home page
+        type: boolean
+      - name: order
+        label: Order (smaller comes first)
+        type: number
+      - name: summary
+        label: One-line summary
+        type: object
+        fields:
+          - name: en
+            label: English
+            type: text
+          - name: ms
+            label: Bahasa Malaysia
+            type: text
+          - name: zh
+            label: 中文
+            type: text
+      - name: description
+        label: Description
+        type: object
+        fields:
+          - name: en
+            label: English
+            type: text
+          - name: ms
+            label: Bahasa Malaysia
+            type: text
+          - name: zh
+            label: 中文
+            type: text
+      - name: uses
+        label: Used for
+        type: object
+        fields:
+          - name: en
+            label: English
+            type: string
+          - name: ms
+            label: Bahasa Malaysia
+            type: string
+          - name: zh
+            label: 中文
+            type: string
+      - name: specs
+        label: Specifications
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Name
+            type: object
+            fields:
+              - { name: en, label: English, type: string }
+              - { name: ms, label: Bahasa Malaysia, type: string }
+              - { name: zh, label: 中文, type: string }
+          - name: value
+            label: Value
+            type: string
+      - name: image
+        label: Picture
+        type: image
+        options:
+          media: images
+      - name: datasheet
+        label: Datasheet (PDF)
+        type: file
+        options:
+          media: documents
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: site/content/projects
+    format: json
+    filename: "{fields.kind}-{year}-{month}-{day}.json"
+    fields:
+      - name: kind
+        label: Kind (completed only with the customer's permission)
+        type: select
+        required: true
+        options:
+          values:
+            - { value: completed, label: Completed project }
+            - { value: demonstration, label: Demonstration }
+      - name: order
+        label: Order (smaller comes first)
+        type: number
+      - name: title
+        label: Title
+        type: object
+        fields:
+          - name: en
+            label: English
+            type: string
+            required: true
+          - name: ms
+            label: Bahasa Malaysia
+            type: string
+          - name: zh
+            label: 中文
+            type: string
+      - name: summary
+        label: Summary
+        type: object
+        fields:
+          - name: en
+            label: English
+            type: text
+          - name: ms
+            label: Bahasa Malaysia
+            type: text
+          - name: zh
+            label: 中文
+            type: text
+      - name: image
+        label: Picture
+        type: image
+        options:
+          media: images
+      - name: link
+        label: Opens
+        type: select
+        options:
+          values:
+            - { value: ems3d, label: EMS 3D }
+            - { value: app, label: Sample demo app }
+            - { value: calculator, label: Calculator }
+
+  - name: documents
+    label: Brochures
+    type: collection
+    path: site/content/documents
+    format: json
+    filename: "brochure-{year}-{month}-{day}.json"
+    fields:
+      - name: order
+        label: Order
+        type: number
+      - name: title
+        label: Title
+        type: object
+        fields:
+          - name: en
+            label: English
+            type: string
+            required: true
+          - name: ms
+            label: Bahasa Malaysia
+            type: string
+          - name: zh
+            label: 中文
+            type: string
+      - name: file
+        label: PDF
+        type: file
+        required: true
+        options:
+          media: documents
+
+  - name: settings
+    label: Company and contact settings
+    type: file
+    path: site/content/site.json
+    format: json
+    fields:
+      - { name: name, label: Company name shown, type: string }
+      - { name: whatsapp, label: "WhatsApp number, digits only with country code", type: string }
+      - { name: email, label: Email that receives enquiries, type: string }
+      - { name: address, label: Address, type: string }
+      - { name: registeredName, label: Registered company name, type: string }
+      - { name: registrationNo, label: SSM registration number, type: string }
+      - { name: hours, label: Opening hours, type: string }
+      - { name: analyticsId, label: "Google Analytics ID (G-...), empty to switch off", type: string }
+      - { name: siteUrl, label: Website address, type: string }
+      - { name: dashboard, label: Dashboard path (do not change), type: string }
+      - { name: sheet, label: Form collector address (optional), type: string }
+      - { name: insurance, label: Insurance note, type: string }
+      - { name: workmanshipYears, label: Workmanship warranty years, type: number }

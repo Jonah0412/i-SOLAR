@@ -1,0 +1,47 @@
+{
+  "category": "insulation",
+  "sample": true,
+  "order": 130,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample roof insulation",
+    "ms": "Contoh penebat bumbung",
+    "zh": "示例屋顶隔热材料"
+  },
+  "summary": {
+    "en": "Slows heat coming through the roof.",
+    "ms": "Memperlahankan haba melalui bumbung.",
+    "zh": "减缓热量从屋顶传入。"
+  },
+  "description": {
+    "en": "Rolls or boards fitted under the roof covering or above the ceiling.",
+    "ms": "Gulungan atau papan dipasang di bawah atap atau di atas siling.",
+    "zh": "卷材或板材，铺于屋面下或吊顶上。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Form",
+        "ms": "Bentuk",
+        "zh": "形态"
+      },
+      "value": "rolls or boards"
+    },
+    {
+      "label": {
+        "en": "Thickness",
+        "ms": "Ketebalan",
+        "zh": "厚度"
+      },
+      "value": "25 to 100 mm"
+    }
+  ],
+  "uses": {
+    "en": "Homes, shops and factories.",
+    "ms": "Rumah, kedai dan kilang.",
+    "zh": "住宅、商铺与工厂。"
+  },
+  "image": "img/products/insulation.svg",
+  "datasheet": ""
+}

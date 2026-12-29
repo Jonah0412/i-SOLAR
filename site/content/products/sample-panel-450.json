@@ -1,0 +1,47 @@
+{
+  "category": "panels",
+  "sample": true,
+  "order": 20,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample compact panel, 450 W class",
+    "ms": "Contoh panel padat, kelas 450 W",
+    "zh": "示例紧凑组件，450 W 级"
+  },
+  "summary": {
+    "en": "A smaller panel for broken-up or narrow roofs.",
+    "ms": "Panel lebih kecil untuk bumbung sempit atau berpetak.",
+    "zh": "适合狭窄或分割屋面的小尺寸组件。"
+  },
+  "description": {
+    "en": "Easier to lift and to fit around hips, valleys and skylights.",
+    "ms": "Mudah diangkat dan dipasang di sekitar rabung, lurah dan tingkap bumbung.",
+    "zh": "便于搬运，可绕开屋脊、天沟与天窗排布。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Power",
+        "ms": "Kuasa",
+        "zh": "功率"
+      },
+      "value": "about 450 W"
+    },
+    {
+      "label": {
+        "en": "Size",
+        "ms": "Saiz",
+        "zh": "尺寸"
+      },
+      "value": "about 1.8 × 1.1 m"
+    }
+  ],
+  "uses": {
+    "en": "Terrace houses and small roofs.",
+    "ms": "Rumah teres dan bumbung kecil.",
+    "zh": "排屋与小型屋顶。"
+  },
+  "image": "img/products/panels.svg",
+  "datasheet": ""
+}

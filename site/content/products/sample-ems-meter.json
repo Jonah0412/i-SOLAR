@@ -1,0 +1,47 @@
+{
+  "category": "ems",
+  "sample": true,
+  "order": 140,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample EMS meter and gateway",
+    "ms": "Contoh meter dan gerbang EMS",
+    "zh": "示例 EMS 电表与网关"
+  },
+  "summary": {
+    "en": "Reads a site’s power and sends it to EMS.",
+    "ms": "Membaca kuasa tapak dan menghantarnya ke EMS.",
+    "zh": "采集场地用电并传给 EMS。"
+  },
+  "description": {
+    "en": "Clamp meters and a small gateway. Which equipment it can read depends on each maker’s protocol.",
+    "ms": "Meter pengapit dan gerbang kecil. Peralatan yang boleh dibaca bergantung pada protokol setiap pengeluar.",
+    "zh": "钳形电表加小型网关。可对接哪些设备取决于各厂商协议。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Measures",
+        "ms": "Mengukur",
+        "zh": "测量"
+      },
+      "value": "power and energy, 3 phase"
+    },
+    {
+      "label": {
+        "en": "Link",
+        "ms": "Sambungan",
+        "zh": "通信"
+      },
+      "value": "Ethernet or mobile"
+    }
+  ],
+  "uses": {
+    "en": "Sites adding EMS.",
+    "ms": "Tapak yang menambah EMS.",
+    "zh": "加装 EMS 的场地。"
+  },
+  "image": "img/products/ems.svg",
+  "datasheet": ""
+}

@@ -61,7 +61,8 @@ export function Kinds() {
   ] as const;
   return (
     <section className="kinds-x wrap">
-      <h2 key={t("home.solutions")} data-reveal="lines">{t("home.solutions")}</h2>
+      <h2 key={t("v.solar.h")} data-reveal="lines">{t("v.solar.h")}</h2>
+      <p className="lead" data-reveal="rise">{t("v.solar.text")}</p>
       <ul data-reveal="rise">
         {kinds.map(([id, title, text, picture], i) => (
           <li key={id} className={i === open ? "open" : undefined} onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(i)}>
@@ -260,12 +261,12 @@ export function Rebate() {
   );
 }
 
-export function Products() {
+export function Products({ business }: { business?: boolean }) {
   const { t } = useSite();
   const rows = [
     [Sun, "h.pv", "h.pvp"],
     [BatteryCharging, "h.bat", "h.batp"],
-    [PlugZap, "h.ev", "h.evp"],
+    [PlugZap, "h.ev", business ? "h.evpBiz" : "h.evp"],
   ] as const;
   return (
     <section className="products-x wrap">

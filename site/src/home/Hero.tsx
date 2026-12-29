@@ -66,11 +66,11 @@ export default function Hero() {
         <div className="hero-card">
           <p>{t("home.lead")}</p>
           <div className="actions">
-            <a className="button primary" href={href("home", "calculator")}>
-              {t("cta.savings")}
+            <a className="button primary" href={href("quote")}>
+              {t("cta.assess")}
             </a>
-            <a className="button" href={href("quote")}>
-              {t("cta.roof")}
+            <a className="button" href={href("home", "calculator")}>
+              {t("cta.savings")}
             </a>
           </div>
           <p className="small">{t("home.area")}</p>

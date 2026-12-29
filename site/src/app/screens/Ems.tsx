@@ -239,7 +239,13 @@ export default function Ems({ actor, viewAs, plant, start = "live" }: { actor: A
       <Stat name={t("ems.madeToday")} value={kwh(madeToday)} unit="kWh" />
       {whole ? (
         <>
-          <Stat name={t("ems.useNow")} value={kwh(at.used)} unit="kW" />
+          {/* The battery is named here so that solar, grid and battery add up to the use. */}
+          <Stat
+            name={t("ems.useNow")}
+            value={kwh(at.used)}
+            unit="kW"
+            note={profile.battery && battery && Math.abs(battery.flow) > 0.05 ? t(battery.flow > 0 ? "ems.charging" : "ems.discharging", { kw: kwh(Math.abs(battery.flow)) }) : undefined}
+          />
           <Stat name={t(at.grid >= 0 ? "ems.import" : "ems.export")} value={kwh(Math.abs(at.grid))} unit="kW" />
         </>
       ) : (

@@ -1,0 +1,39 @@
+{
+  "category": "glazing",
+  "sample": true,
+  "order": 120,
+  "featured": false,
+  "brand": "",
+  "name": {
+    "en": "Sample low-emissivity glazing",
+    "ms": "Contoh kaca rendah pancaran",
+    "zh": "示例 Low-E 节能玻璃"
+  },
+  "summary": {
+    "en": "Lets in daylight while holding back heat.",
+    "ms": "Membenarkan cahaya siang sambil menahan haba.",
+    "zh": "透光，同时阻隔热量。"
+  },
+  "description": {
+    "en": "Coated double glazing chosen by orientation, to cut cooling load from sunlit walls.",
+    "ms": "Kaca berkembar bersalut dipilih mengikut arah, untuk mengurangkan beban penyejukan dari dinding terkena matahari.",
+    "zh": "镀膜中空玻璃按朝向选型，降低受晒墙面的制冷负荷。"
+  },
+  "specs": [
+    {
+      "label": {
+        "en": "Make-up",
+        "ms": "Binaan",
+        "zh": "结构"
+      },
+      "value": "double glazed, coated"
+    }
+  ],
+  "uses": {
+    "en": "Offices and sunlit facades.",
+    "ms": "Pejabat dan fasad terkena matahari.",
+    "zh": "办公楼与受晒立面。"
+  },
+  "image": "img/products/glazing.svg",
+  "datasheet": ""
+}
