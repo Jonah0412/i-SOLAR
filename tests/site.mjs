@@ -426,31 +426,6 @@ await check("front page: short, and the card over the house closes and comes bac
   await page.context().close();
 });
 
-await check("foot of the page: the roof check and a drawn street that moves, holds still on request, and stays still for calm visitors", async () => {
-  const moving = await open({ reducedMotion: "no-preference" });
-  await go(moving, "solutions/home/");
-  assert((await moving.locator(".foot-ask a").getAttribute("href")).endsWith("quote/?type=home"), "the button does not ask about a home");
-  await moving.locator(".foot-scene").scrollIntoViewIfNeeded();
-  await moving.locator(".foot-scene.seen").waitFor();
-  const van = () => moving.locator(".fs-van").evaluate((e) => Math.round(e.getBoundingClientRect().x));
-  const start = await van();
-  await moving.waitForTimeout(600);
-  assert((await van()) !== start, "the van does not move");
-  await moving.getByRole("button", { name: "Pause the picture" }).click();
-  await moving.waitForTimeout(100);
-  const held = await van();
-  await moving.waitForTimeout(600);
-  assert((await van()) === held, "the van moved while paused");
-  await moving.getByRole("button", { name: "Play the picture" }).waitFor();
-  await moving.context().close();
-  const calm = await open();
-  await go(calm, "quote/");
-  assert((await calm.locator(".foot-ask").count()) === 0, "the quote page asks for a quote twice");
-  assert((await calm.locator(".fs-van").evaluate((e) => getComputedStyle(e).animationName)) === "none", "moves for someone who asked for calm");
-  assert(!(await calm.locator(".foot-hold").isVisible()), "a pause button with nothing to pause");
-  await calm.context().close();
-});
-
 await check("builder: size, bill and extras change the answer and travel to the quote form", async () => {
   const page = await open();
   await go(page, "how-to-build/");

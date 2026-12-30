@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import settings from "../../content/site.json";
 import { useSite, type Key } from "../i18n";
 import { number } from "../format";
-import { Say } from "../home/Sections";
+import { End, Say } from "../home/Sections";
 import { useProgress } from "../home/scroll";
 import { PageHero, Picture } from "./parts";
 import Form from "./Form";
@@ -121,6 +121,7 @@ export function About() {
       </section>
       <Say />
       <Area />
+      <End />
     </>
   );
 }
@@ -225,6 +226,7 @@ export function Sustainability() {
         </p>
       </section>
       <Carbon />
+      <End />
     </>
   );
 }

@@ -2,7 +2,7 @@
 import React from "react";
 import Hero from "./Hero";
 import Calc from "./Calc";
-import { HowShort, Kinds } from "./Sections";
+import { End, HowShort, Kinds } from "./Sections";
 import Reviews from "./Reviews";
 import { Energy, More } from "./More";
 
@@ -18,6 +18,7 @@ export default function Home() {
       <More />
       <HowShort />
       <Reviews />
+      <End />
     </>
   );
 }

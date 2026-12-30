@@ -20,6 +20,7 @@ import termsMs from "../../content/legal/terms.ms.md?raw";
 import termsZh from "../../content/legal/terms.zh.md?raw";
 import { useSite, type Lang } from "../i18n";
 import { route, type RouteId } from "../routes";
+import { End } from "../home/Sections";
 import { PageHero, Picture, type PictureName } from "./parts";
 import { Markdown } from "./markdown";
 
@@ -67,6 +68,7 @@ export function Faq() {
           {!count && <p>{t("fq.none")}</p>}
         </div>
       </section>
+      <End />
     </>
   );
 }
@@ -112,6 +114,7 @@ export function Blog() {
       <section className="wrap blog-list">
         <PostList />
       </section>
+      <End />
     </>
   );
 }
@@ -135,6 +138,7 @@ export function Article({ id }: { id: RouteId }) {
         <p className="label">{t("bl.next")}</p>
         <PostList except={id} />
       </section>
+      <End />
     </>
   );
 }

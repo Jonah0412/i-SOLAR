@@ -4,6 +4,7 @@ import { BatteryCharging, PlugZap } from "lucide-react";
 import { assume, batteryPrice, estimate, homePrices, systemPrice, type Range } from "../../../src/savings";
 import { useSite, type Key } from "../i18n";
 import { amount, billLimit, money, number } from "../format";
+import { End } from "../home/Sections";
 import { useCount } from "../home/scroll";
 import { PageHero, Story, type PictureName } from "./parts";
 
@@ -246,6 +247,7 @@ export default function How() {
           {t("hb.atap")}
         </p>
       </section>
+      <End />
     </>
   );
 }

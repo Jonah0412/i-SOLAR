@@ -349,7 +349,9 @@ main.inner .prose h2 { margin: 40px 0 14px; font-size: 1.5rem; text-transform: n
 .prose .notice { padding: 14px 18px; border: 1.5px dashed var(--quiet); border-radius: 10px; font-size: 0.95rem; }
 
 .inner .holding { margin-top: 0; }
-.inner .calc-x { margin-top: var(--section); }
+.inner .end-x { margin-top: 0; }
+.inner .end-x, .inner .calc-x { margin-top: var(--section); }
+.inner .end-x h2 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); font-stretch: 112%; }
 .inner .calc-x h2 { font-size: clamp(2.2rem, 4.6vw, 4.4rem); }
 .inner .rebate-x h2 { font-size: clamp(1.8rem, 3.4vw, 3rem); }
 
@@ -461,3 +463,5 @@ main.inner .product h1 { font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.1
 @media (min-width: 860px) { .hero-in .shot img[src*="crew"] { object-position: 50% 20%; } }
 .hero-in .shot img[src*="staff"] { object-position: 50% 0; }
 .made + p.wrap { padding-top: 32px; }
+/* A dark part runs straight into the closing part, with no pale strip between. */
+.inner :is(.calc-x, .area) + .end-x { margin-top: 0; }
