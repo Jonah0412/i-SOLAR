@@ -103,11 +103,14 @@ export function custom({ building, bill, daytime = "mix", panels, battery = 0 }:
     generation = kwp * config.yield,
     // What the panels make, as a share of what is used.
     made = generation / 12 / use,
-    // Up to here it comes straight off the bill. Past it, a battery can keep
-    // some for the night and the rest earns a smaller export credit.
+    // Up to here it comes straight off the bill, and the rest earns a smaller
+    // export credit.
     direct = Math.min(made, config.share.roi[daytime]),
-    stored = Math.min(made - direct, (battery * STORED) / use),
-    share = Math.min(battery ? config.share.independent[daytime] : 0.85, direct + stored + (made - direct - stored) * config.exportCredit),
+    // Not used as it is made: a battery keeps some of this for the night, which
+    // is worth the difference between buying power and the export credit.
+    day = 1 - config.nightShare[daytime],
+    stored = Math.min(Math.max(0, made - day), (battery * STORED) / use),
+    share = Math.min(battery ? config.share.independent[daytime] : 0.85, direct + (made - direct) * config.exportCredit + stored * (1 - config.exportCredit)),
     monthly = bill * share,
     yearly = monthly * 12,
     cost = kwp * config.costPerKwp[building] + battery * config.costPerKwh[building];
@@ -118,7 +121,11 @@ export function custom({ building, bill, daytime = "mix", panels, battery = 0 }:
     battery,
     share,
     /** Share of the power used that comes from this roof. */
-    own: Math.min(made, direct + stored),
+    own: Math.min(made, day) + stored,
+    /** Share of the power used that goes through the battery. */
+    stored,
+    /** Battery size, kWh, that would hold a day's spare solar. */
+    spare: (Math.max(0, made - day) * use) / STORED,
     monthly,
     yearly,
     cost,

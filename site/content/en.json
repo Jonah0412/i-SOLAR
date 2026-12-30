@@ -909,5 +909,6 @@
   "v.eco5b": "See which areas use the most power.",
   "v.eco6b": "Your solar can earn certificates, and an angpau is planned as thanks.",
   "v.eco7b": "Cleaning, checks and repairs when you need them.",
-  "v.eco8b": "Old panels should be recycled. A partner is under discussion."
+  "v.eco8b": "Old panels should be recycled. A partner is under discussion.",
+  "qc.noSpare": "At this size there is little spare solar to store. Add panels to get more from a battery."
 }

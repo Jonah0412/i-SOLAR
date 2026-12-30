@@ -556,7 +556,7 @@ await check("calculator: every setting changes the result at once, and nothing a
   assert((await kwpOf(calc)) === 5.5, "10 panels are not 5.5 kWp");
   await moves(() => press(calc, "Use recommended"), "going back to the recommended size");
   await moves(() => press(calc, "Add a battery"), "a battery");
-  await moves(() => slide(calc, "Battery size", 5), "the battery size");
+  await moves(() => slide(calc, "Battery size", 20), "the battery size");
   await moves(() => press(calc, "Monthly instalment"), "paying by instalment");
   assert((await result()).includes("Not a financing offer"), "the instalment is not marked as a sample");
   await moves(() => press(calc, "7 years"), "a longer instalment");

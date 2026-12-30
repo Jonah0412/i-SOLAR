@@ -107,8 +107,11 @@ export default function Calc({ initial, title }: { initial?: "Home" | "Business"
   const suggested = best ? Math.min(top, Math.max(least, best.panels)) : null;
 
   const step = settings.batteryStep[building];
-  const advised = Math.max(step, Math.round((store?.battery ?? step) / step) * step);
-  const largestBattery = Math.max(step * 6, advised * 2);
+  const whole = Math.max(step, Math.round((store?.battery ?? step) / step) * step);
+  // Suggested: enough for the spare solar of this size, not for the whole night.
+  const surplus = bill && most > 0 ? (custom({ building, bill, daytime: use, panels })?.spare ?? 0) : 0;
+  const advised = Math.min(whole, Math.max(step, Math.round(surplus / step) * step));
+  const largestBattery = Math.max(step * 6, whole * 2);
   const kwh = batteryOn ? Math.min(largestBattery, ownKwh ?? advised) : 0;
 
   const q = bill && most > 0 ? custom({ building, bill, daytime: use, panels, battery: kwh }) : null;
@@ -342,7 +345,7 @@ export default function Calc({ initial, title }: { initial?: "Home" | "Business"
                   ])}
                 </details>
                 {best?.held && <p className="calc-trade">{t(best.held === "roof" ? "qc.heldRoof" : "qc.heldLimit")}</p>}
-                {q.battery > 0 && <p className="calc-trade">{t("qc.indNote")}</p>}
+                {q.battery > 0 && <p className="calc-trade">{t(q.stored < 0.02 ? "qc.noSpare" : "qc.indNote")}</p>}
                 {building === "home" && q.kwp > 5 && <p className="calc-trade">{t("qc.phase")}</p>}
               </>
             ) : (
