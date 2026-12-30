@@ -1,0 +1,21 @@
+{
+  "note": "Sample figures for the calculator and the demo dashboard. Change them here. A home's use is read from its bill with the TNB domestic tariff in src/tnb.ts.",
+  "yield": 1200,
+  "panelWatts": 550,
+  "panelArea": 2.6,
+  "flatRate": { "company": 0.5, "factory": 0.45 },
+  "costPerKwp": { "home": 3000, "company": 2600, "factory": 2200 },
+  "costPerKwh": { "home": 2500, "company": 1700, "factory": 1500 },
+  "share": {
+    "roi": { "day": 0.65, "mix": 0.6, "night": 0.5 },
+    "lite": { "day": 0.38, "mix": 0.35, "night": 0.3 },
+    "independent": { "day": 0.95, "mix": 0.95, "night": 0.92 }
+  },
+  "nightShare": { "day": 0.35, "mix": 0.55, "night": 0.7 },
+  "maxKwp": { "home": 15, "company": 1000, "factory": 1000 },
+  "bills": {
+    "home": { "min": 100, "max": 1500, "step": 10, "start": 500 },
+    "company": { "min": 1000, "max": 30000, "step": 100, "start": 3500 },
+    "factory": { "min": 10000, "max": 300000, "step": 1000, "start": 30000 }
+  }
+}

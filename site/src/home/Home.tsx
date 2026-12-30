@@ -4,6 +4,7 @@ import Hero from "./Hero";
 import Calc from "./Calc";
 import { End, HowShort, Kinds } from "./Sections";
 import Reviews from "./Reviews";
+import { Where } from "./Where";
 import { Energy, More } from "./More";
 
 export default function Home() {
@@ -18,6 +19,7 @@ export default function Home() {
       <More />
       <HowShort />
       <Reviews />
+      <Where short />
       <End />
     </>
   );

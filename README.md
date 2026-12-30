@@ -14,7 +14,7 @@ npm run site
 npm run site:serve
 ```
 
-Open the address it prints. There are two links to give people: the website at `/`, and the dashboard at `/app/`, where you choose Customer or i-Solar team at sign-in. EMS 3D opens inside both. The I-REC price is in `site/content/irec.json`.
+Open the address it prints. There are two links to give people: the website at `/`, and the dashboard at `/app/`, where you choose Customer or i-Solar team at sign-in. EMS 3D opens inside both. Team sign-ins check in and out under Attendance (a demo, saved on the device only). The I-REC price is in `site/content/irec.json`.
 
 ## Where things are
 
@@ -40,7 +40,7 @@ Open the address it prints. There are two links to give people: the website at `
 | WhatsApp number, enquiry email, company details, analytics ID | `site/content/site.json` |
 | Page text in English, Malay and Chinese | `site/content/en.json`, `ms.json`, `zh.json` |
 | I-REC price | `site/content/irec.json` |
-| Calculator tariffs and assumptions | `src/tnb.ts`, `src/savings.ts`, `src/strategy.ts` |
+| Calculator figures | `site/content/calculator.json`; the home tariff is in `src/tnb.ts` |
 
 ## Before launch
 

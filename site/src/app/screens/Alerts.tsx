@@ -23,7 +23,7 @@ export default function Alerts({ read, onRead }: { read: string[]; onRead: (ids:
   };
   return (
     <div className="grid">
-      <Card title={t("nav.alerts")} className="span-8" extra={<span className="chip">{t("x.sample")}</span>}>
+      <Card title={t("nav.alerts")} className="span-8">
         <ul className="alerts">
           {account.alerts.map((a) => {
             const Icon = icons[a.type];

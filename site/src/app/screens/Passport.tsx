@@ -7,6 +7,7 @@ import { useAccount, useApp, type Key } from "../ctx";
 import { CO2, months, sum, YIELD } from "../data";
 import { Facts, Pills } from "../ui";
 import { Logo } from "../../Logo";
+import { settings } from "../../quick";
 import { inverters as unitsOf } from "../ems/model";
 
 function Paper({ title, children }: { title: string; children: React.ReactNode }) {
@@ -46,12 +47,18 @@ export function Passport() {
   const { t, num, day } = useApp();
   const { profile } = account;
   const size = sum(profile.sites.map((s) => s.kwp));
-  const panels = Math.round((size * 1000) / 600);
+  const panels = Math.ceil((size * 1000) / settings.panelWatts);
   const serial = (kind: string, n: number) => `SAMPLE-${kind}-${String(n).padStart(4, "0")}`;
   // The same inverters the EMS screen lists.
   const inverters = unitsOf(profile).length;
   const tbc = t("pp.tbc");
   return (
+    <>
+    <details className="card about-passport no-print">
+      <summary>{t("pp.about")}</summary>
+      <p>{t("pp.aboutText")}</p>
+      <p>{t("pp.aboutEms")}</p>
+    </details>
     <Paper title={t("nav.passport")}>
       <h3>{t("pp.system")}</h3>
       <Facts
@@ -60,7 +67,7 @@ export function Passport() {
           [t("pp.id"), `SAMPLE-ISOLAR-${profile.id.toUpperCase()}`],
           [t("pp.installed"), day(profile.installed)],
           [t("pp.size"), `${num(size, size % 1 ? 1 : 0)} kWp`],
-          [t("pp.panels"), t("pp.panelsValue", { n: num(panels), watts: 600 })],
+          [t("pp.panels"), t("pp.panelsValue", { n: num(panels), watts: settings.panelWatts })],
           [t("pp.panelBrand"), tbc],
           [t("pp.inverter"), t("pp.inverterValue", { n: inverters })],
           ...(profile.battery ? ([[t("ov.battery"), `${profile.battery.kwh} kWh · ${tbc}`]] as [string, string][]) : []),
@@ -89,6 +96,7 @@ export function Passport() {
         ))}
       </ul>
     </Paper>
+    </>
   );
 }
 

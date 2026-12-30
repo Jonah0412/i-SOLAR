@@ -37,7 +37,6 @@ export function PageHero({ title, lead, picture, children }: { title: string; le
       {picture && (
         <div className="shot">
           <Picture name={picture} sizes="100vw" eager />
-          <em>{t("h.illus")}</em>
         </div>
       )}
       <div className="wrap words">
@@ -81,14 +80,12 @@ export function Story({ title, items, numbered, dark }: { title: string; items: 
                 <Picture name={item.picture} sizes="(min-width: 860px) 46vw, 1px" />
               </div>
             ))}
-            <em>{t("h.illus")}</em>
           </div>
           <List ref={list as React.RefObject<HTMLOListElement & HTMLUListElement>}>
             {items.map((item, i) => (
               <li key={i} className={i === on ? "on" : undefined}>
                 <figure>
                   <Picture name={item.picture} sizes="(min-width: 860px) 1px, 100vw" />
-                  <em>{t("h.illus")}</em>
                 </figure>
                 {numbered && <b>{i + 1}</b>}
                 <h3>{item.head}</h3>

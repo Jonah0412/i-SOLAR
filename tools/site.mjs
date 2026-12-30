@@ -171,7 +171,9 @@ for (const { id: lang, locale } of site.languages)
         ].join("\n")
       : "";
     // Sample products are not for search results.
-    const hidden = route.id.startsWith("product:") ? '<meta name="robots" content="noindex">\n' : "";
+    // The catalogue's old address moves on to the Green Building page.
+    const moved = route.id === "products" ? `<script>location.replace("../green-building/index.html"+location.search+"#products")</script>\n<meta http-equiv="refresh" content="1;url=../green-building/index.html#products">\n` : "";
+    const hidden = route.id.startsWith("product:") || moved ? '<meta name="robots" content="noindex">\n' : "";
     // Who the site is about, from the settings. Nothing unconfirmed is claimed.
     const company =
       route.id === "home"
@@ -198,7 +200,7 @@ for (const { id: lang, locale } of site.languages)
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/svg+xml" href="${root}favicon.svg">
-${hidden}${alternates}
+${hidden}${moved}${alternates}
 ${company}
 <script>${before(lang, route.id)}</script>
 <link rel="stylesheet" href="${root}assets/site.css">
@@ -217,7 +219,7 @@ ${loader}
 
 // The list of pages for search engines.
 if (siteUrl) {
-  const pages = site.routes.filter((r) => !r.id.startsWith("product:")).flatMap((r) => site.languages.map((l) => siteUrl + site.pagePath(l.id, r.id)));
+  const pages = site.routes.filter((r) => !r.id.startsWith("product:") && r.id !== "products").flatMap((r) => site.languages.map((l) => siteUrl + site.pagePath(l.id, r.id)));
   await writeFile(resolve(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u) => `<url><loc>${escape(u)}</loc></url>`).join("\n")}\n</urlset>\n`);
   await writeFile(resolve(out, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
 }

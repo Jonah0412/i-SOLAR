@@ -92,7 +92,6 @@ function PostList({ except }: { except?: RouteId }) {
             <a href={href(p.id)}>
               <span className="shot">
                 <Picture name={p.picture} sizes="(min-width: 860px) 420px, 100vw" />
-                <em>{t("h.illus")}</em>
               </span>
               <span className="words">
                 <h2>{t(route(p.id).title)}</h2>

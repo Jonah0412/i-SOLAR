@@ -86,7 +86,6 @@ export default function Hero() {
           ))}
         </h1>
         <div className="scene">
-          <p className="tag">{t("h.illus")}</p>
           <div className="hero-house">
             <div className="hero-rise">
               <House time="day" />

@@ -465,3 +465,23 @@ main.inner .product h1 { font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.1
 .made + p.wrap { padding-top: 32px; }
 /* A dark part runs straight into the closing part, with no pale strip between. */
 .inner :is(.calc-x, .area) + .end-x { margin-top: 0; }
+
+/* About: the eight parts of the i-Solar ecosystem, in order. */
+.eco { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; counter-reset: none; }
+.eco li { position: relative; display: flex; gap: 12px; align-items: baseline; padding: 16px; border-radius: 16px; border: 1.5px solid var(--line); font-weight: 600; line-height: 1.4; }
+.eco b { flex: none; font-variant-numeric: tabular-nums; color: var(--quiet); }
+.eco li + li::before { content: "↓"; position: absolute; left: 18px; top: -15px; line-height: 1; color: var(--quiet); }
+@media (min-width: 900px) {
+  .eco { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .eco li { flex-direction: column; }
+  .eco li + li::before { content: "→"; left: -18px; top: 16px; }
+  .eco li:nth-child(5)::before { content: none; }
+}
+/* The Passport: with and without EMS, side by side. */
+.pp-two { display: grid; gap: 16px; }
+.pp-two > div { padding: 20px; border-radius: 16px; border: 1.5px solid var(--line); }
+.pp-two h3 { margin-bottom: 12px; }
+.pp-two ul { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0 0 16px; }
+.pp-two li { display: flex; gap: 10px; align-items: flex-start; }
+.pp-two li svg { flex: none; margin-top: 3px; }
+@media (min-width: 720px) { .pp-two { grid-template-columns: 1fr 1fr; } }

@@ -75,12 +75,11 @@ export const menu: Entry[] = [
     items: [
       { label: "nav.allSolutions", to: "energy" },
       { label: "nav.player", to: "player" },
-      { label: "nav.ems", to: "energy", hash: "ems" },
       { label: "nav.irec", to: "energy", hash: "irec" },
+      { label: "nav.ems3d", to: "energy", hash: "ems3d" },
     ],
   },
   { label: "nav.green", to: "green" },
-  { label: "nav.products", to: "products" },
   { label: "nav.projects", to: "projects" },
   { label: "nav.partners", to: "partners" },
   { label: "nav.contact", to: "contact" },

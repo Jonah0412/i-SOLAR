@@ -8,6 +8,7 @@ import { CO2, TREE_KG, months, sum } from "../data";
 import { Bar, Card } from "../ui";
 import { CERT_KWH, irec, sen } from "../../irec";
 import { contactHref } from "../../whatsapp";
+import { Angpau } from "../Angpau";
 
 /** kWh made this month, last month and since the system was installed. */
 export function generated(account: ReturnType<typeof useAccount>) {
@@ -62,6 +63,8 @@ export default function Irec() {
         <Bar share={toNext} label={t("ir.next")} />
         <p className="hint">{t("ir.from")}</p>
       </Card>
+
+      <Angpau className="span-12" />
 
       <Card title={t("ir.how")} className="span-7">
         <ol className="steps numbered">

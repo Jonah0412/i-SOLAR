@@ -4,6 +4,7 @@ import settings from "../../content/site.json";
 import { useSite, type Key } from "../i18n";
 import { number } from "../format";
 import { End, Say } from "../home/Sections";
+import { Where } from "../home/Where";
 import { useProgress } from "../home/scroll";
 import { PageHero, Picture } from "./parts";
 import Form from "./Form";
@@ -26,7 +27,6 @@ export function Quote() {
           </ol>
           <figure>
             <Picture name="roof" sizes="(min-width: 960px) 360px, 100vw" />
-            <em>{t("h.illus")}</em>
           </figure>
         </aside>
       </section>
@@ -83,21 +83,14 @@ export function About() {
         <p className="note">{t("v.ab.net")}</p>
       </Band>
       <Band title="v.ab.eco">
-        <ul className="today">
-          {(
-            [
-              ["v.ab.eco1", "now"],
-              ["v.ab.eco2", "partners"],
-              ["v.ab.eco3", "demo"],
-              ["v.ab.eco4", "planned"],
-            ] as const
-          ).map(([what, kind]) => (
-            <li key={what}>
-              <span>{t(what)}</span>
-              <Tag kind={kind} />
+        <ol className="eco" data-reveal="rise">
+          {([1, 2, 3, 4, 5, 6, 7, 8] as const).map((n) => (
+            <li key={n}>
+              <b>{n}</b>
+              {t(`v.eco${n}`)}
             </li>
           ))}
-        </ul>
+        </ol>
       </Band>
       <WhoDoes />
       <Band title="v.ab.details">
@@ -120,6 +113,7 @@ export function About() {
         </blockquote>
       </section>
       <Say />
+      <Where />
       <Area />
       <End />
     </>

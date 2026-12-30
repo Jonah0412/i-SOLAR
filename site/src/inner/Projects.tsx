@@ -17,7 +17,6 @@ export function ProjectCards({ list }: { list: Project[] }) {
             {p.image && (
               <figure>
                 <img src={asset(file(p.image))} alt="" loading="lazy" />
-                {p.kind === "demonstration" && <em>{t("h.illus")}</em>}
               </figure>
             )}
             {p.kind === "demonstration" && <Tag kind="demo" />}

@@ -1,6 +1,6 @@
 // The staff frame: the same look as the customer app, with each role's screens.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Bell, Box, CalendarDays, FileText, LayoutGrid, LogOut, Menu, Settings as Gear, UserCog, Users, X } from "lucide-react";
+import { Bell, Box, CalendarDays, Clock, FileText, LayoutGrid, LogOut, Settings as Gear, UserCog, Users, Wrench } from "lucide-react";
 import { useApp, type Key } from "../ctx";
 import { Logo, Mark } from "../../Logo";
 import { Switches } from "../main";
@@ -10,6 +10,7 @@ import { access, type Screen } from "./store";
 import { useData } from "./useData";
 import { client, Problem } from "./server";
 import Today from "./Today";
+import Attendance from "./Attendance";
 import Customers from "./Customers";
 import Quotes from "./Quotes";
 import Bookings from "./Bookings";
@@ -18,7 +19,16 @@ import Team from "./Team";
 import StaffSettings from "./Settings";
 import Factory from "../screens/Factory";
 
-const icons = { today: LayoutGrid, customers: Users, quotes: FileText, bookings: CalendarDays, alerts: Bell, factory: Box, team: UserCog, settings: Gear };
+const icons = { today: LayoutGrid, attendance: Clock, customers: Users, quotes: FileText, bookings: CalendarDays, alerts: Bell, factory: Box, team: UserCog, settings: Gear };
+
+// Five places at most. Settings is under the account button.
+const groups: { name: Key; icon: typeof LayoutGrid; pages: Screen[] }[] = [
+  { name: "sf.nav.today", icon: LayoutGrid, pages: ["today"] },
+  { name: "sf.nav.attendance", icon: Clock, pages: ["attendance"] },
+  { name: "sf.group.customers", icon: Users, pages: ["customers", "quotes", "bookings"] },
+  { name: "sf.group.systems", icon: Wrench, pages: ["alerts", "factory"] },
+  { name: "sf.nav.team", icon: UserCog, pages: ["team"] },
+];
 
 const hashScreen = () => {
   const [, name, arg, extra] = location.hash.split("/");
@@ -31,14 +41,12 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
   const me = data?.team.find((s) => s.id === id);
   const [problem, setProblem] = useState<Key | null>(null);
   const [at, setAt] = useState(hashScreen);
-  const [more, setMore] = useState(false);
   const moved = useRef(false);
 
   useEffect(() => {
     const go = () => {
       moved.current = true;
       setAt(hashScreen());
-      setMore(false);
     };
     addEventListener("hashchange", go);
     return () => removeEventListener("hashchange", go);
@@ -71,13 +79,6 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
   useEffect(() => {
     document.title = `${title} | i-Solar`;
   }, [title]);
-  useEffect(() => {
-    if (!more) return;
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMore(false);
-    addEventListener("keydown", esc);
-    return () => removeEventListener("keydown", esc);
-  }, [more]);
-
   if (!data || !me)
     return (
       <p className="loading" role="status">
@@ -90,20 +91,23 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
     quotes: data.allQuotes.filter((q) => q.status === "new").length,
     alerts: data.allAlerts.filter((a) => !a.handled).length,
   };
-  const link = (s: Screen) => {
-    const Icon = icons[s];
+  // A place with one page for this role is named after that page.
+  const places = groups
+    .map((g) => ({ ...g, pages: g.pages.filter((p) => open.includes(p)) }))
+    .filter((g) => g.pages.length)
+    .map((g) => (g.pages.length > 1 ? g : { ...g, name: name(g.pages[0]), icon: icons[g.pages[0]] }));
+  const group = places.find((g) => g.pages.includes(screen));
+  const link = (g: (typeof places)[number]) => {
+    const Icon = g.icon;
+    const waiting = g.pages.reduce((n, p) => n + (badge[p] ?? 0), 0);
     return (
-      <a key={s} href={`#/${s}`} aria-current={screen === s ? "page" : undefined}>
+      <a key={g.name} href={`#/${g.pages[0]}`} aria-current={g === group ? "page" : undefined}>
         <Icon size={21} aria-hidden="true" />
-        <span>{t(name(s))}</span>
-        {badge[s] ? <b aria-label={t("sf.waiting", { n: badge[s]! })}>{badge[s]}</b> : null}
+        <span>{t(g.name)}</span>
+        {waiting ? <b aria-label={t("sf.waiting", { n: waiting })}>{waiting}</b> : null}
       </a>
     );
   };
-  // Up to five fit along the bottom of a phone.
-  const tabs = open.length > 5 ? open.slice(0, 4) : open;
-  // What waits behind "More" is counted on its button.
-  const behind = open.slice(tabs.length).reduce((n, s) => n + (badge[s] ?? 0), 0);
 
   return (
     <StaffContext.Provider value={{ me, data, today, actions, run }}>
@@ -115,7 +119,7 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
           <a className="side-logo" href="#/today">
             <Logo />
           </a>
-          <nav aria-label={t("x.menu")}>{open.map(link)}</nav>
+          <nav aria-label={t("x.menu")}>{places.map(link)}</nav>
           <button type="button" className="side-out" onClick={onSignOut}>
             <LogOut size={18} aria-hidden="true" />
             {t("st.signOut")}
@@ -131,7 +135,6 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
               <strong>{me.name}</strong>
               <span>
                 {t(`sf.role.${me.role}`)}
-                {!client && ` · ${t("x.sample")}`}
               </span>
             </p>
             <Switches />
@@ -142,12 +145,24 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
               <h1>{title}</h1>
               <p>{day(today, { weekday: "long", day: "numeric", month: "long" })}</p>
             </div>
+            {!client && <p className="sample-banner">{t("x.figures")}</p>}
+            {group && group.pages.length > 1 && (
+              <nav className="sub" aria-label={t(group.name)}>
+                {group.pages.map((p) => (
+                  <a key={p} href={`#/${p}`} aria-current={p === screen ? "page" : undefined}>
+                    {t(name(p))}
+                    {badge[p] ? ` (${badge[p]})` : ""}
+                  </a>
+                ))}
+              </nav>
+            )}
             {(problem || offline) && (
               <p className="problem" role="alert">
                 {t(problem ?? "sf.e.offline")}
               </p>
             )}
             {screen === "today" && <Today />}
+            {screen === "attendance" && <Attendance />}
             {screen === "customers" && <Customers open={at.arg} view={at.extra} />}
             {screen === "quotes" && <Quotes />}
             {screen === "bookings" && <Bookings forCustomer={at.arg} alertId={at.extra} />}
@@ -158,23 +173,8 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
           </main>
         </div>
         <nav className="tabs" aria-label={t("x.menu")}>
-          {tabs.map(link)}
-          {open.length > 5 && (
-            <button type="button" aria-expanded={more} aria-controls="more" onClick={() => setMore(!more)}>
-              {more ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
-              <span>{t("x.more")}</span>
-              {behind > 0 && <b aria-label={t("sf.waiting", { n: behind })}>{behind}</b>}
-            </button>
-          )}
+          {places.map(link)}
         </nav>
-        {more && (
-          <div className="more" id="more">
-            <button type="button" className="shade" aria-label={t("x.close")} onClick={() => setMore(false)} />
-            <nav aria-label={t("x.more")} onClick={(e) => (e.target as Element).closest("a") && setMore(false)}>
-              {open.slice(4).map(link)}
-            </nav>
-          </div>
-        )}
       </div>
     </StaffContext.Provider>
   );

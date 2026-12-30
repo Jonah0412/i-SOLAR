@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useApp } from "./ctx";
 
-export type Series = { name: string; colour: "gen" | "use"; values: number[] };
+export type Series = { name: string; colour: "gen" | "use" | "bat"; values: number[] };
 type Props = {
   label: string;
   /** Short names along the bottom. */

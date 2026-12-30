@@ -3,7 +3,8 @@ import React from "react";
 import { useSite, type Key } from "../i18n";
 import type { StaticId } from "../routes";
 import { Tag } from "../inner/blocks";
-import { Irec, Plant } from "./Sections";
+import { Irec } from "./IrecStory";
+import { Ems3d } from "./Ems3d";
 
 /** Energy Intelligence: the I-REC price and EMS 3D. */
 export function Energy() {
@@ -15,7 +16,7 @@ export function Energy() {
         <p className="lead" data-reveal="rise">{t("m.energy")}</p>
       </div>
       <Irec />
-      <Plant />
+      <Ems3d />
       <p className="wrap">
         <a className="button" href={href("energy")}>
           {t("v.ei.more")}
@@ -31,7 +32,6 @@ export function More() {
   const tiles: [StaticId, Key, Key, React.ComponentProps<typeof Tag>["kind"]][] = [
     ["green", "nav.green", "m.green", "partners"],
     ["player", "nav.player", "m.player", "demo"],
-    ["products", "nav.products", "m.products", "sample"],
     ["projects", "nav.projects", "m.projects", "demo"],
   ];
   return (

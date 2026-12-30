@@ -91,7 +91,7 @@ await check("sign-in: no sample accounts or demo labels; a wrong password is ref
   await signIn(owner, OWNER);
   await owner.locator(".who").waitFor();
   assert(!(await owner.locator(".who").innerText()).includes("Sample"), "marked as sample");
-  assert((await nav(owner)) === "Today,Customers,Quotations,Bookings,Alerts,EMS 3D,Team,Settings", await nav(owner));
+  assert((await nav(owner)) === "Today,Attendance,Customers,Systems,Team", await nav(owner));
 });
 
 await check("the owner adds three people, and each signs in on their own device", async () => {
@@ -111,9 +111,9 @@ await check("the owner adds three people, and each signs in on their own device"
   sales = await enter(staff.sales);
   tech = await enter(staff.tech);
   support = await enter(staff.support);
-  assert((await nav(sales)) === "Today,Customers,Quotations,EMS 3D,Settings", await nav(sales));
-  assert((await nav(tech)) === "Today,My jobs,Settings", await nav(tech));
-  assert((await nav(support)) === "Today,Customers,Bookings,Alerts,EMS 3D,Settings", await nav(support));
+  assert((await nav(sales)) === "Today,Attendance,Customers,EMS 3D", await nav(sales));
+  assert((await nav(tech)) === "Today,Attendance,My jobs", await nav(tech));
+  assert((await nav(support)) === "Today,Attendance,Customers,Systems", await nav(support));
 });
 
 await check("a website request reaches sales while they watch; a won one becomes a customer account", async () => {
@@ -159,7 +159,7 @@ await check("a second customer of the same name gets another username; a new pas
 await check("support plans a visit, the installer sees it and finishes it, the owner reads who did what", async () => {
   await show(tech, "bookings");
   await show(support, "bookings");
-  await support.getByLabel("Customer").selectOption({ label: "Web Visitor" });
+  await support.locator("main form").getByLabel("Customer").selectOption({ label: "Web Visitor" });
   await support.getByLabel("Date").fill(day());
   await support.getByRole("button", { name: "Add visit" }).click();
   const job = support.locator(".card", { hasText: "All upcoming" }).locator(".jobs li", { hasText: "Web Visitor" });
@@ -236,7 +236,7 @@ await check("staff replace their temporary password", async () => {
 await check("a role change and a removal take effect on the other device at once", async () => {
   await show(owner, "team");
   await owner.getByLabel("Role: Daniel").selectOption("support");
-  await sales.waitForFunction(() => document.querySelector(".side nav").innerText.includes("Alerts"), null, { timeout: 8000 });
+  await sales.waitForFunction(() => document.querySelector(".side nav").innerText.includes("Systems"), null, { timeout: 8000 });
   await owner.getByRole("button", { name: "Remove Muthu" }).click();
   await owner.getByRole("button", { name: "Yes, remove" }).click();
   await tech.locator(".login-box").waitFor({ timeout: 8000 });

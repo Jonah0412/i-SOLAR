@@ -210,7 +210,6 @@ function PriceList() {
           </tbody>
         </table>
       </div>
-      <p className="chip">{t("x.sample")}</p>
     </section>
   );
 }

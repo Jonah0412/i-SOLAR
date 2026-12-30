@@ -6,6 +6,7 @@ import { useStaff } from "./ctx";
 import { JobList } from "./Bookings";
 import { access, type Area } from "./store";
 import { client } from "./server";
+import { CheckIn } from "./Attendance";
 
 /** Temporary passwords are known to whoever made them; this replaces one. */
 function Password() {
@@ -52,6 +53,7 @@ export default function Today() {
 
   return (
     <div className="grid">
+      <CheckIn />
       {figures.map(([label, value, href], i) => (
         <a key={label} href={href} className={`card big-stat ${span} ${i === 0 ? "sky" : ""}`}>
           <h2>{t(label)}</h2>

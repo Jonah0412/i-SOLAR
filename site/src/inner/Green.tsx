@@ -3,6 +3,7 @@ import React from "react";
 import { useSite } from "../i18n";
 import { End } from "../home/Sections";
 import { PageHero } from "./parts";
+import { Downloads, ProductList } from "./Products";
 import { Band, Points, useEnquiry, WhatsApp, type Point } from "./blocks";
 
 export default function Green() {
@@ -31,11 +32,13 @@ export default function Green() {
           <a className="button primary" href={enquiry("green")}>
             {t("cta.enquire")}
           </a>
-          <a className="button" href={href("products")}>
+          <a className="button" href="#products">
             {t("v.feat.more")}
           </a>
         </p>
       </Band>
+      <ProductList />
+      <Downloads />
       <Band title="v.gr.model" dark>
         <Points
           numbered

@@ -1,18 +1,16 @@
 // The rest of the home page, one section at a time.
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useSite, type Key } from "../i18n";
 import { money } from "../format";
 import { route } from "../routes";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCount, useProgress } from "./scroll";
-import { irec, sen } from "../irec";
 
-// A statement that fills in word by word, then the four reasons behind it.
+// Why i-Solar: a claim that fills in word by word, then the four reasons behind it.
 export function Say() {
   const { t, lang } = useSite();
-  const text = t("h.say");
+  const text = t("home.why");
   const parts = lang === "zh" ? [...text] : text.split(" ").map((w) => w + " ");
-  const ref = useProgress<HTMLParagraphElement>(
+  const ref = useProgress<HTMLHeadingElement>(
     (p, box) => {
       const words = box.children;
       const upto = p * (words.length + 1);
@@ -23,19 +21,19 @@ export function Say() {
   );
   const why: [Key, Key][] = [
     ["home.safety", "home.safetyText"],
+    ["home.honest", "home.honestText"],
     ["home.quality", "home.qualityText"],
-    ["home.turnkey", "home.turnkeyText"],
     ["home.care", "home.careText"],
   ];
   return (
     <section className="say-x">
       <div className="wrap">
-        <h2>{t("home.why")}</h2>
-        <p className="statement" ref={ref}>
+        <h2 className="statement" ref={ref}>
           {parts.map((word, i) => (
             <span key={i}>{word}</span>
           ))}
-        </p>
+        </h2>
+        <p className="sub">{t("h.say")}</p>
         <ul data-reveal="rise">
           {why.map(([title, body]) => (
             <li key={title}>
@@ -55,7 +53,7 @@ export function Kinds() {
   const [open, setOpen] = useState(0);
   const kinds = [
     ["solutions-home", "nav.solHome", "home.solHomeText", "home"],
-    ["solutions-company", "nav.solCompany", "home.solCompanyText", "shop"],
+    ["solutions-company", "nav.solCompany", "home.solCompanyText", "office"],
     ["solutions-factory", "nav.solFactory", "home.solFactoryText", "factory"],
   ] as const;
   return (
@@ -78,102 +76,10 @@ export function Kinds() {
                 <span className="more-text">{t(text)}</span>
                 <span className="go">{t("h.kinds.open")}</span>
               </span>
-              <em>{t("h.illus")}</em>
             </a>
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-// I-REC: the price for each kWh, with where it comes from.
-export function Irec() {
-  const { t, app } = useSite();
-  return (
-    <section className="irec-x wrap">
-      <div className="irec-box">
-        <div>
-          <h2 key={t("h.irec.title")} data-reveal="lines">{t("h.irec.title")}</h2>
-          <p data-reveal="rise">{t("h.irec.text")}</p>
-          <a className="button" href={app}>
-            {t("h.irec.open")}
-          </a>
-        </div>
-        <div className="irec-figure">
-          <p>
-            <strong>{sen(irec.perKwh, 3)}</strong> {t("h.irec.unit")}
-          </p>
-          <small>{t("h.irec.source")}</small>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// EMS 3D: a still of the sample plant, swapped for the live view when asked for.
-// The live view is a large file, so nobody downloads it just by reading the page.
-export function Plant() {
-  const { t, href, asset } = useSite();
-  const [open, setOpen] = useState(false);
-  const [height, setHeight] = useState<number>();
-  const frame = useRef<HTMLIFrameElement>(null);
-  const still = useRef<HTMLButtonElement>(null);
-  const shut = useRef<HTMLButtonElement>(null);
-  const asked = useRef(false);
-  const page = asset("factory/index.html");
-  // The view says how tall it is, so none of it is cut off.
-  useEffect(() => {
-    const said = (e: MessageEvent) => e.source === frame.current?.contentWindow && typeof e.data?.isolarPlant === "number" && setHeight(e.data.isolarPlant + 2);
-    addEventListener("message", said);
-    return () => removeEventListener("message", said);
-  }, []);
-  // The page changed height, so the scrolling sections below are measured again.
-  useLayoutEffect(() => {
-    ScrollTrigger.refresh();
-  }, [open, height]);
-  // Keyboard users stay where they were when the picture and the view swap.
-  useEffect(() => {
-    if (asked.current) (open ? shut : still).current?.focus({ preventScroll: true });
-  }, [open]);
-  const swap = (next: boolean) => {
-    asked.current = true;
-    setOpen(next);
-  };
-  return (
-    <section className="plant-x wrap">
-      <div className="head">
-        <h2 key={t("h.d3.title")} data-reveal="lines">{t("h.d3.title")}</h2>
-        <p data-reveal="rise">{t("h.d3.text")}</p>
-        <a className="button" href={`${href("quote")}?type=company&ems=1`}>
-          {t("pr.ems.quote")}
-        </a>
-      </div>
-      <figure>
-        {open ? (
-          <iframe ref={frame} title="EMS 3D" src={`${page}#embed-light`} style={height ? { height } : undefined} />
-        ) : (
-          <button type="button" className="still" ref={still} onClick={() => swap(true)}>
-            <img src={asset("img/plant-1520.webp")} srcSet={`${asset("img/plant-760.webp")} 760w, ${asset("img/plant-1520.webp")} 1520w`} sizes="(max-width: 1200px) 100vw, 1200px" width="1520" height="930" alt={t("h.d3.alt")} loading="lazy" />
-            <span className="button primary">{t("h.d3.open")}</span>
-          </button>
-        )}
-        <figcaption>
-          <span>{t("h.d3.note")}</span>
-          {open && (
-            <button type="button" ref={shut} onClick={() => swap(false)}>
-              {t("h.d3.close")}
-            </button>
-          )}
-          {/* Full screen in place, so there is no third address to remember.
-              iPhones cannot do this for a frame, so they are not offered it. */}
-          {open && document.fullscreenEnabled && (
-            <button type="button" onClick={() => frame.current?.requestFullscreen()}>
-              {t("h.d3.full")}
-            </button>
-          )}
-        </figcaption>
-      </figure>
     </section>
   );
 }
@@ -247,7 +153,6 @@ export function End({ title, to }: { title?: string; to?: string }) {
         </div>
         <div className="picture" data-reveal="media">
           <img src={asset("img/crew-2000.webp")} srcSet={`${asset("img/crew-1100.webp")} 1100w, ${asset("img/crew-2000.webp")} 2000w`} sizes="(min-width: 860px) 60vw, 100vw" width="2000" height="1125" alt="" loading="lazy" />
-          <em>{t("h.illus")}</em>
         </div>
       </div>
     </section>

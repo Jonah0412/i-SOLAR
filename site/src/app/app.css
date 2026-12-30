@@ -1,10 +1,10 @@
 /* The customer app: soft rounded cards, dark pill controls, one pale blue
    accent. Colours and type come from the website. */
-:root { --gen: #b7791f; --use: #2a78c8; --card: var(--surface); --soft: 22px; --good: #2f6b1c; --warn: #9a4a06; --warn-bg: #fbead4; --bad: #a3231f; --side: 248px; }
+:root { --gen: #b7791f; --use: #2a78c8; --bat: #1b8a5a; --card: var(--surface); --soft: 22px; --good: #2f6b1c; --warn: #9a4a06; --warn-bg: #fbead4; --bad: #a3231f; --side: 248px; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --gen: #c98a1c; --use: #4a9be0; --good: #9fd17f; --warn: #f2b866; --warn-bg: #3a2a0d; --bad: #ff9d93; }
+  :root:not([data-theme="light"]) { --gen: #c98a1c; --use: #4a9be0; --bat: #3fae7c; --good: #9fd17f; --warn: #f2b866; --warn-bg: #3a2a0d; --bad: #ff9d93; }
 }
-:root[data-theme="dark"] { --gen: #c98a1c; --use: #4a9be0; --good: #9fd17f; --warn: #f2b866; --warn-bg: #3a2a0d; --bad: #ff9d93; }
+:root[data-theme="dark"] { --gen: #c98a1c; --use: #4a9be0; --bat: #3fae7c; --good: #9fd17f; --warn: #f2b866; --warn-bg: #3a2a0d; --bad: #ff9d93; }
 
 /* One type scale, three weights and one spacing scale. Use these, not numbers. */
 :root {
@@ -70,8 +70,9 @@ label input, label select { font-weight: var(--w-regular); font-size: var(--t-bo
 .back:hover { text-decoration: underline; text-underline-offset: 4px; }
 .login-box { width: 100%; max-width: 420px; margin: auto; padding-top: 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; justify-items: start; animation: rise 0.6s var(--ease) both; }
 .login-logo { color: var(--logo); }
-.login-logo .logo-art { height: 34px; }
+.login-logo .logo-art { height: 56px; }
 .login-box h1 { text-transform: uppercase; font-weight: var(--w-strong); font-stretch: 118%; }
+.login-box h1.welcome { font-size: clamp(2.2rem, 5.4vw, 3.2rem); font-weight: 800; line-height: 1.04; }
 .demo-note { font-weight: var(--w-regular); color: var(--quiet); font-size: var(--t-small); }
 .login-box form { display: grid; gap: 14px; width: 100%; }
 .code-note { padding: 12px 14px; border-radius: 14px; background: var(--raised); font-size: var(--t-small); }
@@ -87,7 +88,6 @@ label input, label select { font-weight: var(--w-regular); font-size: var(--t-bo
   .login-picture img { width: 100%; height: 100%; object-fit: cover; animation: settle 1.6s var(--ease) both; }
   .login-picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(14 15 2 / 0.86)); }
   .login-picture p { position: absolute; z-index: 1; left: 36px; bottom: 36px; right: 36px; font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: var(--w-strong); font-stretch: 116%; line-height: 1.04; text-transform: uppercase; }
-  .login-picture em { position: absolute; z-index: 1; right: 16px; top: 16px; font-style: normal; font-size: var(--t-meta); padding: 3px 9px; border-radius: 99px; background: rgb(14 15 2 / 0.7); }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes settle { from { scale: 1.12; } }
@@ -277,6 +277,7 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 .legend li, .tip span { display: flex; align-items: center; gap: 6px; }
 .legend i, .tip i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
 i.gen { background: var(--gen); }
+i.bat { background: var(--bat); }
 i.use { background: var(--use); }
 .plot { position: relative; min-width: 0; }
 .plot svg { display: block; max-width: none; overflow: visible; touch-action: pan-y; }
@@ -293,6 +294,40 @@ i.use { background: var(--use); }
 .line.use .stroke { stroke: var(--use); }
 .line.gen .area { fill: var(--gen); opacity: 0.14; }
 .line.use .area { fill: var(--use); opacity: 0.14; }
+.line.bat .stroke { stroke: var(--bat); }
+
+/* Overview: the payback card, the month, and the small row under the chart. */
+.card.roi { justify-items: stretch; background: var(--sky); border-color: var(--sky); color: #161605; }
+.roi h2 { font-size: var(--t-small); font-weight: var(--w-strong); color: #2b2b14; }
+.roi .figure { font-size: var(--t-figure); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.roi .progress { background: rgb(22 22 5 / 0.16); }
+.roi .progress i { background: #161605; }
+.roi dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 24px; margin: 8px 0 0; }
+.roi dt, .month-facts dt { font-size: var(--t-small); }
+.roi dd, .month-facts dd { margin: 2px 0 0; font-size: 1.35rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.roi dd small, .month-facts dd small { display: block; font-size: var(--t-small); font-weight: 500; }
+.roi details { font-size: var(--t-small); }
+.roi summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+.month-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; margin: 0 0 12px; }
+.month-facts.stack { grid-template-columns: 1fr; }
+.month-facts dt { color: var(--quiet); }
+.billbars { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.billbars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; font-size: var(--t-small); }
+.billbars li span { grid-column: 1 / -1; color: var(--quiet); }
+.billbars li i { height: 14px; border-radius: 0 4px 4px 0; justify-self: start; }
+.billbars .before { background: var(--quiet); }
+.billbars .after { background: var(--gen); }
+.billbars b { font-variant-numeric: tabular-nums; }
+.irec-small h2 { display: flex; align-items: center; gap: var(--s2); }
+.irec-small .figure { font-size: 2rem; font-weight: 800; }
+.card.angpau { display: flex; grid-auto-flow: column; gap: 14px; align-items: flex-start; }
+.angpau > svg { flex: none; }
+.angpau h2 { margin-bottom: 4px; }
+.angpau p { font-size: var(--t-small); }
+.angpau .hint { margin-top: 8px; }
+.health > p:first-of-type { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.health .good svg { color: var(--good); }
+.health .bad svg { color: var(--warn); }
 .stroke.expected { stroke-dasharray: 3 6; }
 .line circle { stroke: var(--card); stroke-width: 2; }
 .line.gen circle { fill: var(--gen); }
@@ -496,3 +531,32 @@ input[autocomplete="new-password"] { width: min(360px, 100%); }
 }
 /* On a phone, leave room to scroll past the plant view. */
 @media (max-width: 700px) { .plant iframe { height: clamp(400px, 60vh, 620px); } }
+
+.sample-banner { margin: 0 0 14px; padding: 8px 14px; border-radius: 99px; border: 1px dashed var(--line); font-size: var(--t-small); color: var(--quiet); width: fit-content; }
+.about-passport { margin-bottom: 14px; }
+.about-passport summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: var(--w-strong); }
+.about-passport p { max-width: 68ch; margin-bottom: 10px; }
+
+/* Staff attendance. */
+.card.checkin { display: grid; gap: 16px; }
+.checkin h2 { font-size: var(--t-small); color: var(--quiet); }
+.checkin .state { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 750; }
+.checkin .timer { display: flex; align-items: center; gap: 8px; font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.checkin-do { display: grid; gap: 10px; align-content: start; }
+.checkin-do label { display: grid; gap: 6px; font-size: var(--t-small); }
+.checkin-do select { width: 100%; min-height: 48px; }
+.checkin .button.big { min-height: 72px; justify-content: center; font-size: 1.3rem; }
+.checkin .button.photo[aria-pressed="true"] { border-style: dashed; }
+.checkin .forgot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 14px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn); }
+.checkin .forgot p { width: 100%; font-weight: var(--w-strong); }
+.checkin .forgot label { display: grid; gap: 4px; font-size: var(--t-small); }
+@media (min-width: 720px) { .card.checkin { grid-template-columns: 1fr 1fr; } }
+.filters-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 14px; }
+.filters-row label { display: grid; gap: 4px; font-size: var(--t-small); }
+.filters-row :is(input, select) { min-height: 44px; }
+/* Wide tables scroll inside their card, never the page. */
+.card:has(.wide) { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.wide { overflow-x: auto; }
+table.attend { width: 100%; }
+table.attend td, table.attend th { white-space: nowrap; text-align: left; }
+.chip.warn { margin-left: 8px; background: var(--warn-bg); border-color: var(--warn); color: var(--ink); }

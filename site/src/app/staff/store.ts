@@ -82,13 +82,13 @@ export type State = {
   log: Entry[];
 };
 
-export type Screen = "today" | "customers" | "quotes" | "bookings" | "alerts" | "factory" | "team" | "settings";
+export type Screen = "today" | "attendance" | "customers" | "quotes" | "bookings" | "alerts" | "factory" | "team" | "settings";
 /** What each role may open. */
 export const access: Record<Role, Screen[]> = {
-  owner: ["today", "customers", "quotes", "bookings", "alerts", "factory", "team", "settings"],
-  sales: ["today", "customers", "quotes", "factory", "settings"],
-  installer: ["today", "bookings", "settings"],
-  support: ["today", "customers", "bookings", "alerts", "factory", "settings"],
+  owner: ["today", "attendance", "customers", "quotes", "bookings", "alerts", "factory", "team", "settings"],
+  sales: ["today", "attendance", "customers", "quotes", "factory", "settings"],
+  installer: ["today", "attendance", "bookings", "settings"],
+  support: ["today", "attendance", "customers", "bookings", "alerts", "factory", "settings"],
 };
 /** What each role may change. */
 export const may = {

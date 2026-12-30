@@ -325,3 +325,5 @@ html.boot .loader { display: grid; place-items: center; position: fixed; inset: 
   .button:hover, .solutions a:hover .media { transform: none; }
   html.boot .loader { display: none; }
 }
+
+.sample-strip { padding: 10px var(--gutter); border-block: 1px solid var(--line); text-align: center; font-size: 0.875rem; color: var(--quiet); }

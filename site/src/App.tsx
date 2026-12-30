@@ -6,6 +6,9 @@ import Footer from "./Footer";
 import { Page } from "./pages";
 import { Mark } from "./Logo";
 
+// Pages that show made-up prices, savings or readings.
+const figures = /^(home|calculator|solutions.*|how|pricing|energy|player)$/;
+
 function Frame() {
   const { t, page } = useSite();
   return (
@@ -16,6 +19,7 @@ function Frame() {
       <Header />
       <main id="main" tabIndex={-1} key={page} className={page === "home" ? "home" : "inner"}>
         <Page id={page} />
+        {page && figures.test(page) && <p className="sample-strip">{t("sample.figures")}</p>}
       </main>
       <Footer />
       {/* Three slanted bars, after the logo, that cover a change of page. */}

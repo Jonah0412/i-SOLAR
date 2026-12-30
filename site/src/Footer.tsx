@@ -125,7 +125,6 @@ export default function Footer() {
         <Logo />
       </div>
       <div className="wrap foot-end">
-        <p>{t("foot.illustration")}</p>
         <p>
           <a href={href("privacy")}>{t("title.privacy")}</a>
           <a href={href("terms")}>{t("title.terms")}</a>

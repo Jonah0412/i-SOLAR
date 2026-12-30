@@ -10,7 +10,7 @@ export function Weather({ className }: { className: string }) {
   const { forecast } = useAccount();
   const { t, num, day } = useApp();
   return (
-    <Card title={t("ov.weather")} className={className} extra={<span className="chip">{t("x.sample")}</span>}>
+    <Card title={t("ov.weather")} className={className}>
       <ul className="weather">
         {forecast.map((f) => {
           const Icon = skies[f.sky];

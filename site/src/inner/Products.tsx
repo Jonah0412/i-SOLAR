@@ -5,7 +5,6 @@ import { useSite } from "../i18n";
 import { brochures, categories, file, products, say, type CategoryId, type Product } from "../catalogue";
 import { productPage } from "../routes";
 import { End } from "../home/Sections";
-import { PageHero } from "./parts";
 import { Band, Tag, useEnquiry, WhatsApp } from "./blocks";
 
 export function Cards({ list }: { list: Product[] }) {
@@ -18,7 +17,6 @@ export function Cards({ list }: { list: Product[] }) {
             {p.image && (
               <figure>
                 <img src={asset(file(p.image))} alt="" loading="lazy" width="400" height="300" />
-                <em>{t("h.illus")}</em>
               </figure>
             )}
             <span className="kind">{t(`v.cat.${p.category}`)}</span>
@@ -33,7 +31,7 @@ export function Cards({ list }: { list: Product[] }) {
 }
 
 /** Every datasheet and brochure that has been added. */
-function Downloads() {
+export function Downloads() {
   const { t, asset, lang } = useSite();
   const list = [
     ...brochures.map((b) => ({ id: b.id, title: say(b.title, lang), path: b.file })),
@@ -59,11 +57,13 @@ function Downloads() {
   );
 }
 
-export function Catalogue() {
+/** The catalogue, as a part of the Green Building page. */
+export function ProductList() {
   const { t, lang } = useSite();
   const [text, setText] = useState("");
   const [only, setOnly] = useState<CategoryId | "">("");
-  // Links can open one category: products/?category=batteries
+  const [all, setAll] = useState(false);
+  // Links can open one category: green-building/?category=batteries#products
   useEffect(() => {
     const given = new URLSearchParams(location.search).get("category") as CategoryId;
     if (categories.includes(given)) setOnly(given);
@@ -73,10 +73,11 @@ export function Catalogue() {
     (p) => (!only || p.category === only) && (!needle || [say(p.name, lang), say(p.summary, lang), p.brand ?? "", t(`v.cat.${p.category}`)].join(" ").toLowerCase().includes(needle)),
   );
   const used = categories.filter((c) => products.some((p) => p.category === c));
+  // Six to start with, so the page stays short.
+  const shown = all || only || needle ? list : list.slice(0, 6);
   return (
-    <>
-      <PageHero title={t("nav.products")} lead={t("page.products")} />
-      <section className="catalogue wrap">
+    <section className="catalogue wrap" id="products">
+      <h2>{t("nav.products")}</h2>
         <div className="filters" role="search">
           <label>
             <span>{t("v.pr.search")}</span>
@@ -97,11 +98,28 @@ export function Catalogue() {
         <p className="quiet" role="status">
           {list.length === 1 ? t("v.pr.one") : t("v.pr.count", { n: list.length })}
         </p>
-        {list.length ? <Cards list={list} /> : <p className="empty">{t("v.pr.none")}</p>}
-      </section>
-      <Downloads />
-      <End />
-    </>
+        {list.length ? <Cards list={shown} /> : <p className="empty">{t("v.pr.none")}</p>}
+      {shown.length < list.length && (
+        <p>
+          <button type="button" className="button" onClick={() => setAll(true)}>
+            {t("v.pr.showAll", { n: list.length })}
+          </button>
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** The old address of the catalogue: sends visitors on to where it is now. */
+export function Moved() {
+  const { t, href } = useSite();
+  return (
+    <section className="page-head wrap">
+      <h1>{t("nav.products")}</h1>
+      <a className="button primary" href={`${href("green")}#products`}>
+        {t("v.pr.moved")}
+      </a>
+    </section>
   );
 }
 
@@ -117,13 +135,12 @@ export function ProductPage({ id }: { id: string }) {
     <>
       <article className="product wrap">
         <p>
-          <a href={href("products")}>{t("v.pr.back")}</a>
+          <a href={`${href("green")}#products`}>{t("v.pr.back")}</a>
         </p>
         <div className="cols">
           {p.image && (
             <figure>
               <img src={asset(file(p.image))} alt="" width="400" height="300" />
-              <em>{t("h.illus")}</em>
             </figure>
           )}
           <div>

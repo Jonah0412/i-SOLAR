@@ -50,7 +50,6 @@ export function SolutionsIndex() {
                 <span className="about">{t(kinds[kind].text)}</span>
                 <span className="go">{t("h.kinds.open")}</span>
               </span>
-              <em>{t("h.illus")}</em>
             </a>
           </li>
         ))}
@@ -93,7 +92,7 @@ export function SolutionsIndex() {
       </section>
       <Band title="v.bess.h" text="v.bess.text" tag="partners">
         <p className="actions">
-          <a className="button" href={`${href("products")}?category=batteries`}>
+          <a className="button" href={`${href("green")}?category=batteries#products`}>
             {t("v.feat.more")}
           </a>
         </p>

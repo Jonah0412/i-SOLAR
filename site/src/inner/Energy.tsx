@@ -1,19 +1,13 @@
-// Energy Intelligence: the EMS add-on, I-REC and reporting support, and the
+// Energy Intelligence: I-REC, EMS 3D and reporting support, and the
 // i-Solar Player page.
 import React from "react";
 import { useSite } from "../i18n";
-import { End, Irec, Plant } from "../home/Sections";
+import { End } from "../home/Sections";
+import { Irec } from "../home/IrecStory";
+import { Ems3d } from "../home/Ems3d";
+import { Passport } from "./Passport";
 import { PageHero } from "./parts";
 import { Band, Points, Tag, useEnquiry, type Point } from "./blocks";
-
-const ems: Point[] = [
-  { head: "v.ems.m1", text: "v.ems.m1t", tag: "demo" },
-  { head: "v.ems.m2", text: "v.ems.m2t", tag: "demo" },
-  { head: "v.ems.m3", text: "v.ems.m3t", tag: "demo" },
-  { head: "v.ems.m4", text: "v.ems.m4t", tag: "demo" },
-  { head: "v.ems.m5", text: "v.ems.m5t", tag: "demo" },
-  { head: "v.ems.m6", text: "v.ems.m6t", tag: "planned" },
-];
 
 export function Energy() {
   const { t, href } = useSite();
@@ -33,10 +27,7 @@ export function Energy() {
       <div id="irec">
         <Irec />
       </div>
-      <Band id="ems" title="v.ems.h" text="v.ems.text">
-        <Points items={ems} fold />
-      </Band>
-      <Plant />
+      <Ems3d />
       <Band id="esg" title="v.esg.h">
         <Points
           fold
@@ -84,6 +75,7 @@ export function Player() {
         <Points items={player} fold />
         <p className="quiet note">{t("v.pl.demoNote")}</p>
       </Band>
+      <Passport />
       <End />
     </>
   );

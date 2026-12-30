@@ -107,7 +107,6 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
       <div className="login-picture" aria-hidden="true">
         <img src="../img/sol-home-1100.webp" alt="" />
         <p>{t("li.line")}</p>
-        <em>{t("x.illustration")}</em>
       </div>
       <main id="main" className="login-side" tabIndex={-1}>
         <div className="login-top">
@@ -135,7 +134,7 @@ export default function Login({ invite, onSignIn, staffDoor, onStaffDoor, onStaf
             <StaffLogin onSignIn={onStaff} />
           ) : (
             <>
-              <h1>{t("li.title")}</h1>
+              <h1 className="welcome">{t("li.welcome")}</h1>
               <p className="demo-note">{t("li.demo")}</p>
               <Pills
                 label={t("li.way")}

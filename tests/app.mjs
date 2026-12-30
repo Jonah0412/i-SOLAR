@@ -75,7 +75,10 @@ await check("the website's login links open the app in the same language", async
     const context = await browser.newContext();
     const page = await context.newPage();
     await page.goto(base + path);
-    const links = await page.locator('a[href*="app/"]').evaluateAll((list) => list.map((a) => a.href));
+    const all = await page.locator('a[href*="app/"]').evaluateAll((list) => list.map((a) => a.href));
+    // The demo dashboard link also says which sample account to open.
+    const links = all.filter((l) => !l.includes("demo="));
+    assert(all.filter((l) => l.includes("demo=")).every((l) => l === `${base}app/?${lang === "en" ? "" : "lang=" + lang + "&"}demo=factory`), all.join(" "));
     assert(links.length >= 2, `${path}: ${links.length} links`);
     assert(links.every((l) => l === `${base}app/${lang === "en" ? "" : "?lang=" + lang}`), links.join(" "));
     await page.goto(links[0]);
@@ -345,7 +348,7 @@ await check("I-REC: a price for each kWh, and what this customer's own solar com
   const shown = "RM\u00a0" + perKwh.toFixed(3);
   for (const who of accounts) {
     const page = await open({ who });
-    assert((await text(page, ".irec-hero")).includes(shown), `${who}: no price on the first screen`);
+    assert((await text(page, ".irec-small")).includes(shown), `${who}: no price on the first screen`);
     await show(page, "irec");
     assert((await text(page, ".irec-price")).includes(shown), `${who}: no price`);
     assert((await text(page)).includes("i-Solar does not issue I-RECs"), `${who}: does not say who issues them`);
@@ -457,10 +460,10 @@ await check("staff: a wrong password is refused; each role gets only its own scr
   await page.locator("form button[type=submit]").click();
   assert((await text(page, ".error")).includes("not right"), "a wrong password got in");
   const wanted = {
-    owner: "Today,Customers,Quotations,Bookings,Alerts,EMS 3D,Team,Settings",
-    sales: "Today,Customers,Quotations,EMS 3D,Settings",
-    tech1: "Today,My jobs,Settings",
-    support: "Today,Customers,Bookings,Alerts,EMS 3D,Settings",
+    owner: "Today,Attendance,Customers,Systems,Team",
+    sales: "Today,Attendance,Customers,EMS 3D",
+    tech1: "Today,Attendance,My jobs",
+    support: "Today,Attendance,Customers,Systems",
   };
   for (const [who, list] of Object.entries(wanted)) {
     const tab = await another(page, who);
@@ -473,6 +476,45 @@ await check("staff: a wrong password is refused; each role gets only its own scr
     }
     await tab.close();
   }
+});
+
+await check("staff: check in and out, with the job's address, a late flag and a forgotten day", async () => {
+  const page = await staffOf("tech1", "en", { viewport: { width: 390, height: 844 } });
+  assert((await page.locator(".tabs a").count()) <= 5, "more than five places in the menu");
+  const card = page.locator(".checkin");
+  assert((await card.locator(".state").innerText()) === "Not checked in yet", "already checked in");
+  assert((await card.locator("select option").count()) === 2, "not today's job and the office");
+  assert((await card.locator(".forgot").count()) === 1, "no reminder about the day left open");
+  await card.locator(".forgot input").fill("17:45");
+  await card.getByRole("button", { name: "Save time" }).click();
+  assert((await card.locator(".forgot").count()) === 0, "the reminder stayed");
+  await card.getByRole("button", { name: "Check in" }).click();
+  assert((await card.locator(".state").innerText()).startsWith("Checked in at"), "not checked in");
+  assert((await card.innerText()).includes("Location: Nurul Huda, Port Dickson"), "no job address");
+  assert((await card.locator(".timer").innerText()) === "0:00:00", "no timer");
+  await page.reload();
+  await card.getByRole("button", { name: "Check out" }).click();
+  assert((await card.locator(".state").innerText()).startsWith("Checked out at"), "not checked out");
+  await show(page, "attendance");
+  const mine = await page.locator("table.mine tbody tr").allInnerTexts();
+  assert(mine[0].startsWith("28 Dec") && mine[1].includes("5:45 pm"), `today first, then the day just saved: ${mine.slice(0, 2)}`);
+  assert((await page.locator("table.team").count()) === 0, "an installer sees the whole team");
+  await page.context().close();
+
+  const owner = await staffOf("owner");
+  await show(owner, "attendance");
+  const row = (name) => owner.locator("table.team tbody tr", { hasText: name });
+  assert((await owner.locator("table.team tbody tr").count()) === 5, "not all the staff");
+  assert((await row("Ong Mei Ling").innerText()).includes("On leave"), "no leave");
+  assert((await row("Amir Hamzah").innerText()).includes("Late"), "9:14 is not late at 9:00");
+  await owner.getByLabel("Work starts at").fill("09:30");
+  assert(!(await row("Amir Hamzah").innerText()).includes("Late"), "9:14 is late at 9:30");
+  await owner.getByLabel("Staff").selectOption("sales");
+  assert((await owner.locator("table.team tbody tr").count()) === 1, "the staff filter does nothing");
+  const [file] = await Promise.all([owner.waitForEvent("download"), owner.getByRole("button", { name: "Export CSV" }).click()]);
+  const csv = await readFile(await file.path(), "utf8");
+  assert(file.suggestedFilename().endsWith(".csv") && csv.includes('"Daniel Tan","Sales","Checked in"'), csv);
+  await owner.context().close();
 });
 
 await check("staff: two people on two tabs see each other's work, and who did it", async () => {
@@ -648,9 +690,9 @@ await check("staff: the owner adds, changes and removes people, but never themse
   await page.locator("form button[type=submit]").click();
   assert((await text(page, ".verdict")).includes("sign in with kamal"), "no sign-in details shown");
   const tab = await another(page, "kamal");
-  assert((await nav(tab)).join() === "Today,Customers,Quotations,EMS 3D,Settings", "new person has the wrong screens");
+  assert((await nav(tab)).join() === "Today,Attendance,Customers,EMS 3D", "new person has the wrong screens");
   await page.getByLabel("Role: Kamal").selectOption("support");
-  await tab.waitForFunction(() => document.querySelector(".side nav").innerText.includes("Alerts"));
+  await tab.waitForFunction(() => document.querySelector(".side nav").innerText.includes("Systems"));
   await page.getByRole("button", { name: "Remove Kamal" }).click();
   await page.getByRole("button", { name: "Yes, remove" }).click();
   await tab.locator(".login-box").waitFor();
@@ -688,7 +730,7 @@ await check("staff: customers can be searched and filtered; alerts can be handle
 
 await check("staff: every screen and role, three languages: no missing words, 320 to 1440 without sideways scroll, axe light and dark", async () => {
   const problems = [];
-  const views = { owner: ["today", "customers", "customers/home", "customers/new", "quotes", "bookings", "alerts", "factory", "team"], sales: ["today"], tech1: ["today", "bookings", "factory"], support: ["today"] };
+  const views = { owner: ["today", "attendance", "customers", "customers/home", "customers/new", "quotes", "bookings", "alerts", "factory", "team"], sales: ["today"], tech1: ["today", "attendance", "bookings", "factory"], support: ["today"] };
   for (const lang of langs) {
     for (const [who, list] of Object.entries(views)) {
       const page = await staffOf(who, lang);

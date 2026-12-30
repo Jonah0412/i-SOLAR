@@ -108,8 +108,9 @@ export type Live = {
   held: number;
 };
 
-/** The battery, hour by hour: filled from spare sun, and drawn on as the chosen mode allows. */
-function store(account: Account, s: Settings): Live["battery"] {
+/** The battery through the whole day, hour by hour: filled from spare sun, and
+    drawn on as the chosen mode allows. Hours after now are what is expected. */
+export function batteryDay(account: Account, s: Settings): { flows: number[]; held: number; size: number } | null {
   const { profile, today, now, date } = account;
   if (!profile.battery) return null;
   const list = inverters(profile);
@@ -117,17 +118,27 @@ function store(account: Account, s: Settings): Live["battery"] {
   const power = size / 2;
   const floor = (size * s.reserve) / 100;
   const since = s.from?.date === date && s.from.hour <= now ? s.from : null;
-  let held = since ? since.held : size * 0.35;
-  let flow = 0;
-  for (let h = since ? since.hour : 0; h <= now; h++) {
+  let held = size * 0.35;
+  let atNow = held;
+  const flows: number[] = [];
+  for (let h = 0; h < today.length; h++) {
+    const changed = since?.hour === h;
+    if (changed) held = since!.held;
     const made = sum(list.map((i) => (today[h].gen[profile.sites.findIndex((x) => x.id === i.site)] * i.kw * share(i, s.off)) / profile.sites.find((x) => x.id === i.site)!.kwp));
     const spare = made - today[h].use - (h === now && s.ev.on && profile.ev ? Math.min(s.ev.limit, profile.ev.kw) : 0);
     const mayDraw = s.mode === "self" || (s.mode === "tou" && h >= 14 && h < 22);
-    flow = spare > 0 ? Math.min(spare, size - held, power) : mayDraw ? -Math.min(-spare, Math.max(0, held - floor), power) : 0;
+    const flow = spare > 0 ? Math.min(spare, size - held, power) : mayDraw ? -Math.min(-spare, Math.max(0, held - floor), power) : 0;
+    flows.push(flow);
     // The hour of the change is already counted in where it stood.
-    if (!(since && h === since.hour)) held += flow;
+    if (!changed) held += flow;
+    if (h === now) atNow = held;
   }
-  return { level: held / size, flow };
+  return { flows, held: atNow, size };
+}
+
+function store(account: Account, s: Settings): Live["battery"] {
+  const day = batteryDay(account, s);
+  return day && { level: day.held / day.size, flow: day.flows[account.now] };
 }
 
 export function live(account: Account, s: Settings): Live {

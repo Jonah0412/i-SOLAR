@@ -28,7 +28,6 @@ export default function Packages({ only, heading }: { only?: string; heading: st
           const supply: Key = p.type !== "home" ? "pk.phaseC" : p.kwp <= 5 ? "pk.phase1" : "pk.phase3";
           return (
             <li key={p.id}>
-              <p className="chip">{t("x.sample")}</p>
               <h3>{t(`pk.${p.id}` as Key)}</h3>
               <p className="size">
                 {number(p.kwp, lang, 1)} <span>kWp</span>

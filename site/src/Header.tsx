@@ -174,7 +174,7 @@ export default function Header() {
                 <Dropdown key={entry.label} entry={entry} open={drop === entry.label} set={(open) => setDrop((now) => (open ? entry.label : now === entry.label ? null : now))} />
               ) : (
                 <li key={entry.label}>
-                  <a href={href(entry.to!)} aria-current={entry.to === page || (entry.to === "products" && page?.startsWith("product:")) ? "page" : undefined}>
+                  <a href={href(entry.to!)} aria-current={entry.to === page || (entry.to === "green" && page?.startsWith("product:")) ? "page" : undefined}>
                     {t(entry.label)}
                   </a>
                 </li>

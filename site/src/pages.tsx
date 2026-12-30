@@ -10,7 +10,7 @@ import { About, Contact, Quote, Sustainability } from "./inner/Company";
 import { Article, Blog, Faq, Legal } from "./inner/Reading";
 import { Energy, Player } from "./inner/Energy";
 import Green from "./inner/Green";
-import { Catalogue, ProductPage } from "./inner/Products";
+import { Moved, ProductPage } from "./inner/Products";
 import Projects from "./inner/Projects";
 import Partners from "./inner/Partners";
 import Calculator from "./inner/Calculator";
@@ -20,7 +20,7 @@ const pages: Record<StaticId, () => React.ReactNode> = {
   energy: () => <Energy />,
   player: () => <Player />,
   green: () => <Green />,
-  products: () => <Catalogue />,
+  products: () => <Moved />,
   projects: () => <Projects />,
   partners: () => <Partners />,
   home: () => <Home />,

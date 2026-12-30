@@ -4,7 +4,8 @@
 // (for example Huawei FusionSolar), write another Source that returns the same
 // Account and swap it in at the bottom of this file. Nothing else changes.
 import sample from "../../content/dashboard.json";
-import { estimate, type Segment } from "../../../src/savings";
+import type { Segment } from "../../../src/savings";
+import { monthlyUse, settings, shareFor, type Building } from "../quick";
 
 export type Id = "home" | "company" | "office" | "factory";
 /** A person on a company or factory account. The owner decides who else is on it. */
@@ -57,6 +58,7 @@ export type Account = {
 };
 export type Source = { load: (id: Id) => Promise<Account> };
 
+export const buildingOf = (segment: Segment): Building => (segment === "Home" ? "home" : segment === "Business" ? "company" : "factory");
 export const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 export const YIELD = 1200;
 /** Tonnes of CO2 avoided for each kWh: Peninsular grid, 2024 provisional. */
@@ -158,8 +160,11 @@ function build(raw: Raw, clock: number): Account {
   const date = iso(local.getTime());
   const now = local.getUTCHours();
   const size = sum(profile.sites.map((s) => s.kwp));
-  const plan = estimate({ segment: profile.segment, bill: profile.bill, kwp: size, battery: !!profile.battery && profile.segment === "Home" });
-  const used = (d: string) => plan.use * (12 / 365) * week[profile.segment][new Date(d).getUTCDay()] * (0.93 + chance(d + id) * 0.14);
+  const building = buildingOf(profile.segment);
+  // The same maths as the website calculator, so the two never disagree.
+  const use = monthlyUse(building, profile.bill);
+  const yearly = 12 * profile.bill * shareFor(building, profile.bill, size, settings.share.independent.mix);
+  const used = (d: string) => use * (12 / 365) * week[profile.segment][new Date(d).getUTCDay()] * (0.93 + chance(d + id) * 0.14);
 
   const days: Day[] = [];
   for (let d = profile.installed; d < date; d = addDays(d, 1)) {
@@ -184,7 +189,7 @@ function build(raw: Raw, clock: number): Account {
       { date: profile.installed, type: "install" as const },
     ].sort((a, b) => b.date.localeCompare(a.date)),
     alerts: alerts.map((a, i) => ({ id: `${id}-${i}`, date: addDays(date, -a.daysAgo), type: a.type as Alert["type"], site: "site" in a ? (a.site as string) : undefined })),
-    yearly: plan.savings,
+    yearly,
   };
 }
 

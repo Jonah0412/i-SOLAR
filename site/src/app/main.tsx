@@ -162,7 +162,7 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
             <p className="who">
               <strong>{account.profile.name}</strong>
               <span>
-                {account.profile.place} · {t("x.sample")}
+                {account.profile.place}
               </span>
             </p>
             <Switches />
@@ -179,6 +179,7 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
               <h1>{title}</h1>
               <p>{day(account.date, { weekday: "long", day: "numeric", month: "long" })}</p>
             </div>
+            <p className="sample-banner no-print">{t("x.figures")}</p>
             {group && group.pages.length > 1 && (
               <nav className="sub" aria-label={t(group.name)}>
                 {group.pages.map((p) => (
@@ -385,6 +386,18 @@ function Root() {
       )}
     </AppContext.Provider>
   );
+}
+
+// "Try the demo dashboard" on the website: straight in as the matching sample
+// account, on its EMS screen where it has one.
+const demo = given.get("demo");
+if (demo && ids.includes(demo as Id)) {
+  storage.set("isolar.app.user", demo);
+  storage.set(MEMBER, null);
+  tab.set(null);
+  given.delete("demo");
+  const rest = given.toString();
+  history.replaceState(null, "", location.pathname + (rest && `?${rest}`) + (demo === "home" ? "#/overview" : "#/ems"));
 }
 
 createRoot(document.getElementById("root")!).render(<Root />);

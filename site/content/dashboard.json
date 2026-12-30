@@ -10,7 +10,7 @@
       "phone": "012-000 0001",
       "email": "home@example.com",
       "bill": 700,
-      "price": 48600,
+      "price": 41300,
       "installed": "2026-02-16",
       "sites": [
         {
@@ -59,7 +59,7 @@
       "phone": "012-000 0002",
       "email": "company@example.com",
       "bill": 3500,
-      "price": 88000,
+      "price": 78000,
       "installed": "2026-04-06",
       "sites": [
         {
@@ -130,7 +130,7 @@
       "phone": "012-000 0004",
       "email": "office@example.com",
       "bill": 2500,
-      "price": 64000,
+      "price": 52000,
       "installed": "2026-05-11",
       "sites": [
         {
@@ -196,7 +196,7 @@
       "phone": "012-000 0003",
       "email": "factory@example.com",
       "bill": 30000,
-      "price": 690000,
+      "price": 1125000,
       "installed": "2026-06-15",
       "sites": [
         {
