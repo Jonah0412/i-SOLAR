@@ -349,12 +349,11 @@ main.inner .prose h2 { margin: 40px 0 14px; font-size: 1.5rem; text-transform: n
 .prose .notice { padding: 14px 18px; border: 1.5px dashed var(--quiet); border-radius: 10px; font-size: 0.95rem; }
 
 .inner .holding { margin-top: 0; }
-.inner .products-x, .inner .end-x { margin-top: 0; }
+.inner .end-x { margin-top: 0; }
 .inner .end-x, .inner .calc-x { margin-top: var(--section); }
-.inner .end-x h2 { font-size: clamp(2.4rem, 6vw, 5.6rem); }
+.inner .end-x h2 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); font-stretch: 112%; }
 .inner .calc-x h2 { font-size: clamp(2.2rem, 4.6vw, 4.4rem); }
-.inner .products-x h2, .inner .rebate-x h2 { font-size: clamp(1.8rem, 3.4vw, 3rem); }
-.inner .steps-x { margin-top: var(--section); }
+.inner .rebate-x h2 { font-size: clamp(1.8rem, 3.4vw, 3rem); }
 
 @media (max-width: 859px) {
   .hero-in { min-height: max(520px, 86svh); margin-top: calc(-1 * var(--top)); }
@@ -447,3 +446,22 @@ main.inner .product h1 { font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.1
 @media (max-width: 420px) {
   main .band h2, main section h2, main.inner section h2 { overflow-wrap: break-word; font-size: min(1.75rem, 7vw); }
 }
+
+/* A point that opens on tap: name and status first. */
+.points.fold summary { position: relative; display: grid; gap: 8px; justify-items: start; min-height: 44px; padding-right: 32px; cursor: pointer; list-style: none; }
+.points.fold summary::-webkit-details-marker { display: none; }
+.points.fold summary > svg { position: absolute; right: 0; top: 2px; transition: rotate 0.2s var(--ease); }
+.points.fold details[open] summary > svg { rotate: 180deg; }
+.points.fold details > :not(summary) { margin-top: 10px; }
+.points.fold li { align-self: start; }
+
+/* Where each opening photograph holds its people, on narrow and very wide screens. */
+@media (max-width: 599px) {
+  .hero-in .shot img[src*="crew"] { object-position: 18% 50%; }
+  .hero-in .shot img[src*="recycle"], .hero-in .shot img[src*="clean"] { object-position: 80% 50%; }
+}
+@media (min-width: 860px) { .hero-in .shot img[src*="crew"] { object-position: 50% 20%; } }
+.hero-in .shot img[src*="staff"] { object-position: 50% 0; }
+.made + p.wrap { padding-top: 32px; }
+/* A dark part runs straight into the closing part, with no pale strip between. */
+.inner :is(.calc-x, .area) + .end-x { margin-top: 0; }

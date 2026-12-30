@@ -1,28 +1,19 @@
-// Green Building: the categories, how partners deliver them, and samples.
+// Green Building: the categories, and how partners deliver them.
 import React from "react";
 import { useSite } from "../i18n";
-import { products } from "../catalogue";
 import { End } from "../home/Sections";
 import { PageHero } from "./parts";
 import { Band, Points, useEnquiry, WhatsApp, type Point } from "./blocks";
-import { Cards } from "./Products";
-
-export const greenCategories = ["bipv", "lighting", "roofing", "glazing", "insulation"];
 
 export default function Green() {
-  const { t } = useSite();
+  const { t, href } = useSite();
   const enquiry = useEnquiry();
-  const ask = (about: "green" | "lighting") => (
-    <a className="button" href={enquiry(about)}>
-      {t("cta.enquire")}
-    </a>
-  );
   const categories: Point[] = [
-    { head: "v.gr.c1", text: "v.gr.c1t", tag: "partners", more: ask("green") },
-    { head: "v.gr.c2", text: "v.gr.c2t", tag: "partners", more: ask("lighting") },
-    { head: "v.gr.c3", text: "v.gr.c3t", tag: "partners", more: ask("lighting") },
-    { head: "v.gr.c4", text: "v.gr.c4t", tag: "partners", more: ask("green") },
-    { head: "v.gr.c5", text: "v.gr.c5t", tag: "partners", more: ask("green") },
+    { head: "v.gr.c1", text: "v.gr.c1t", tag: "partners" },
+    { head: "v.gr.c2", text: "v.gr.c2t", tag: "partners" },
+    { head: "v.gr.c3", text: "v.gr.c3t", tag: "partners" },
+    { head: "v.gr.c4", text: "v.gr.c4t", tag: "partners" },
+    { head: "v.gr.c5", text: "v.gr.c5t", tag: "partners" },
   ];
   return (
     <>
@@ -35,11 +26,20 @@ export default function Green() {
         </p>
       </PageHero>
       <Band title="v.green.h" text="v.green.text">
-        <Points items={categories} />
+        <Points items={categories} fold />
+        <p className="actions">
+          <a className="button primary" href={enquiry("green")}>
+            {t("cta.enquire")}
+          </a>
+          <a className="button" href={href("products")}>
+            {t("v.feat.more")}
+          </a>
+        </p>
       </Band>
       <Band title="v.gr.model" dark>
         <Points
           numbered
+          fold
           items={[
             { head: "v.gr.m1", text: "v.gr.m1t" },
             { head: "v.gr.m2", text: "v.gr.m2t" },
@@ -47,9 +47,6 @@ export default function Green() {
             { head: "v.gr.m4", text: "v.gr.m4t" },
           ]}
         />
-      </Band>
-      <Band title="v.gr.samples" text="page.products">
-        <Cards list={products.filter((p) => greenCategories.includes(p.category))} />
       </Band>
       <End />
     </>

@@ -23,9 +23,10 @@ function Frame() {
         <i />
         <i />
         <i />
-      </div>
-      <div className="boot-screen" aria-hidden="true">
-        <Mark />
+        <p className="curtain-name">
+          <Mark />
+          <span />
+        </p>
       </div>
     </>
   );

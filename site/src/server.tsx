@@ -7,4 +7,5 @@ import type { RouteId } from "./routes";
 
 export { languages, meta, pagePath, toRoot, words } from "./i18n";
 export { routes } from "./routes";
+export { logoWidth, mark, word } from "./logo";
 export const render = (lang: Lang, page: RouteId | null) => renderToString(<App lang={lang} page={page} />);

@@ -45,7 +45,11 @@ html[data-lang="zh"] .hero-x h1 { margin-top: clamp(96px, 12.5svh, 160px); font-
   position: absolute; left: var(--gutter); bottom: 24px; z-index: 2; max-width: 440px; padding: 22px;
   background: var(--surface); border-radius: 16px; box-shadow: 0 24px 60px -30px rgb(10 12 0 / 0.5);
 }
-.hero-card > p:first-child { font-size: 1.12rem; line-height: 1.45; margin-bottom: 16px; }
+.hero-card > p:first-of-type { font-size: 1.12rem; line-height: 1.45; margin-bottom: 16px; padding-right: 40px; }
+.card-close { position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; transition: background-color 0.15s var(--ease); }
+.card-close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.card-open { position: absolute; left: var(--gutter); bottom: 24px; z-index: 2; }
+html:not([data-ready]) .card-close { display: none; }
 .hero-card .actions { gap: 10px; }
 .hero-card .button { min-height: 46px; padding-inline: 16px; font-size: 0.95rem; }
 .hero-card .small { margin-top: 12px; font-size: 0.85rem; color: var(--quiet); }
@@ -63,6 +67,7 @@ html[data-lang="zh"] .hero-x h1 { margin-top: clamp(96px, 12.5svh, 160px); font-
   .hero-card { position: relative; left: auto; bottom: auto; max-width: none; margin: -12px 12px 16px; }
   .scrolly .hero-x .stage::after { content: none; }
   .hero-x .tag { bottom: 22px; right: 10px; }
+  .card-open { position: relative; left: auto; bottom: auto; justify-self: start; align-self: flex-start; margin: 8px 12px 16px; }
   .hero-house, .scrolly .day-house { -webkit-mask-image: linear-gradient(#000 90%, transparent); mask-image: linear-gradient(#000 90%, transparent); }
 }
 
@@ -288,29 +293,6 @@ html[data-lang="zh"] .say-x .statement { line-height: 1.4; letter-spacing: 0.02e
 /* On a phone the button goes under the picture, so it hides none of it. */
 @media (max-width: 559px) { .plant-x .still .button { position: static; translate: none; display: flex; justify-content: center; margin: 10px; } }
 
-/* ---------- 6. Seven steps ---------- */
-.steps-x { --p: 0; padding-top: var(--section); }
-.scrolly .steps-x .stage { position: relative; }
-.steps-x .head { display: grid; gap: 12px; margin-bottom: 28px; }
-.steps-x .head p { color: var(--quiet); max-width: 48ch; }
-.steps-x .rail { display: none; }
-.steps-x ol { display: grid; gap: 14px; padding: 0 var(--gutter); margin: 0; list-style: none; }
-.steps-x li { display: grid; gap: 8px; align-content: start; padding: 24px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); }
-.steps-x b { font-size: 4.6rem; font-weight: 850; font-stretch: 120%; line-height: 1; color: var(--accent); }
-.steps-x li p { color: var(--quiet); }
-.steps-x > .stage > p { margin-top: 28px; }
-@media (min-width: 860px) {
-  .scrolly .steps-x { padding-top: 0; margin-top: var(--section); }
-  .scrolly .steps-x .stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-  .scrolly .steps-x .rail { display: block; position: relative; height: 26px; margin-bottom: 22px; }
-  .scrolly .steps-x .rail::before { content: ""; position: absolute; left: var(--gutter); right: var(--gutter); top: 12px; height: 2px; background: linear-gradient(90deg, var(--accent) calc(var(--p) * 100%), var(--line) 0); }
-  .scrolly .steps-x .rail svg { position: absolute; top: 0; left: calc(var(--gutter) + (100% - 2 * var(--gutter) - 26px) * var(--p)); color: var(--accent); fill: var(--bg); rotate: calc(var(--p) * 540deg); }
-  .scrolly .steps-x .view { width: 100%; max-width: 1312px; margin-inline: auto; overflow: visible; }
-  .scrolly .steps-x ol { display: flex; gap: 18px; width: max-content; will-change: transform; }
-  .scrolly .steps-x li { width: 330px; min-height: 300px; }
-  .scrolly .steps-x li p { align-self: end; }
-}
-
 /* ---------- 7. Rebate ---------- */
 .rebate-x { display: grid; gap: 32px; padding-top: var(--section); }
 .rebate-x h2 { margin-bottom: 16px; }
@@ -328,60 +310,45 @@ html[data-lang="zh"] .say-x .statement { line-height: 1.4; letter-spacing: 0.02e
 @media (min-width: 960px) { .rebate-x { grid-template-columns: minmax(360px, 1fr) auto; column-gap: 56px; align-items: end; } .rebate-x .figure { font-size: min(8vw, 7.4rem); } }
 
 /* ---------- 8. What we install ---------- */
-.products-x { padding-top: var(--section); }
-.products-x li { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: center; padding: 26px 8px; border-top: 1px solid var(--line); transition: background-color 0.25s, padding 0.35s var(--ease); }
-.products-x li:last-child { border-bottom: 1px solid var(--line); }
-.products-x li:hover { background: var(--raised); padding-inline: 24px; }
-.products-x svg { color: var(--accent); grid-row: span 3; align-self: start; }
-.products-x h3 { font-size: clamp(1.4rem, 2.6vw, 2.2rem); }
-.products-x li p { color: var(--quiet); }
-.products-x li > span { font-size: 0.85rem; color: var(--quiet); }
 @media (min-width: 900px) {
-  .products-x li { grid-template-columns: 48px 4fr 5fr 2fr; }
-  .products-x svg { grid-row: auto; align-self: center; }
-  .products-x li > span { text-align: right; }
 }
 
 /* ---------- 9. Founder and end of life ---------- */
-.people-x { display: grid; gap: 24px; padding-top: var(--section); }
-.people-x figure, .people-x > div { margin: 0; padding: clamp(24px, 3.4vw, 48px); border-radius: 24px; }
-.people-x figure { background: var(--surface); border: 1px solid var(--line); }
-.people-x blockquote { margin: 0; font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.45; font-weight: 520; }
-.people-x figcaption { margin-top: 24px; font-weight: 650; }
-.people-x em { display: inline-block; margin-left: 8px; padding: 1px 10px; border: 1px dashed var(--quiet); border-radius: 999px; font-size: 0.8rem; font-style: normal; font-weight: 500; color: var(--quiet); }
-.people-x > div { display: grid; gap: 18px; align-content: end; justify-items: start; background: var(--olive); color: #f5f4ed; }
-.people-x > div .button:hover { background: rgb(245 244 237 / 0.12); }
 @media (min-width: 960px) { .people-x { grid-template-columns: 7fr 5fr; } }
 
 /* ---------- 10. Questions ---------- */
-.faq-x { display: grid; gap: 32px; padding-top: var(--section); padding-bottom: var(--section); }
 @media (min-width: 960px) { .faq-x { grid-template-columns: 4fr 7fr; gap: 64px; } }
-.faq-x details { border-top: 1px solid var(--line); }
-.faq-x details:last-child { border-bottom: 1px solid var(--line); }
-.faq-x summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 72px; padding-block: 12px; cursor: pointer; font-size: 1.2rem; font-weight: 620; list-style: none; }
-.faq-x summary::-webkit-details-marker { display: none; }
-.faq-x summary svg { flex-shrink: 0; transition: rotate 0.3s var(--ease); }
-.faq-x details[open] summary svg { rotate: 180deg; }
-.faq-x details p { padding-bottom: 24px; color: var(--quiet); max-width: 62ch; }
+
+/* ---------- Energy, the rest of the company, and the steps ---------- */
+.energy-x { margin-top: var(--section); }
+.energy-x .head { display: grid; gap: 12px; }
+.energy-x .irec-x, .energy-x .plant-x { margin-top: 32px; }
+.energy-x > p.wrap { margin-top: 24px; }
+.more-x, .how-x { margin-top: var(--section); }
+.more-x ul { display: grid; gap: 16px; margin: 32px 0 20px; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.more-x li a { display: grid; gap: 8px; align-content: start; justify-items: start; height: 100%; padding: 20px; border: 1px solid var(--line); border-radius: 16px; color: inherit; text-decoration: none; transition: border-color 0.15s var(--ease); }
+.more-x li a:hover { border-color: currentColor; }
+.more-x strong { font-size: 1.25rem; }
+.how-x .lead { margin-top: 12px; }
+.how-x ol { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0; padding: 0; list-style: none; }
+.how-x li { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border: 1px solid var(--line); border-radius: 999px; }
+.how-x li b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 0.875rem; }
+.how-x + .end-x { margin-top: var(--section); }
 
 /* ---------- 11. The last word ---------- */
-.end-x { --p: 1; position: relative; overflow: hidden; background: #14100a; color: #f5f4ed; }
-.end-x .wrap { position: relative; z-index: 1; display: grid; gap: 16px; justify-items: center; text-align: center; padding-top: clamp(56px, 6vw, 88px); }
-.end-x h2 { max-width: 16ch; text-transform: uppercase; font-weight: 820; font-stretch: 116%; font-size: clamp(2.4rem, 6vw, 5.6rem); }
-.end-x p { max-width: 46ch; }
+.end-x { background: var(--foot); color: #f5f4ed; }
+.end-x .wrap { display: grid; gap: 32px; align-items: center; padding-block: clamp(48px, 7vw, 96px); }
+.end-x .say { display: grid; gap: 16px; justify-items: start; }
+.end-x h2 { max-width: 14ch; text-transform: uppercase; font-weight: 820; font-stretch: 112%; font-size: clamp(2.2rem, 3.6vw, 3.6rem); line-height: 1.04; }
+.end-x p { max-width: 36ch; }
 .end-x .button { --on-accent: #f5f4ed; --accent: #161605; margin-top: 8px; }
-.end-x .picture { position: relative; margin-top: -8px; aspect-ratio: 21 / 9; min-height: 300px; max-height: 80svh; width: 100%; overflow: hidden;
-  -webkit-mask-image: linear-gradient(transparent, #000 20%); mask-image: linear-gradient(transparent, #000 20%); }
-.end-x img { width: 100%; height: 100%; object-fit: cover; scale: calc(1.14 - var(--p) * 0.14); transform-origin: 50% 70%; }
-/* The picture runs down into the footer, with no edge between them. */
-.end-x .picture::after { content: ""; position: absolute; inset: 62% 0 -1px; background: linear-gradient(transparent, var(--foot)); pointer-events: none; }
-.end-x em { bottom: 14px; z-index: 1; }
-@media (max-width: 859px) { .end-x .picture { aspect-ratio: 4 / 3; } }
+.end-x .picture { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; }
+.end-x img { width: 100%; height: 100%; object-fit: cover; }
+.end-x em { bottom: 12px; }
+@media (min-width: 860px) { .end-x .wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; } }
 
 @media (prefers-reduced-motion: reduce) {
   .sweep { display: none; }
-  .end-x img { scale: 1; }
-  .products-x li:hover { padding-inline: 8px; }
 }
 
 .reviews { margin-top: var(--section); }
@@ -401,3 +368,7 @@ html[data-lang="zh"] .say-x .statement { line-height: 1.4; letter-spacing: 0.02e
   .calc-cases td::before { content: attr(data-case); opacity: 0.8; }
   .calc-cases tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 }
+
+/* The long names fit their cards, and the cards stand clear of the calculator. */
+.kinds-x strong { font-size: clamp(1.4rem, 2vw, 1.9rem); }
+.home .kinds-x { padding-bottom: var(--section); }

@@ -1,11 +1,10 @@
 // The rest of the home page, one section at a time.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BatteryCharging, ChevronDown, PlugZap, Sun } from "lucide-react";
 import { useSite, type Key } from "../i18n";
 import { money } from "../format";
 import { route } from "../routes";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { moving, useCount, useProgress } from "./scroll";
+import { useCount, useProgress } from "./scroll";
 import { irec, sen } from "../irec";
 
 // A statement that fills in word by word, then the four reasons behind it.
@@ -179,57 +178,29 @@ export function Plant() {
   );
 }
 
-// The seven steps move sideways while the page scrolls down.
-export function Steps() {
+/** The seven steps by name; what happens in each is on "How it is built". */
+export function HowShort() {
   const { t, href } = useSite();
-  const track = useRef<HTMLOListElement>(null);
-  const ref = useProgress<HTMLElement>((p, box) => {
-    const list = track.current!;
-    const travel = Math.max(0, list.scrollWidth - list.parentElement!.clientWidth);
-    list.style.transform = travel ? `translate3d(${-p * travel}px,0,0)` : "";
-    box.style.setProperty("--p", p.toFixed(4));
-  });
-  // The box is as tall as the sideways journey is long.
-  useLayoutEffect(() => {
-    const size = () => {
-      const list = track.current!;
-      const travel = moving() && innerWidth >= 860 ? list.scrollWidth - list.parentElement!.clientWidth : 0;
-      ref.current!.style.height = travel > 0 ? `${innerHeight + travel}px` : "";
-      if (!travel) list.style.transform = "";
-      // The page just changed height: measure the scroll positions again.
-      ScrollTrigger.refresh();
-    };
-    size();
-    addEventListener("resize", size);
-    return () => removeEventListener("resize", size);
-  }, []);
   return (
-    <section className="steps-x" ref={ref}>
-      <div className="stage">
-        <div className="wrap head">
-          <h2>{t("h.steps.title")}</h2>
-          <p>{t("h.steps.lead")}</p>
-        </div>
-        <div className="rail wrap" aria-hidden="true">
-          <Sun size={26} />
-        </div>
-        <div className="view">
-          <ol ref={track}>
-            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <li key={n}>
-                <b>{n}</b>
-                <h3>{t(`h.s${n}` as Key)}</h3>
-                <p>{t(`h.s${n}p` as Key)}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <p className="wrap">
-          <a className="button" href={href("how")}>
-            {t(route("how").title)}
-          </a>
-        </p>
-      </div>
+    <section className="how-x wrap">
+      <h2 key={t("h.steps.title")} data-reveal="lines">{t("h.steps.title")}</h2>
+      <p className="lead" data-reveal="rise">{t("h.steps.lead")}</p>
+      <ol data-reveal="rise">
+        {([1, 2, 3, 4, 5, 6, 7] as const).map((n) => (
+          <li key={n}>
+            <b>{n}</b>
+            {t(`h.s${n}`)}
+          </li>
+        ))}
+      </ol>
+      <p className="actions">
+        <a className="button" href={href("how")}>
+          {t(route("how").title)}
+        </a>
+        <a className="button" href={href("faq")}>
+          {t("h.moreFaq")}
+        </a>
+      </p>
     </section>
   );
 }
@@ -261,91 +232,23 @@ export function Rebate() {
   );
 }
 
-export function Products({ business }: { business?: boolean }) {
-  const { t } = useSite();
-  const rows = [
-    [Sun, "h.pv", "h.pvp"],
-    [BatteryCharging, "h.bat", "h.batp"],
-    [PlugZap, "h.ev", business ? "h.evpBiz" : "h.evp"],
-  ] as const;
-  return (
-    <section className="products-x wrap">
-      <h2 key={t("h.products")} data-reveal="lines">{t("h.products")}</h2>
-      <ul data-reveal="rise">
-        {rows.map(([Icon, name, body]) => (
-          <li key={name}>
-            <Icon size={30} aria-hidden="true" />
-            <h3>{t(name)}</h3>
-            <p>{t(body)}</p>
-            <span>{t("h.brand")}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-export function People() {
-  const { t, href } = useSite();
-  return (
-    <section className="people-x wrap">
-      <figure data-reveal="rise">
-        <blockquote>{t("h.founder.quote")}</blockquote>
-        <figcaption>
-          {t("h.founder.role")} <em>{t("h.founder.draft")}</em>
-        </figcaption>
-      </figure>
-      <div data-reveal="rise">
-        <h2>{t("h.green")}</h2>
-        <p>{t("h.greenText")}</p>
-        <a className="button" href={href("sustainability")}>
-          {t("nav.sustainability")}
-        </a>
-      </div>
-    </section>
-  );
-}
-
-export function Questions() {
-  const { t, href } = useSite();
-  return (
-    <section className="faq-x wrap">
-      <div>
-        <h2 key={t("h.faq")} data-reveal="lines">{t("h.faq")}</h2>
-        <a className="button" href={href("faq")}>
-          {t("h.moreFaq")}
-        </a>
-      </div>
-      <div data-reveal="rise">
-        {[1, 2, 3, 4].map((n) => (
-          <details key={n} name="faq">
-            <summary>
-              {t(`h.q${n}` as Key)}
-              <ChevronDown size={20} aria-hidden="true" />
-            </summary>
-            <p>{t(`h.a${n}` as Key)}</p>
-          </details>
-        ))}
-      </div>
-    </section>
-  );
-}
-
+// Words beside the whole photograph, so both fit one screen and nothing is cut.
 export function End({ title, to }: { title?: string; to?: string }) {
   const { t, href, asset } = useSite();
-  const ref = useProgress<HTMLElement>((p, box) => box.style.setProperty("--p", p.toFixed(4)), "top bottom", "bottom bottom");
   return (
-    <section className="end-x" ref={ref}>
+    <section className="end-x">
       <div className="wrap">
-        <h2 key={title ?? t("h.end")} data-reveal="lines">{title ?? t("h.end")}</h2>
-        <p data-reveal="rise">{t("home.readyText")}</p>
-        <a className="button on-accent" href={to ?? href("quote")}>
-          {t("cta.book")}
-        </a>
-      </div>
-      <div className="picture">
-        <img src={asset("img/crew-2000.webp")} srcSet={`${asset("img/crew-1100.webp")} 1100w, ${asset("img/crew-2000.webp")} 2000w`} sizes="100vw" alt="" loading="lazy" />
-        <em>{t("h.illus")}</em>
+        <div className="say">
+          <h2 key={title ?? t("h.end")} data-reveal="lines">{title ?? t("h.end")}</h2>
+          <p data-reveal="rise">{t("home.readyText")}</p>
+          <a className="button on-accent" href={to ?? href("quote")}>
+            {t("cta.book")}
+          </a>
+        </div>
+        <div className="picture" data-reveal="media">
+          <img src={asset("img/crew-2000.webp")} srcSet={`${asset("img/crew-1100.webp")} 1100w, ${asset("img/crew-2000.webp")} 2000w`} sizes="(min-width: 860px) 60vw, 100vw" width="2000" height="1125" alt="" loading="lazy" />
+          <em>{t("h.illus")}</em>
+        </div>
       </div>
     </section>
   );

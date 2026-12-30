@@ -52,7 +52,7 @@ function Builder() {
   const { t, href, lang } = useSite();
   const id = useId();
   const [business, setBusiness] = useState(false);
-  const [homeSize, setHomeSize] = useState(5);
+  const [homeSize, setHomeSize] = useState(3);
   const [bizSize, setBizSize] = useState(30);
   const [homeBill, setHomeBill] = useState("350");
   const [bizBill, setBizBill] = useState("3000");

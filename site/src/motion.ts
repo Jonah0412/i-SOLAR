@@ -55,18 +55,29 @@ export function reveal(area: Element, fresh: boolean, wait = 0) {
   return () => context.revert();
 }
 
-/** Covers the page, calls swap, and uncovers it. */
-export async function wipe(swap: () => void) {
+/** Covers the page, shows where you are going, calls swap, and uncovers it. */
+let wipes = 0;
+export async function wipe(swap: () => void, name: string) {
   const curtain = document.querySelector<HTMLElement>(".curtain")!;
   if (calm()) {
     swap();
     gsap.fromTo("main", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 });
     return;
   }
+  const ticket = ++wipes;
   const bars = curtain.querySelectorAll("i");
+  const badge = curtain.querySelector<HTMLElement>(".curtain-name")!;
+  badge.querySelector("span")!.textContent = name;
   curtain.classList.add("on");
-  await gsap.fromTo(bars, { xPercent: -130 }, { xPercent: 0, duration: 0.36, stagger: 0.05, ease: "power3.in" });
+  await gsap
+    .timeline()
+    .fromTo(bars, { xPercent: -130 }, { xPercent: 0, duration: 0.3, stagger: 0.04, ease: "power3.in" })
+    .fromTo(badge, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power2.out" }, "-=0.1");
   swap();
-  await gsap.to(bars, { xPercent: 130, duration: 0.42, stagger: 0.05, ease: "power3.out" });
-  curtain.classList.remove("on");
+  await gsap
+    .timeline({ delay: 0.15 })
+    .to(badge, { autoAlpha: 0, y: -14, duration: 0.15, ease: "power2.in" })
+    .to(bars, { xPercent: 130, duration: 0.36, stagger: 0.04, ease: "power3.out" }, "-=0.05");
+  // A newer change of page takes the curtain over.
+  if (ticket === wipes) curtain.classList.remove("on");
 }

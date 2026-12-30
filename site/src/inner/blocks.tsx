@@ -1,6 +1,7 @@
 // Blocks shared by the newer pages: the status label, lists of points, the
 // who-does-what table and the enquiry button.
 import React from "react";
+import { ChevronDown } from "lucide-react";
 import settings from "../../content/site.json";
 import { useSite, type Key } from "../i18n";
 import { waLink } from "../whatsapp";
@@ -13,20 +14,45 @@ export function Tag({ kind }: { kind: "now" | "partners" | "demo" | "planned" | 
 
 export type Point = { head: Key; text: Key; tag?: React.ComponentProps<typeof Tag>["kind"]; more?: React.ReactNode };
 
-export function Points({ items, numbered }: { items: Point[]; numbered?: boolean }) {
+/** With fold, each shows its name and status, and opens to the rest. */
+export function Points({ items, numbered, fold }: { items: Point[]; numbered?: boolean; fold?: boolean }) {
   const { t } = useSite();
   const List = numbered ? "ol" : "ul";
   return (
-    <List className="points" data-reveal="rise">
-      {items.map((item, i) => (
-        <li key={item.head}>
-          {numbered && <b>{i + 1}</b>}
-          {item.tag && <Tag kind={item.tag} />}
-          <h3>{t(item.head)}</h3>
-          <p>{t(item.text)}</p>
-          {item.more}
-        </li>
-      ))}
+    <List className={fold ? "points fold" : "points"} data-reveal="rise">
+      {items.map((item, i) => {
+        const top = (
+          <>
+            {numbered && <b>{i + 1}</b>}
+            {item.tag && <Tag kind={item.tag} />}
+            <h3>{t(item.head)}</h3>
+          </>
+        );
+        const rest = (
+          <>
+            <p>{t(item.text)}</p>
+            {item.more}
+          </>
+        );
+        return (
+          <li key={item.head}>
+            {fold ? (
+              <details>
+                <summary>
+                  {top}
+                  <ChevronDown size={20} aria-hidden="true" />
+                </summary>
+                {rest}
+              </details>
+            ) : (
+              <>
+                {top}
+                {rest}
+              </>
+            )}
+          </li>
+        );
+      })}
     </List>
   );
 }

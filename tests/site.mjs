@@ -319,12 +319,12 @@ await check("dark and light: follows the system, can be switched, is remembered"
   await page.context().close();
 });
 
-await check("opening screen: first visit only, gone within 1.5 s", async () => {
+await check("loading screen: first visit only, counts up and is gone within 4 s", async () => {
   const page = await open({ reducedMotion: "no-preference" });
-  await page.goto(base);
-  const screen = page.locator(".boot-screen");
+  await page.goto(base, { waitUntil: "commit" });
+  const screen = page.locator(".loader");
   await screen.waitFor({ state: "visible" });
-  await screen.waitFor({ state: "hidden", timeout: 1500 });
+  await screen.waitFor({ state: "hidden", timeout: 4000 });
   await page.goto(base + "about/");
   await ready(page);
   assert(!(await screen.isVisible()), "shown a second time");
@@ -410,11 +410,28 @@ await check("unknown addresses get the 404 page", async () => {
   await page.context().close();
 });
 
+await check("front page: short, and the card over the house closes and comes back", async () => {
+  const page = await open();
+  await go(page, "");
+  const words = await page.evaluate(() => document.querySelector("main").innerText.split(/\s+/).filter(Boolean).length);
+  assert(words < 600, `the front page has grown to ${words} words`);
+  await page.getByRole("button", { name: "Close this box" }).click();
+  assert(!(await page.locator(".hero-card").isVisible()), "card stayed");
+  await page.reload();
+  await ready(page);
+  await page.getByRole("button", { name: "How can we help" }).waitFor();
+  assert(!(await page.locator(".hero-card").isVisible()), "card came back by itself");
+  await page.getByRole("button", { name: "How can we help" }).click();
+  await page.locator(".hero-card").waitFor({ state: "visible" });
+  await page.context().close();
+});
+
 await check("builder: size, bill and extras change the answer and travel to the quote form", async () => {
   const page = await open();
   await go(page, "how-to-build/");
   const panels = page.locator(".roof i");
-  assert((await panels.count()) === 9, `5 kWp should draw 9 panels, not ${await panels.count()}`);
+  // It opens on the size the calculator suggests for the sample bill.
+  assert((await panels.count()) === 5, `3 kWp should draw 5 panels, not ${await panels.count()}`);
   await page.locator(".sizes button", { hasText: "10" }).click();
   assert((await panels.count()) === 17, "10 kWp should draw 17 panels");
   const price = () => page.locator(".totals dd").nth(1).textContent();

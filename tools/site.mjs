@@ -130,6 +130,12 @@ await build({
 });
 const site = await import(pathToFileURL(resolve(work, "server.mjs")).href + `?${Date.now()}`);
 
+// The opening screen's own script, and what it draws.
+const loaderScript = await readFile(resolve("site/src/loader.js"), "utf8");
+const loader = `<div class="loader" aria-hidden="true"><i></i><i></i><i></i><div class="loader-body">
+<svg viewBox="0 0 ${site.logoWidth} 34"><path fill="currentColor" d="${site.mark}${site.word}"/></svg>
+<div class="loader-bar"><span></span></div><p><b>0</b>%</p></div></div>
+<script>${loaderScript}</script>`;
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const siteUrl = settings.siteUrl.replace(/\/?$/, settings.siteUrl ? "/" : "");
 
@@ -146,7 +152,7 @@ ${
 if(l==="ms"||l==="zh"){location.replace(l+"/"+(location.protocol==="file:"?"index.html":"")+location.hash);return}
 `
     : ""
-}try{if(!sessionStorage.getItem("isolar.seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("isolar.seen","1");d.classList.add("boot");setTimeout(function(){d.classList.remove("boot")},1300)}}catch(e){}})()`;
+}try{if(!sessionStorage.getItem("isolar.seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("isolar.seen","1");d.classList.add("boot");setTimeout(function(){d.classList.remove("boot")},5000)}}catch(e){}})()`;
 
 let count = 0;
 for (const { id: lang, locale } of site.languages)
@@ -199,6 +205,7 @@ ${company}
 <script defer src="${root}assets/site.js"></script>
 </head>
 <body>
+${loader}
 <div id="root">${site.render(lang, route.id)}</div>
 </body>
 </html>

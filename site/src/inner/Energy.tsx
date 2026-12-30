@@ -30,20 +30,16 @@ export function Energy() {
           </a>
         </p>
       </PageHero>
-      <Band id="ems" title="v.ems.h" text="v.ems.text">
-        <Points items={ems} />
-        <p className="actions">
-          <a className="button primary" href={enquiry("demo")}>
-            {t("pr.ems.quote")}
-          </a>
-        </p>
-      </Band>
-      <Plant />
       <div id="irec">
         <Irec />
       </div>
+      <Band id="ems" title="v.ems.h" text="v.ems.text">
+        <Points items={ems} fold />
+      </Band>
+      <Plant />
       <Band id="esg" title="v.esg.h">
         <Points
+          fold
           items={[
             { head: "v.esg.us", text: "v.esg.usT", tag: "demo" },
             { head: "v.esg.pro", text: "v.esg.proT", tag: "partners" },
@@ -85,7 +81,7 @@ export function Player() {
         <p>
           <Tag kind="demo" />
         </p>
-        <Points items={player} />
+        <Points items={player} fold />
         <p className="quiet note">{t("v.pl.demoNote")}</p>
       </Band>
       <End />

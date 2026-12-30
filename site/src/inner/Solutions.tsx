@@ -5,13 +5,12 @@ import { useSite, type Key } from "../i18n";
 import { money, number } from "../format";
 import { route, type RouteId } from "../routes";
 import Calc from "../home/Calc";
-import { End, Products, Steps } from "../home/Sections";
+import Day from "../home/Day";
+import { End } from "../home/Sections";
 import { useCount } from "../home/scroll";
 import { PageHero, Picture, Story, type PictureName } from "./parts";
 import Packages, { CustomQuote } from "./Packages";
-import { Band, WhoDoes } from "./blocks";
-import { Cards } from "./Products";
-import { products } from "../catalogue";
+import { Band } from "./blocks";
 
 export type Kind = "home" | "company" | "factory";
 const kinds: Record<Kind, { page: RouteId; segment: Segment; bill: number; picture: PictureName; text: Key }> = {
@@ -83,6 +82,14 @@ export function SolutionsIndex() {
           </table>
         </div>
         <p className="quiet">{t("sol.sample")}</p>
+        <p className="actions">
+          <a className="button primary" href={href("calculator")}>
+            {t("nav.calculator")}
+          </a>
+          <a className="button" href={href("how")}>
+            {t("nav.how")}
+          </a>
+        </p>
       </section>
       <Band title="v.bess.h" text="v.bess.text" tag="partners">
         <p className="actions">
@@ -91,18 +98,6 @@ export function SolutionsIndex() {
           </a>
         </p>
       </Band>
-      <Band title="v.sol.products" text="v.sol.productsT">
-        <Cards list={products.filter((p) => ["panels", "inverters", "batteries", "mounting"].includes(p.category) && p.featured)} />
-      </Band>
-      <Band title="v.sol.calc" text="v.sol.calcT">
-        <p className="actions">
-          <a className="button primary" href={href("calculator")}>
-            {t("nav.calculator")}
-          </a>
-        </p>
-      </Band>
-      <WhoDoes />
-      <Steps />
       <End />
     </>
   );
@@ -126,8 +121,6 @@ const needs: Record<Kind, { title: Key; items: [Key, Key, PictureName][] }> = {
       ["sh.n1", "sh.n1p", "handover"],
       ["sh.n2", "sh.n2p", "battery"],
       ["sh.n3", "sh.n3p", "ev"],
-      ["sh.n4", "sh.n4p", "wiring"],
-      ["sh.n5", "sh.n5p", "roof"],
     ],
   },
   company: {
@@ -135,8 +128,6 @@ const needs: Record<Kind, { title: Key; items: [Key, Key, PictureName][] }> = {
     items: [
       ["sc.n1", "sc.n1p", "sol-company"],
       ["sc.n2", "sc.n2p", "design"],
-      ["sc.n3", "sc.n3p", "shop"],
-      ["sc.n4", "sc.n4p", "wiring"],
       ["sc.n5", "sc.n5p", "staff"],
     ],
   },
@@ -145,8 +136,6 @@ const needs: Record<Kind, { title: Key; items: [Key, Key, PictureName][] }> = {
     items: [
       ["sf.n1", "sf.n1p", "sol-factory"],
       ["sf.n2", "sf.n2p", "factory"],
-      ["sf.n3", "sf.n3p", "staff"],
-      ["sf.n4", "sf.n4p", "clean"],
       ["sf.n5", "sf.n5p", "wiring"],
     ],
   },
@@ -181,9 +170,10 @@ export function SolutionPage({ kind }: { kind: Kind }) {
         </div>
       </section>
       <Story title={t(needs[kind].title)} items={needs[kind].items.map(([head, text, picture]) => ({ head: t(head), text: t(text), picture }))} />
+      {/* The day on a roof belongs to homes. */}
+      {kind === "home" && <Day />}
       {kind === "factory" ? <CustomQuote title={t("sf.custom")} text={t("sf.customText")} /> : <Packages only={kind} heading={t("sol.pkgs")} />}
       <Calc initial={k.segment} title="sol.try" />
-      <Products business={kind !== "home"} />
       <End to={quote} />
     </>
   );

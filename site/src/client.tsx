@@ -8,7 +8,7 @@ import "./home/home.css";
 import "./inner/inner.css";
 import App from "./App";
 import { languages, meta, pagePath, words, type Lang } from "./i18n";
-import { routes, type RouteId } from "./routes";
+import { route, routes, type RouteId } from "./routes";
 import { reveal, scrollToPlace, smoothScroll, wipe } from "./motion";
 import { startTracking } from "./track";
 
@@ -47,8 +47,10 @@ function Router() {
     // unless the opening screen is hiding it anyway.
     const opening = !loaded.current && html.classList.contains("boot");
     const fresh = loaded.current || opening;
+    // After a change of page, wait for the curtain to start leaving.
+    const wait = opening ? 0.6 : loaded.current ? 0.25 : 0;
     loaded.current = true;
-    return reveal(document.querySelector("main")!, fresh, opening ? 0.6 : 0);
+    return reveal(document.querySelector("main")!, fresh, wait);
   }, [place]);
 
   useEffect(() => {
@@ -72,7 +74,7 @@ function Router() {
         jump(url.hash, false);
         // Keyboard and screen reader users start again at the new page.
         if (!document.activeElement || document.activeElement === document.body) document.getElementById("main")!.focus({ preventScroll: true });
-      });
+      }, words[next.lang][next.page ? route(next.page).title : "title.notFound"]);
     }
     const click = (e: MouseEvent) => {
       const link = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;

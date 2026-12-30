@@ -49,6 +49,9 @@ export default function Projects() {
   return (
     <>
       <PageHero title={t("nav.projects")} lead={t("page.projects")} />
+      <Band title="v.pj.demos">
+        <ProjectCards list={projects.filter((p) => p.kind === "demonstration")} />
+      </Band>
       <Band title="v.pj.done">
         {done.length ? <ProjectCards list={done} /> : <p className="empty">{t("v.pj.empty")}</p>}
         <p className="actions">
@@ -56,9 +59,6 @@ export default function Projects() {
             {t("v.pj.ask")}
           </a>
         </p>
-      </Band>
-      <Band title="v.pj.demos">
-        <ProjectCards list={projects.filter((p) => p.kind === "demonstration")} />
       </Band>
       <End />
     </>
