@@ -2,7 +2,7 @@
 // i-Solar Player page.
 import React from "react";
 import { useSite } from "../i18n";
-import { End, Irec, Plant } from "../home/Sections";
+import { Irec, Plant } from "../home/Sections";
 import { PageHero } from "./parts";
 import { Band, Points, Tag, useEnquiry, type Point } from "./blocks";
 
@@ -48,7 +48,6 @@ export function Energy() {
         />
         <p className="quiet note">{t("v.esg.note")}</p>
       </Band>
-      <End />
     </>
   );
 }
@@ -84,7 +83,6 @@ export function Player() {
         <Points items={player} fold />
         <p className="quiet note">{t("v.pl.demoNote")}</p>
       </Band>
-      <End />
     </>
   );
 }

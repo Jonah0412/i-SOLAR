@@ -727,9 +727,21 @@ await check("EMS 3D: inside the app for company and factory accounts and every s
     await show(page, "factory");
     const frame = page.frameLocator(".plant iframe");
     await frame.locator("canvas").first().waitFor({ timeout: 20000 });
-    assert(!(await frame.locator("body > #root nav").first().isVisible()), "the dashboard's own menu shows inside the app");
+    // The whole dashboard is the tab: its pages in a row, and no second side menu or demo profile.
+    assert(!(await frame.locator("body > #root nav .brand").isVisible()), "the dashboard's own side menu shows inside the app");
+    assert(!(await frame.locator("body > #root nav .profile").isVisible()), "the demo profile shows inside the app");
     assert(await frame.getByRole("button", { name: "Factory B" }).isVisible(), "no factory switch");
     assert((await frame.locator("html").getAttribute("data-theme")) === "light", "not the app's colours");
+    assert((await page.getByRole("link", { name: "Open the full dashboard" }).count()) === 0, "the dashboard is still behind a link");
+    const size = () => page.locator(".plant iframe").evaluate((e) => e.getBoundingClientRect().height);
+    const tabs = frame.locator("body > #root nav > button:visible");
+    assert((await tabs.count()) >= 9, "not every page of the dashboard is offered");
+    for (const name of ["Solar & savings", "Demand & bill", "Semiconductor plant", "Equipment", "Alerts", "Overview"]) {
+      await tabs.filter({ hasText: name }).click();
+      await frame.locator("h1", { hasText: name }).waitFor();
+      assert((await size()) > 200, `${name} has no height`);
+    }
+    assert((await frame.locator("body").evaluate((b) => b.scrollWidth - b.clientWidth)) <= 0, "the dashboard scrolls sideways");
   };
   const factory = await open({ who: "factory", colorScheme: "light" });
   await plant(factory);

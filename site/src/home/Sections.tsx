@@ -231,25 +231,3 @@ export function Rebate() {
     </section>
   );
 }
-
-// Words beside the whole photograph, so both fit one screen and nothing is cut.
-export function End({ title, to }: { title?: string; to?: string }) {
-  const { t, href, asset } = useSite();
-  return (
-    <section className="end-x">
-      <div className="wrap">
-        <div className="say">
-          <h2 key={title ?? t("h.end")} data-reveal="lines">{title ?? t("h.end")}</h2>
-          <p data-reveal="rise">{t("home.readyText")}</p>
-          <a className="button on-accent" href={to ?? href("quote")}>
-            {t("cta.book")}
-          </a>
-        </div>
-        <div className="picture" data-reveal="media">
-          <img src={asset("img/crew-2000.webp")} srcSet={`${asset("img/crew-1100.webp")} 1100w, ${asset("img/crew-2000.webp")} 2000w`} sizes="(min-width: 860px) 60vw, 100vw" width="2000" height="1125" alt="" loading="lazy" />
-          <em>{t("h.illus")}</em>
-        </div>
-      </div>
-    </section>
-  );
-}

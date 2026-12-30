@@ -372,7 +372,6 @@
   "nav.factory": "EMS 3D",
   "sf.nav.factory": "EMS 3D",
   "fx.note": "This is an example, a semiconductor factory with simulated readings. It is not your own building or system, so its figures differ from yours. The view is in English only.",
-  "fx.full": "Open the full dashboard",
   "sf.e.phoneTaken": "A customer with this phone number already has an account.",
   "sf.log.custCancelled": "cancelled their visit",
   "sf.needsInstaller": "Needs an installer",

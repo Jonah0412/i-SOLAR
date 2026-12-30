@@ -1,6 +1,12 @@
 # Content editor (Pages CMS, https://pagescms.org). Staff edit products,
 # documents, projects and contact settings in a web form; each save is a commit,
 # and .github/workflows/publish.yml then rebuilds the website.
+# Keep anything in a file that the forms below do not list; without this a
+# save would delete it.
+settings:
+  content:
+    merge: true
+
 media:
   - name: images
     label: Pictures
@@ -21,7 +27,7 @@ content:
     type: collection
     path: site/content/products
     format: json
-    filename: "{fields.category}-{year}-{month}-{day}.json"
+    filename: "{fields.category}-{year}{month}{day}-{hour}{minute}{second}.json"
     fields:
       - name: name
         label: Name
@@ -136,7 +142,7 @@ content:
     type: collection
     path: site/content/projects
     format: json
-    filename: "{fields.kind}-{year}-{month}-{day}.json"
+    filename: "{fields.kind}-{year}{month}{day}-{hour}{minute}{second}.json"
     fields:
       - name: kind
         label: Kind (completed only with the customer's permission)
@@ -195,7 +201,7 @@ content:
     type: collection
     path: site/content/documents
     format: json
-    filename: "brochure-{year}-{month}-{day}.json"
+    filename: "brochure-{year}{month}{day}-{hour}{minute}{second}.json"
     fields:
       - name: order
         label: Order

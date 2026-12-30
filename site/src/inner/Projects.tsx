@@ -2,7 +2,6 @@
 import React from "react";
 import { useSite } from "../i18n";
 import { file, projects, say, type Project } from "../catalogue";
-import { End } from "../home/Sections";
 import { PageHero } from "./parts";
 import { Band, Tag, useEnquiry } from "./blocks";
 
@@ -60,7 +59,6 @@ export default function Projects() {
           </a>
         </p>
       </Band>
-      <End />
     </>
   );
 }

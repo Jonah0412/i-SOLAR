@@ -46,7 +46,6 @@ import {
   Scale,
   Presentation,
   Building2,
-  ArrowLeft,
 } from "lucide-react";
 import Attendance from "./Attendance";
 import type { Punch } from "./attendance";
@@ -224,20 +223,45 @@ function Mix({ entries: all }: { entries: [string, number][] }) {
     </div>
   );
 }
-// "#embed-light" or "#embed-dark": the plant view alone, inside the i-Solar app.
-const embed = /^#embed-(light|dark)$/.exec(location.hash)?.[1];
-// Opened from inside the app: offer the way back, which an installed app needs.
-const from = /^#from-(app|staff)$/.exec(location.hash)?.[1];
+// "#embed-light": the plant view alone, on the website.
+// "#app-light": the whole dashboard, inside the i-Solar app.
+const [, inside, look] = /^#(embed|app)-(light|dark)$/.exec(location.hash) ?? [];
+const embed = inside === "embed";
+const inApp = inside === "app";
+// What is done inside the app is kept apart from the dashboard opened by itself.
+const kept = inApp ? "isolar.ems" : "isolar";
+
+/** Inside the app: the app's own colours and type, so the two read as one. */
+function wearTheApp() {
+  try {
+    const theirs = parent.getComputedStyle(parent.document.documentElement);
+    const dark = look === "dark";
+    for (const [mine, yours] of [
+      ["--bg", "--bg"], ["--panel", "--surface"], ["--inset", dark ? "--raised" : "--bg"], ["--stage", "--raised"],
+      ["--ink", "--ink"], ["--mut", "--quiet"], ["--line", "--line"], ["--accent", "--accent"], ["--accent-ink", "--accent"], ["--on-accent", "--on-accent"],
+    ])
+      document.documentElement.style.setProperty(mine, theirs.getPropertyValue(yours));
+    let faces = "";
+    for (const sheet of parent.document.styleSheets)
+      for (const rule of sheet.cssRules)
+        if (rule.cssText.startsWith("@font-face") && rule.cssText.includes("Archivo"))
+          faces += rule.cssText.replace(/url\("?([^")]+)"?\)/g, (_, url) => `url("${new URL(url, sheet.href ?? parent.document.baseURI)}")`);
+    const style = document.head.appendChild(document.createElement("style"));
+    style.textContent = `${faces} html.in-app body { font-family: ${theirs.getPropertyValue("--font")}; }`;
+  } catch {
+    // Opened some other way: the dashboard keeps its own colours.
+  }
+}
 
 function App() {
   const [prefs, P] = useState<typeof defaults>(() => {
     let saved = defaults;
     try {
-      saved = { ...defaults, ...JSON.parse(localStorage.isolar) };
+      saved = { ...defaults, ...JSON.parse(localStorage[kept]) };
     } catch {
       // Nothing saved, or storage is off.
     }
-    return embed ? { ...saved, theme: embed } : saved;
+    return look ? { ...saved, theme: look } : saved;
   });
   const [t, T] = useState(
       Math.max(
@@ -271,7 +295,7 @@ function App() {
     // Looking through the app must not change the dashboard's own settings.
     if (embed) return;
     try {
-      localStorage.isolar = JSON.stringify(prefs);
+      localStorage[kept] = JSON.stringify(prefs);
       Y(true);
     } catch {
       Y(false);
@@ -293,7 +317,7 @@ function App() {
         (e.target as HTMLElement).tagName,
       );
       if (
-        !embed &&
+        !inside &&
         (((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") ||
           (e.key === "/" && !typing))
       ) {
@@ -328,7 +352,9 @@ function App() {
     pick(d);
   }
   function go(p: number, i = site) {
-    if (embed && p !== 2) return;
+    // The website shows the plant only; the app has no use for the demo profile's page.
+    if ((embed && p !== 2) || (inApp && p === 7)) return;
+    if (inApp) parent.postMessage({ isolarTop: true }, "*");
     // The badge counts every site, so the list opens on every site.
     if (p === 5) J("All sites");
     S(i);
@@ -921,7 +947,7 @@ function App() {
   ];
   // A page under "More" keeps the group open while it is on screen.
   const showMore = extra || navMore.includes(page);
-  const navShown = showMore ? navOrder : navMain;
+  const navShown = inApp ? navOrder.filter((k) => k !== 7) : showMore ? navOrder : navMain;
   return (
     <>
       <div className="top">
@@ -930,7 +956,7 @@ function App() {
         </button>
         <div className="title">
           <h1>
-            {page === 0 ? `${greeting}, ${person}` : pages[page]}
+            {page === 0 && !inApp ? `${greeting}, ${person}` : pages[page]}
           </h1>
           <small className="fresh">
             <span className="demo">DEMO</span>
@@ -1017,12 +1043,6 @@ function App() {
           <span>{showMore ? "Less" : "More"}</span>
         </button>
         <div className="fill" />
-        {from && (
-          <a className="website" title="Back to the i-Solar app" href={from === "staff" ? "../app/index.html?staff#/factory" : "../app/index.html#/factory"}>
-            <ArrowLeft />
-            <span>Back to app</span>
-          </a>
-        )}
         <a className="website" title="I-SOLAR website" href={__WEBSITE__} {...(framed ? { target: "_blank", rel: "noopener" } : {})}>
           <Presentation />
           <span>Website</span>
@@ -1334,8 +1354,19 @@ function App() {
     </>
   );
 }
-if (embed) {
-  document.documentElement.classList.add("embed");
+if (inside) {
+  document.documentElement.classList.add(inside === "app" ? "in-app" : "embed");
   new ResizeObserver(() => window.parent.postMessage({ isolarPlant: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+}
+if (inApp) {
+  wearTheApp();
+  // The page is as tall as all it holds, so the app says which part is on screen;
+  // a machine's panel opens there.
+  addEventListener("message", (e) => {
+    const view = e.source === parent && e.data?.isolarView;
+    if (!view) return;
+    document.documentElement.style.setProperty("--view-top", view.top + "px");
+    document.documentElement.style.setProperty("--view-height", view.height + "px");
+  });
 }
 createRoot(document.getElementById("root")!).render(<App />);

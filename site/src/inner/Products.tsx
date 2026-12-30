@@ -4,7 +4,6 @@ import { Download } from "lucide-react";
 import { useSite } from "../i18n";
 import { brochures, categories, file, products, say, type CategoryId, type Product } from "../catalogue";
 import { productPage } from "../routes";
-import { End } from "../home/Sections";
 import { PageHero } from "./parts";
 import { Band, Tag, useEnquiry, WhatsApp } from "./blocks";
 
@@ -100,7 +99,6 @@ export function Catalogue() {
         {list.length ? <Cards list={list} /> : <p className="empty">{t("v.pr.none")}</p>}
       </section>
       <Downloads />
-      <End />
     </>
   );
 }
@@ -188,7 +186,6 @@ export function ProductPage({ id }: { id: string }) {
           </section>
         )}
       </article>
-      <End />
     </>
   );
 }

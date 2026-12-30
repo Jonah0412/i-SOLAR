@@ -1,7 +1,6 @@
 // Green Building: the categories, and how partners deliver them.
 import React from "react";
 import { useSite } from "../i18n";
-import { End } from "../home/Sections";
 import { PageHero } from "./parts";
 import { Band, Points, useEnquiry, WhatsApp, type Point } from "./blocks";
 
@@ -48,7 +47,6 @@ export default function Green() {
           ]}
         />
       </Band>
-      <End />
     </>
   );
 }

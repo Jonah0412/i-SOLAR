@@ -6,7 +6,6 @@ import { money, number } from "../format";
 import { route, type RouteId } from "../routes";
 import Calc from "../home/Calc";
 import Day from "../home/Day";
-import { End } from "../home/Sections";
 import { useCount } from "../home/scroll";
 import { PageHero, Picture, Story, type PictureName } from "./parts";
 import Packages, { CustomQuote } from "./Packages";
@@ -98,7 +97,6 @@ export function SolutionsIndex() {
           </a>
         </p>
       </Band>
-      <End />
     </>
   );
 }
@@ -174,7 +172,6 @@ export function SolutionPage({ kind }: { kind: Kind }) {
       {kind === "home" && <Day />}
       {kind === "factory" ? <CustomQuote title={t("sf.custom")} text={t("sf.customText")} /> : <Packages only={kind} heading={t("sol.pkgs")} />}
       <Calc initial={k.segment} title="sol.try" />
-      <End to={quote} />
     </>
   );
 }

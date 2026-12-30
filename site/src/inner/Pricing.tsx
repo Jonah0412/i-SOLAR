@@ -4,7 +4,7 @@ import { BellRing, CalendarCheck, FileCheck2, Gauge, PiggyBank } from "lucide-re
 import settings from "../../content/site.json";
 import ems from "../../content/ems.json";
 import { useSite } from "../i18n";
-import { End, Rebate } from "../home/Sections";
+import { Rebate } from "../home/Sections";
 import { PageHero } from "./parts";
 import Packages, { CustomQuote } from "./Packages";
 
@@ -83,7 +83,6 @@ export default function Pricing() {
         <p className="quiet">{t("rf.terms")}</p>
       </section>
       <Rebate />
-      <End />
     </>
   );
 }

@@ -3751,6 +3751,38 @@ html.embed .graph :is(small, time, strong, b) {
 /* Three weights in the app. */
 html.embed :is(b, strong, i.num) { font-weight: 600; }
 
+/* The whole dashboard inside the i-Solar app: its pages become a row of tabs,
+   with no second side menu, and it is as tall as what it holds. */
+html.in-app { --nav: 0px; }
+html.in-app, .in-app body, .in-app #root, .in-app main { height: auto; min-height: 0; }
+.in-app #root { display: flex; flex-direction: column; }
+.in-app nav,
+.in-app nav.show { order: -1; position: static; display: flex; flex-direction: row; width: auto; gap: 2px; padding: 0; margin-bottom: 14px; overflow-x: auto; background: none; border: 0; border-bottom: 1px solid var(--line); box-shadow: none; scrollbar-width: thin; }
+.in-app nav > :is(.brand, .fill, .website, .profile, .theme, .more-pages) { display: none; }
+.in-app nav > button { min-height: 46px; padding: 8px 12px; gap: 8px; border-radius: 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+.in-app nav > button.on { background: none; color: var(--ink); border-bottom-color: var(--accent); }
+.in-app nav > button:focus-visible { outline-offset: -2px; }
+.in-app .top { margin-left: 0; padding: 0 0 12px; }
+/* The alerts have their own tab, and the app has its own bell. */
+.in-app .top > :is(.mobile, .finder, .round[title="Alerts"]) { display: none; }
+.in-app main { margin-left: 0; padding: 0; }
+.in-app .workspace,
+.in-app .twin { height: auto; }
+.in-app .hero-twin,
+.in-app .actions { height: 620px; }
+.in-app .stage { flex: none; height: 540px; }
+.in-app .drawer { top: var(--view-top, 0px); bottom: auto; height: var(--view-height, 100%); }
+@media (max-width: 1280px) {
+  .in-app .actions { height: auto; }
+}
+@media (min-width: 901px) {
+  .in-app .kpi { grid-column: span 3; }
+}
+@media (max-width: 700px) {
+  .in-app .stage { height: 380px; }
+  .in-app .hero-twin { height: auto; }
+}
+
 /* The essentials first: the rest opens when asked for. */
 .show-more {
   grid-column: 1/-1;

@@ -153,7 +153,7 @@ export default function StaffShell({ id, onSignOut }: { id: string; onSignOut: (
             {screen === "bookings" && <Bookings forCustomer={at.arg} alertId={at.extra} />}
             {screen === "alerts" && <Alerts />}
             {screen === "team" && <Team />}
-            {screen === "factory" && <Factory staff />}
+            {screen === "factory" && <Factory />}
             {screen === "settings" && <StaffSettings onSignOut={onSignOut} />}
           </main>
         </div>

@@ -20,6 +20,7 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { "content-type": types[".html"] }).end(await readFile(join(root, "404.html")).catch(() => "Not found"));
   }
-}).listen(Number(process.argv[2]) || 4173, "127.0.0.1", function () {
+// "0" asks for any free port, as the tests do.
+}).listen(Number(process.argv[2] ?? 4173), "127.0.0.1", function () {
   console.log(`http://localhost:${this.address().port}/`);
 });

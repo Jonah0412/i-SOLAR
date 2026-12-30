@@ -458,7 +458,7 @@ a.card:hover { translate: 0 -3px; }
 .problem { margin-bottom: 14px; padding: 12px 16px; border: 1px solid var(--bad); border-radius: 14px; color: var(--bad); font-weight: var(--w-strong); }
 .button:disabled { opacity: 0.55; cursor: progress; }
 .plant { display: grid; gap: 12px; justify-items: start; }
-.plant iframe { width: 100%; height: clamp(520px, calc(100vh - 250px), 900px); border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+.plant iframe { width: 100%; height: clamp(520px, calc(100vh - 250px), 900px); border: 0; }
 input[autocomplete="new-password"] { width: min(360px, 100%); }
 .card form > label:has(input[autocomplete="new-password"]) { width: min(360px, 100%); }
 @media (max-width: 420px) { .jobs li { grid-template-columns: minmax(0, 1fr); gap: 4px; } .job-when { display: flex; gap: 10px; } }
