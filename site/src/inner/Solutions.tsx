@@ -168,7 +168,19 @@ export function SolutionPage({ kind }: { kind: Kind }) {
           <p>{t("sol.forBill", { bill: money(s.bill, 0) })}</p>
         </div>
       </section>
-      <Story title={t(needs[kind].title)} items={needs[kind].items.map(([head, text, picture]) => ({ head: t(head), text: t(text), picture }))} />
+      {/* The car charger stands on its own, so its photo is never cut by the scrolling frame. */}
+      <Story title={t(needs[kind].title)} items={needs[kind].items.filter((item) => item[2] !== "ev").map(([head, text, picture]) => ({ head: t(head), text: t(text), picture }))} />
+      {kind === "home" && (
+        <section className="ev-x wrap">
+          <figure>
+            <Picture name="ev" sizes="(min-width: 860px) 56vw, 100vw" />
+          </figure>
+          <div>
+            <h3>{t("sh.n3")}</h3>
+            <p>{t("sh.n3p")}</p>
+          </div>
+        </section>
+      )}
       {/* The day on a roof belongs to homes. */}
       {kind === "home" && <Day />}
       {kind === "factory" ? <CustomQuote title={t("sf.custom")} text={t("sf.customText")} /> : <Packages only={kind} heading={t("sol.pkgs")} />}

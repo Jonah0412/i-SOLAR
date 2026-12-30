@@ -560,3 +560,6 @@ input[autocomplete="new-password"] { width: min(360px, 100%); }
 table.attend { width: 100%; }
 table.attend td, table.attend th { white-space: nowrap; text-align: left; }
 .chip.warn { margin-left: 8px; background: var(--warn-bg); border-color: var(--warn); color: var(--ink); }
+
+/* Says at a glance that the account and its figures are samples. */
+.demo-tag { flex: none; align-self: center; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); font-size: var(--t-meta); font-weight: 650; color: var(--quiet); }

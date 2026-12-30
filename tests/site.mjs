@@ -416,7 +416,8 @@ await check("front page: short, and the card over the house closes and comes bac
   const page = await open();
   await go(page, "");
   const words = await page.evaluate(() => document.querySelector("main").innerText.split(/\s+/).filter(Boolean).length);
-  assert(words < 600, `the front page has grown to ${words} words`);
+  // The calculator's settings, the battery comparison and the angpau example were asked for.
+  assert(words < 940, `the front page has grown to ${words} words`);
   await page.getByRole("button", { name: "Close this box" }).click();
   assert(!(await page.locator(".hero-card").isVisible()), "card stayed");
   await page.reload();
@@ -497,17 +498,8 @@ await check("FAQ search narrows the list, and each solutions page starts the cal
   assert((await page.locator(".faqs details").count()) === 0, "nonsense matched something");
   for (const [path, type] of [["solutions/home/", "Home"], ["solutions/company/", "Company"], ["solutions/factory/", "Factory"]]) {
     await go(page, path);
-    // The building is already known, so it starts on the bill.
-    assert((await page.locator(".calc-x .bill input").count()) === 1, `${path} does not start on the bill`);
-    assert((await page.locator(".calc-top p").innerText()) === "Step 1 of 4", `${path} counts a step it skips`);
-    await page.locator(".calc-x form button[type=submit]").click();
-    await page.locator(".calc-options button").first().click();
-    await page.locator(".calc-back").click();
-    assert((await page.locator(".calc-x .bill input").count()) === 1, `${path} Back does not return to the bill`);
-    await page.locator(".calc-x form button[type=submit]").click();
-    await page.locator(".calc-next").click();
-    await page.locator(".calc-x form button[type=submit]").click();
-    assert((await page.locator(".calc-chose").innerText()).includes(type), `${path} calculator is not on ${type}`);
+    const chosen = await page.locator('.calc-x .calc-seg').first().locator('button[aria-pressed="true"]').innerText();
+    assert(chosen.trim() === type, `${path} calculator is on ${chosen}`);
   }
   await page.context().close();
 });
@@ -519,21 +511,18 @@ await check("calculator: RM 100 to RM 500,000 all fit inside the answer card, on
     for (const [path, bills] of [["", [100, 300, 600, 1500, 10000]], ["solutions/factory/", [30000, 500000, 5000000]], ["ms/solutions/company/", [2500, 30000]]]) {
       for (const bill of bills) {
         await go(page, path);
-        // The kind of building first, where the page does not say.
-        if (!(await page.locator(".calc-x .bill input").count())) await page.locator(".calc-options button").first().click();
         await page.locator(".calc-x .bill input").fill(String(bill));
-        await page.locator(".calc-x form button[type=submit]").click();
-        await page.locator(".calc-options button").first().click();
-        await page.locator(".calc-next").click();
-        await page.locator(".calc-x form button[type=submit]").click();
+        // Everything on: the longest card there is.
+        await page.locator(".calc-x .calc-seg").filter({ has: page.locator("button", { hasText: /Add a battery|Tambah bateri/ }) }).locator("button").last().click();
+        await page.locator(".calc-x .calc-seg").filter({ has: page.locator("button", { hasText: /Monthly instalment|Ansuran bulanan/ }) }).locator("button").last().click();
         await page.waitForTimeout(700);
         const over = await page.evaluate(() => {
           const card = document.querySelector(".calc-answer").getBoundingClientRect();
-          return [...document.querySelectorAll(".calc-answer .big span, .calc-answer > dl dd, .calc-answer > dl dd span")].filter((el) => {
+          return [...document.querySelectorAll(".calc-answer .big span, .calc-answer > dl dd, .calc-answer > dl dd span, .calc-bars b")].filter((el) => {
             const range = document.createRange();
             range.selectNodeContents(el);
             return range.getBoundingClientRect().right > card.right + 1;
-          }).length;
+          }).length + (document.documentElement.scrollWidth > innerWidth ? 1 : 0);
         });
         if (over) bad.push(`${path || "home"} at ${width}, bill ${bill}`);
       }
@@ -543,84 +532,61 @@ await check("calculator: RM 100 to RM 500,000 all fit inside the answer card, on
   assert(!bad.length, bad.join("; "));
 });
 
-const calculate = async (page, { goal = "Fastest payback", bill = "600" } = {}) => {
-  const calc = page.locator(".calc-x");
-  await calc.getByRole("button", { name: "Home" }).click();
-  await calc.locator(".bill input").fill(bill);
-  await calc.getByRole("button", { name: "Next" }).click();
-  await calc.getByRole("button", { name: new RegExp("^" + goal) }).click();
-  await calc.getByRole("button", { name: "Next" }).click();
-  await calc.getByRole("button", { name: "See my result" }).click();
-  return calc;
-};
-const size = async (calc) => Number(/([\d.]+) kWp/.exec(await calc.locator(".calc-answer > dl").innerText())[1]);
+const kwpOf = async (calc) => Number(/([\d.]+) kWp/.exec(await calc.locator(".calc-answer > dl").innerText())[1]);
+const press = (calc, name) => calc.getByRole("button", { name, exact: true }).click();
+const slide = (calc, name, value) => calc.getByRole("slider", { name }).fill(String(value));
 
-await check("calculator: one question at a time, numbers worked out from the goal on, result before any contact", async () => {
+await check("calculator: every setting changes the result at once, and nothing about the visitor is asked", async () => {
   const page = await open();
   await go(page, "");
   const calc = page.locator(".calc-x");
-  const question = () => calc.locator("h3").first().innerText();
-  const live = calc.locator(".calc-live");
-  assert((await question()) === "What are you putting solar on?", await question());
-  assert((await calc.locator(".calc-answer").count()) === 0, "answer shown before any question");
-  await calc.getByRole("button", { name: "Home" }).click();
-  assert((await question()).includes("TNB bill"), "no bill question");
-  assert(await calc.locator("h3").first().evaluate((h) => h === document.activeElement), "focus did not follow");
-  await calc.locator(".bill input").fill("");
-  await calc.getByRole("button", { name: "Next" }).click();
-  assert((await calc.locator(".calc-error").count()) === 1, "empty bill accepted");
-  await calc.locator(".bill input").fill("600");
-  await page.keyboard.press("Enter");
-  assert((await question()) === "What matters most to you?", await question());
-  assert((await live.count()) === 0, "numbers before a goal");
-  await calc.getByRole("button", { name: /^Fastest payback/ }).click();
-  const fast = await live.innerText();
-  for (const part of ["kWp", "From RM", "years", "panels"]) assert(fast.includes(part), "the live card lacks " + part);
-  await calc.getByRole("button", { name: /^Solar Lite/ }).click();
-  assert((await live.innerText()) !== fast, "the live card did not change with the goal");
-  await calc.getByRole("button", { name: /^Fastest payback/ }).click();
-  await calc.getByRole("button", { name: "Next" }).click();
-  assert((await question()) === "Your roof and when you use power", await question());
-  const mixed = await live.innerText();
-  await calc.getByRole("button", { name: "Mostly in the daytime" }).click();
-  assert((await live.innerText()) !== mixed, "the live card did not change with the daytime use");
-  await calc.getByRole("button", { name: "Back" }).click();
-  assert((await question()) === "What matters most to you?", "Back did not go back one question");
-  await calc.getByRole("button", { name: "Next" }).click();
-  await calc.getByRole("button", { name: "See my result" }).click();
-  assert((await question()) === "Your estimate", "no result");
-  const chose = await calc.locator(".calc-chose").innerText();
-  assert(chose === "Home · RM\u00a0600 a month · Fastest payback · Metal roof · Mostly in the daytime", chose);
-  const result = await calc.locator(".calc-answer").innerText();
-  for (const part of ["25-year", "CO₂", "I-RECs", "sample value", "From RM"]) assert(result.includes(part), "the result lacks " + part);
-  assert((await calc.locator("input").count()) === 0, "something is asked for on the result");
-  assert((await calc.locator(".calc-engineer").count()) === 1, "no engineer review note");
+  const result = () => calc.locator(".calc-answer").innerText();
+  const first = await result();
+  for (const part of ["Estimated saving a month", "kWp", "From RM", "years", "panels", "I-RECs", "Your bill now"]) assert(first.includes(part), "the result lacks " + part);
+  assert((await calc.locator(".calc-rec").innerText()).includes("Recommended"), "no recommended size");
+  const moves = async (act, what) => {
+    const before = await result();
+    await act();
+    await page.waitForTimeout(700);
+    assert((await result()) !== before, what + " changed nothing");
+  };
+  await moves(() => calc.locator(".bill input").fill("900"), "the bill");
+  await moves(() => press(calc, "Mostly evenings and nights"), "the time of use");
+  await moves(() => slide(calc, "System size", 10), "the size slider");
+  assert((await kwpOf(calc)) === 5.5, "10 panels are not 5.5 kWp");
+  await moves(() => press(calc, "Use recommended"), "going back to the recommended size");
+  await moves(() => press(calc, "Add a battery"), "a battery");
+  await moves(() => slide(calc, "Battery size", 5), "the battery size");
+  await moves(() => press(calc, "Monthly instalment"), "paying by instalment");
+  assert((await result()).includes("Not a financing offer"), "the instalment is not marked as a sample");
+  await moves(() => press(calc, "7 years"), "a longer instalment");
+  await moves(() => calc.locator(".calc-field input").fill("20"), "a small roof");
+  assert((await result()).includes("Limited by the roof space"), "does not say the roof limits it");
+  await calc.locator(".calc-field input").fill("");
+  await press(calc, "Factory");
+  assert((await calc.locator(".bill input").inputValue()) === "30000", "the factory starts on its own bill");
+  await press(calc, "Home");
+  assert((await calc.locator('input:not([type="range"])').count()) === 2, "something else is asked for");
   const links = () => calc.locator(".calc-ways a").evaluateAll((all) => all.map((a) => a.getAttribute("href")));
   const [quote, demo] = await links();
-  assert(/type=home&goal=roi&bill=600&size=[\d.]+$/.test(quote), quote);
+  assert(/type=home&goal=roi&bill=900&size=[\d.]+&battery=1$/.test(quote), quote);
   assert(/app\/(index\.html)?\?demo=home$/.test(demo), demo);
-  await calc.getByRole("button", { name: "Change my answers" }).click();
-  await calculate(page, { goal: "Energy independence" });
-  assert((await calc.locator(".calc-answer").innerText()).includes("kWh"), "battery not shown");
-  assert((await links())[0].endsWith("&battery=1"), "the battery does not travel to the quote form");
   // In Malay the demo link keeps both the language and the account.
   await go(page, "ms/");
-  await calc.locator(".calc-options button").first().click();
-  await calc.locator(".calc-x form button[type=submit], form button[type=submit]").first().click();
-  await calc.locator(".calc-options button").first().click();
-  await calc.locator(".calc-next").click();
-  await calc.locator("form button[type=submit]").click();
   assert(/app\/(index\.html)?\?lang=ms&demo=home$/.test((await links())[1]), (await links())[1]);
   await page.context().close();
 });
 
-await check("calculator: the three goals differ, and a bigger bill gets a bigger system", async () => {
+await check("calculator: the three starting points differ, and a bigger bill gets a bigger system", async () => {
   const page = await open();
+  await go(page, "");
+  const calc = page.locator(".calc-x");
+  await calc.locator(".bill input").fill("800");
   const sizes = {};
-  for (const goal of ["Fastest payback", "Solar Lite", "Energy independence"]) {
-    await go(page, "");
-    const calc = await calculate(page, { goal, bill: "800" });
-    sizes[goal] = await size(calc);
+  for (const goal of ["Solar Lite", "Energy independence", "Fastest payback"]) {
+    await press(calc, goal);
+    await page.waitForTimeout(100);
+    sizes[goal] = await kwpOf(calc);
     const text = await calc.locator(".calc-answer").innerText();
     assert(text.includes("Battery size") === (goal === "Energy independence"), `${goal}: battery`);
   }
@@ -629,11 +595,50 @@ await check("calculator: the three goals differ, and a bigger bill gets a bigger
   assert(sizes["Energy independence"] >= sizes["Solar Lite"], "independence is smaller than lite");
   let last = 0;
   for (const bill of ["200", "500", "800", "1500"]) {
-    await go(page, "");
-    const now = await size(await calculate(page, { bill }));
+    await calc.locator(".bill input").fill(bill);
+    await page.waitForTimeout(100);
+    const now = await kwpOf(calc);
     assert(now > last, `RM ${bill} gets ${now} kWp, not more than ${last}`);
     last = now;
   }
+  await page.context().close();
+});
+
+await check("about: the eight parts of the ecosystem appear along the path, and all show with reduced motion", async () => {
+  const page = await open({ reducedMotion: "no-preference" });
+  await go(page, "about/");
+  const hidden = () => page.locator(".journey li > div").evaluateAll((all) => all.filter((e) => Number(getComputedStyle(e).opacity) < 0.9).length);
+  assert((await page.locator(".journey li").count()) === 8, "not eight steps");
+  assert((await hidden()) > 0, "nothing waits to appear");
+  for (const step of await page.locator(".journey li").all()) await step.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(900);
+  assert((await hidden()) === 0, "a step never appeared");
+  await page.context().close();
+  const calm = await open({ reducedMotion: "reduce" });
+  await go(calm, "about/");
+  assert((await calm.locator(".journey li > div").evaluateAll((all) => all.filter((e) => getComputedStyle(e).opacity !== "1").length)) === 0, "hidden with reduced motion");
+  await calm.context().close();
+});
+
+await check("home page: battery comparison, angpau example, and EMS 3D for companies and factories only", async () => {
+  const page = await open();
+  await go(page, "");
+  assert((await page.locator(".day-x .day-mode button").count()) === 2, "no battery switch on the home page");
+  await page.locator(".day-x").evaluate((e) => window.scrollTo(0, e.offsetTop + 200));
+  await page.locator(".day-x .day-mode button").nth(1).click();
+  assert((await page.locator(".day-after td.on").first().innerText()) === "RM 100", "the table did not follow the switch");
+  const gift = page.locator(".angpau-x");
+  assert((await gift.innerText()).includes("About RM100 to RM200 a year"), "no angpau figure");
+  assert((await gift.innerText()).includes("Planned"), "the reward is not marked as planned");
+  await gift.getByRole("slider").fill("11");
+  assert((await gift.innerText()).includes("About RM200 to RM400 a year"), "the size does not move the angpau");
+  const plant = page.locator(".plant-x .demo-set");
+  assert((await plant.getByRole("button", { name: "Home" }).count()) === 0, "Home is still offered in EMS 3D");
+  assert((await plant.getByRole("button", { name: "Factory" }).getAttribute("aria-pressed")) === "true", "EMS 3D does not start on the factory");
+  const floors = () => plant.locator(".seg").nth(1).locator("button").allInnerTexts();
+  assert((await floors()).join() === "1,2", `factory floors ${await floors()}`);
+  await plant.getByRole("button", { name: "Company" }).click();
+  assert((await floors()).join() === "2,3,4", `company floors ${await floors()}`);
   await page.context().close();
 });
 

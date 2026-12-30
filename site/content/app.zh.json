@@ -658,5 +658,6 @@
   "at.s.open": "未签退",
   "at.none": "暂无记录。",
   "at.device": "演示：考勤只保存在本设备上，不使用 GPS。",
-  "ov.minutes": "约 {n} 分钟"
+  "ov.minutes": "约 {n} 分钟",
+  "x.demoTag": "演示"
 }

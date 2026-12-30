@@ -26,7 +26,8 @@ const assert = (ok, message) => {
 const browser = await chromium.launch();
 const errors = [];
 const NOW = new Date("2026-12-28T06:30:00Z"); // 2.30 pm in Malaysia
-async function open({ who, lang = "en", now = NOW, ...options } = {}) {
+// `login` asks for the sign-in screen: with nobody signed in, the demo opens by itself.
+async function open({ who, login, lang = "en", now = NOW, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce", serviceWorkers: "block", ...options });
   if (who) await context.addInitScript((w) => sessionStorage.getItem("seeded") || (localStorage.setItem("isolar.app.user", w), sessionStorage.setItem("seeded", "1")), who);
   const page = await context.newPage();
@@ -35,7 +36,7 @@ async function open({ who, lang = "en", now = NOW, ...options } = {}) {
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/blocked by Playwright|GL Driver Message/.test(m.text()) && errors.push(`${page.url()}: ${m.text()}`));
   page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
   await page.clock.setFixedTime(now);
-  await page.goto(`${base}app/?lang=${lang}`);
+  await page.goto(`${base}app/?lang=${lang}${login ? "&login" : ""}`);
   await page.locator("main").waitFor();
   return page;
 }
@@ -78,18 +79,22 @@ await check("the website's login links open the app in the same language", async
     const all = await page.locator('a[href*="app/"]').evaluateAll((list) => list.map((a) => a.href));
     // The demo dashboard link also says which sample account to open.
     const links = all.filter((l) => !l.includes("demo="));
-    assert(all.filter((l) => l.includes("demo=")).every((l) => l === `${base}app/?${lang === "en" ? "" : "lang=" + lang + "&"}demo=factory`), all.join(" "));
+    const demos = all.filter((l) => l.includes("demo="));
+    assert(demos.length >= 2 && demos.every((l) => new RegExp(`/app/\\?${lang === "en" ? "" : "lang=" + lang + "&"}demo=(home|factory)$`).test(l)), all.join(" "));
     assert(links.length >= 2, `${path}: ${links.length} links`);
     assert(links.every((l) => l === `${base}app/${lang === "en" ? "" : "?lang=" + lang}`), links.join(" "));
+    // Straight into the sample account: no sign-in, no welcome, no password.
     await page.goto(links[0]);
-    await page.locator(".login-box h1").waitFor();
+    await page.locator(".who strong").waitFor();
+    assert((await page.locator(".login-box").count()) === 0, `${path}: asked to sign in`);
+    assert(await page.locator(".demo-tag").isVisible(), `${path}: not marked as a demo`);
     assert((await page.evaluate(() => document.documentElement.dataset.lang)) === lang, `${path}: wrong language`);
     await context.close();
   }
 });
 
 await check("sign in by phone: unknown number, wrong code, then in; stays in; sign out", async () => {
-  const page = await open();
+  const page = await open({ login: true });
   const submit = () => page.locator("form button[type=submit]").click();
   await page.getByLabel("Phone number").fill("011-111 1111");
   await submit();
@@ -110,13 +115,15 @@ await check("sign in by phone: unknown number, wrong code, then in; stays in; si
   await page.locator(".who strong").waitFor();
   await signOut(page);
   await page.locator(".login-box").waitFor();
+  // The next visit is the demo again, with nothing to fill in.
   await page.reload();
-  await page.locator(".login-box").waitFor();
+  await page.locator(".who strong").waitFor();
+  assert((await text(page, ".who strong")) === "Aisyah Rahman", "not the sample home");
   await page.context().close();
 });
 
 await check("sign in by email, by account and password, by sample button and by invite link", async () => {
-  const page = await open();
+  const page = await open({ login: true });
   await page.getByRole("radio", { name: "Email" }).click();
   await page.getByLabel("Email address").fill("Company@Example.com");
   await page.locator("input[name=agree]").check();
@@ -125,7 +132,7 @@ await check("sign in by email, by account and password, by sample button and by 
   await page.locator("form button[type=submit]").click();
   assert((await text(page, ".who strong")) === "Teratai Hardware", "email");
   await page.evaluate(() => localStorage.clear());
-  await page.goto(base + "app/?lang=en");
+  await page.goto(base + "app/?lang=en&login");
   await page.getByRole("radio", { name: "i-Solar account" }).click();
   await page.locator("input[name=agree]").check();
   await page.getByLabel("Username").fill("home");
@@ -139,7 +146,7 @@ await check("sign in by email, by account and password, by sample button and by 
   await page.goto(base + "app/?lang=en&invite=factory");
   assert((await text(page, ".code-note")).includes("012-000 0003"), "invite did not fill in the number");
   await page.evaluate(() => localStorage.clear());
-  await page.goto(base + "app/?lang=en");
+  await page.goto(base + "app/?lang=en&login");
   await page.getByRole("button", { name: "Factory", exact: true }).click();
   assert((await text(page, ".who strong")) === "Senawang Food Factory", "sample button");
   await page.context().close();
@@ -184,7 +191,7 @@ await check("accessibility scan (axe): sign in and every screen, light and dark"
   };
   for (const colorScheme of ["light", "dark"]) {
     for (const width of [390, 1440]) {
-      const signIn = await open({ colorScheme, viewport: { width, height: 900 } });
+      const signIn = await open({ login: true, colorScheme, viewport: { width, height: 900 } });
       await signIn.waitForTimeout(100);
       await scan(signIn, `sign in ${colorScheme} ${width}`);
       await signIn.context().close();
@@ -415,7 +422,6 @@ await check("can be added to the home screen, and opens with no signal", async (
   const page = await context.newPage();
   await page.goto(base + "app/?lang=en");
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.getByRole("button", { name: "Home", exact: true }).click();
   await page.locator(".who strong").waitFor();
   const cdp = await context.newCDPSession(page);
   const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
@@ -453,7 +459,7 @@ const another = async (page, who) => {
 };
 
 await check("staff: a wrong password is refused; each role gets only its own screens", async () => {
-  const page = await open();
+  const page = await open({ login: true });
   await page.getByRole("radio", { name: "i-Solar team" }).click();
   await page.getByLabel("Username").fill("owner");
   await page.getByLabel("Password").fill("nope");
@@ -608,7 +614,6 @@ await check("staff: visits they book reach the customer, a finished one joins th
   const customer = await staff.context().newPage();
   await customer.clock.setFixedTime(NOW);
   await customer.goto(`${base}app/?lang=en`);
-  await customer.getByRole("button", { name: "Home", exact: false }).first().click();
   await customer.evaluate(() => (location.hash = "/maintenance"));
   await customer.waitForFunction(() => document.querySelector("main")?.innerText.includes("12 Jan 2027"));
   // The customer's own request, then taken back.
@@ -905,7 +910,7 @@ await check("EMS: staff open it from the record; sales can only look; a team mem
   assert((await sales.locator(".grid.ems").count()) === 0, "EMS on a home system");
   await sales.context().close();
 
-  const admin = await open();
+  const admin = await open({ login: true });
   await admin.locator("input[name=agree]").check();
   await admin.getByLabel("Phone number").fill("012-000 0063");
   await admin.getByRole("button", { name: "Send me a code" }).click();
@@ -939,7 +944,7 @@ await check("team: the owner adds and removes people", async () => {
 
 await check("the sign-in page fits a phone in every language", async () => {
   for (const lang of langs) {
-    const page = await open({ lang, viewport: { width: 390, height: 844 } });
+    const page = await open({ login: true, lang, viewport: { width: 390, height: 844 } });
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
     const box = await page.locator("form button[type=submit]").boundingBox();
     assert(wide <= 390 && box.x + box.width <= 390, `${lang}: ${wide}px wide, button ends at ${box.x + box.width}`);

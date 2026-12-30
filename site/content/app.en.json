@@ -658,5 +658,6 @@
   "at.s.open": "No check-out",
   "at.none": "No days yet.",
   "at.device": "Demo: attendance is saved on this device only. No GPS is used.",
-  "ov.minutes": "about {n} minutes"
+  "ov.minutes": "about {n} minutes",
+  "x.demoTag": "Demo"
 }

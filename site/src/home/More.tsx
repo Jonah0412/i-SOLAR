@@ -15,7 +15,7 @@ export function Energy() {
         <h2 key={t("v.ei.h")} data-reveal="lines">{t("v.ei.h")}</h2>
         <p className="lead" data-reveal="rise">{t("m.energy")}</p>
       </div>
-      <Irec />
+      <Irec short />
       <Ems3d />
       <p className="wrap">
         <a className="button" href={href("energy")}>

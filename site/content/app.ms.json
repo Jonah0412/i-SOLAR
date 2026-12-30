@@ -658,5 +658,6 @@
   "at.s.open": "Tiada daftar keluar",
   "at.none": "Belum ada rekod.",
   "at.device": "Demo: kehadiran disimpan pada peranti ini sahaja. GPS tidak digunakan.",
-  "ov.minutes": "kira-kira {n} minit"
+  "ov.minutes": "kira-kira {n} minit",
+  "x.demoTag": "Demo"
 }

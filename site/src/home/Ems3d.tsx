@@ -5,18 +5,20 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useSite, type Key } from "../i18n";
 import { number } from "../format";
 import Model from "./Model";
-import { demoLink, type Building } from "../quick";
+import { demoLink } from "../quick";
 
-const types: [Building, Key][] = [
-  ["home", "h.calc.home"],
-  ["company", "h.calc.company"],
+type Site = "company" | "factory";
+const types: [Site, Key][] = [
   ["factory", "h.calc.factory"],
+  ["company", "h.calc.company"],
 ];
 
 export function Ems3d() {
   const { t, href, asset, app, lang } = useSite();
-  const [type, setType] = useState<Building>("factory");
-  const [count, setCount] = useState<Record<Building, number>>({ home: 2, company: 4, factory: 6 });
+  const [type, setType] = useState<Site>("factory");
+  // Malaysian heights: a shop office is 3 or 4 floors, a factory 1 or 2 under a wide roof.
+  const [floors, setFloors] = useState<Record<Site, number>>({ company: 3, factory: 1 });
+  const [zones, setZones] = useState(6);
   const [battery, setBattery] = useState(true);
   const [open, setOpen] = useState(false);
   const [height, setHeight] = useState<number>();
@@ -44,14 +46,14 @@ export function Ems3d() {
     setOpen(next);
   };
 
-  const n = count[type];
-  const solar = { home: 4.2, company: 34, factory: 265 }[type];
-  const use = { home: 0.8 + 0.5 * n, company: 9 + 6 * n, factory: 80 + 42 * n }[type];
+  const n = floors[type];
+  const solar = type === "company" ? 34 : 265;
+  const use = type === "company" ? 9 + 6 * n : 80 + 42 * zones + 40 * (n - 1);
   const spare = solar - use;
   const kw = (v: number) => `${number(v, lang, v < 100 ? 1 : 0)} kW`;
   const readings: [Key, string][] = [
     ["h.d3.solar", kw(solar)],
-    [type === "home" ? "h.d3.useHome" : "h.d3.use", kw(use)],
+    ["h.d3.use", kw(use)],
     battery ? ["h.d3.battery", "68%"] : [spare >= 0 ? "h.d3.toGrid" : "h.d3.fromGrid", kw(Math.abs(spare))],
   ];
 
@@ -66,7 +68,7 @@ export function Ems3d() {
           {open ? (
             <iframe ref={frame} title="EMS 3D" src={`${page}#embed-light`} style={height ? { height } : undefined} />
           ) : (
-            <Model type={type} count={n} battery={battery} label={t("h.d3.alt")} />
+            <Model type={type} floors={n} zones={zones} battery={battery} label={t("h.d3.alt")} />
           )}
           <figcaption>
             {open ? (
@@ -119,12 +121,22 @@ export function Ems3d() {
               </button>
             ))}
           </div>
-          <label>
-            <span>
-              {t(type === "factory" ? "h.d3.zones" : "h.d3.floors")}: <b>{n}</b>
-            </span>
-            <input type="range" min={1} max={10} value={n} onChange={(e) => (setOpen(false), setCount({ ...count, [type]: Number(e.target.value) }))} />
-          </label>
+          <div className="seg" role="group" aria-label={t("h.d3.floors")}>
+            <span>{t("h.d3.floors")}</span>
+            {(type === "factory" ? [1, 2] : [2, 3, 4]).map((f) => (
+              <button key={f} type="button" aria-pressed={f === n} onClick={() => (setOpen(false), setFloors({ ...floors, [type]: f }))}>
+                {f}
+              </button>
+            ))}
+          </div>
+          {type === "factory" && (
+            <label>
+              <span>
+                {t("h.d3.zones")}: <b>{zones}</b>
+              </span>
+              <input type="range" min={2} max={8} value={zones} onChange={(e) => (setOpen(false), setZones(Number(e.target.value)))} />
+            </label>
+          )}
           <div className="seg" role="group" aria-label={t("h.d3.batteryQ")}>
             <span>{t("h.d3.batteryQ")}</span>
             <button type="button" aria-pressed={battery} onClick={() => (setOpen(false), setBattery(true))}>
@@ -134,16 +146,14 @@ export function Ems3d() {
               {t("h.d3.no")}
             </button>
           </div>
-          <p className="demo-note">{t(type === "home" ? "h.d3.homeNote" : "h.d3.emsNote")}</p>
+          <p className="demo-note">{t("h.d3.emsNote")}</p>
           <p className="actions">
             <a className="button primary" href={demoLink(app, type)}>
               {t("qc.demo")}
             </a>
-            {type !== "home" && (
-              <a className="button" href={`${href("quote")}?type=${type}&ems=1`}>
-                {t("pr.ems.quote")}
-              </a>
-            )}
+            <a className="button" href={`${href("quote")}?type=${type}&ems=1`}>
+              {t("pr.ems.quote")}
+            </a>
           </p>
         </div>
       </div>

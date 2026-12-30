@@ -29,7 +29,7 @@ const mix = (a: string, b: string, k: number) =>
     .join("");
 const between = (from: number, to: number, x: number) => Math.min(1, Math.max(0, (x - from) / (to - from)));
 
-export default function Day() {
+export default function Day({ short }: { short?: boolean }) {
   const { t } = useSite();
   const [step, setStep] = useState(1);
   const [mode, setMode] = useState<(typeof modes)[number]>("no");
@@ -140,7 +140,14 @@ export default function Day() {
           ))}
         </ul>
         <p>{t("h.bat.fair")}</p>
-        <p className="small">{t("h.bat.atap")}</p>
+        {short ? (
+          <details>
+            <summary>Solar ATAP</summary>
+            <p className="small">{t("h.bat.atap")}</p>
+          </details>
+        ) : (
+          <p className="small">{t("h.bat.atap")}</p>
+        )}
       </div>
     </div>
     </>

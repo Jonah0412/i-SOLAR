@@ -91,3 +91,48 @@ export function quick({ building, bill, goal, daytime = "mix", area }: { buildin
     held,
   };
 }
+
+/** Usable part of a battery, filled and emptied about once a day. */
+const STORED = 30 * 0.9;
+
+/** A system the visitor has set up: any number of panels, with or without a battery. */
+export function custom({ building, bill, daytime = "mix", panels, battery = 0 }: { building: Building; bill: number; daytime?: Daytime; panels: number; battery?: number }) {
+  const use = monthlyUse(building, bill);
+  if (!(use > 0) || !(panels > 0)) return null;
+  const kwp = Math.round(panels * config.panelWatts * 0.1) / 100,
+    generation = kwp * config.yield,
+    // What the panels make, as a share of what is used.
+    made = generation / 12 / use,
+    // Up to here it comes straight off the bill. Past it, a battery can keep
+    // some for the night and the rest earns a smaller export credit.
+    direct = Math.min(made, config.share.roi[daytime]),
+    stored = Math.min(made - direct, (battery * STORED) / use),
+    share = Math.min(battery ? config.share.independent[daytime] : 0.85, direct + stored + (made - direct - stored) * config.exportCredit),
+    monthly = bill * share,
+    yearly = monthly * 12,
+    cost = kwp * config.costPerKwp[building] + battery * config.costPerKwh[building];
+  return {
+    kwp,
+    panels,
+    roof: Math.ceil(panels * config.panelArea),
+    battery,
+    share,
+    /** Share of the power used that comes from this roof. */
+    own: Math.min(made, direct + stored),
+    monthly,
+    yearly,
+    cost,
+    payback: yearly > 0 ? cost / yearly : 0,
+    long: lifetime(yearly, cost, kwp),
+    co2: generation * CO2_KG,
+    irecs: generation / 1000,
+    irecValue: (generation / 1000) * irec.perCert,
+  };
+}
+
+/** The monthly payment if the price is spread over some years, at the sample rate. */
+export function instalment(price: number, years: number) {
+  const r = config.loanRate / 12,
+    n = years * 12;
+  return r ? (price * r) / (1 - (1 + r) ** -n) : price / n;
+}

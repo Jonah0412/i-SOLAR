@@ -165,6 +165,7 @@ function Shell({ account, onSignOut }: { account: Account; onSignOut: () => void
                 {account.profile.place}
               </span>
             </p>
+            <span className="demo-tag">{t("x.demoTag")}</span>
             <Switches />
             <a className="icon-button bell" href="#/alerts" aria-label={unread ? t("al.unread", { n: unread }) : t("nav.alerts")}>
               <Bell size={21} />
@@ -273,8 +274,12 @@ function Root() {
   const [who, setWho] = useState<string | null>(() => {
     const invite = given.get("invite");
     const saved = storage.get("isolar.app.user");
-    // A link for someone else asks them to sign in.
-    return saved && (ids.includes(saved as Id) || made(saved)) && (!invite || invite === saved) ? saved : null;
+    const known = saved && (ids.includes(saved as Id) || made(saved)) ? saved : null;
+    // A link for someone else, or one that asks for it, shows the sign-in.
+    if (invite) return invite === known ? known : null;
+    if (given.has("login")) return null;
+    // This is a demo: with nobody signed in, it opens on the sample home.
+    return known ?? "home";
   });
   // With a server the sign-in is kept by its library, and read below.
   // undefined: not looked yet.
@@ -389,7 +394,7 @@ function Root() {
 }
 
 // "Try the demo dashboard" on the website: straight in as the matching sample
-// account, on its EMS screen where it has one.
+// account, on its overview.
 const demo = given.get("demo");
 if (demo && ids.includes(demo as Id)) {
   storage.set("isolar.app.user", demo);
@@ -397,7 +402,7 @@ if (demo && ids.includes(demo as Id)) {
   tab.set(null);
   given.delete("demo");
   const rest = given.toString();
-  history.replaceState(null, "", location.pathname + (rest && `?${rest}`) + (demo === "home" ? "#/overview" : "#/ems"));
+  history.replaceState(null, "", location.pathname + (rest && `?${rest}`) + "#/overview");
 }
 
 createRoot(document.getElementById("root")!).render(<Root />);

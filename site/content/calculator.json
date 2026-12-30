@@ -13,6 +13,14 @@
   },
   "nightShare": { "day": 0.35, "mix": 0.55, "night": 0.7 },
   "maxKwp": { "home": 15, "company": 1000, "factory": 1000 },
+  "exportCredit": 0.5,
+  "loanRate": 0.05,
+  "batteryStep": { "home": 5, "company": 10, "factory": 50 },
+  "quickBills": {
+    "home": [300, 500, 800, 1200],
+    "company": [2000, 5000, 10000, 20000],
+    "factory": [20000, 50000, 100000, 200000]
+  },
   "bills": {
     "home": { "min": 100, "max": 1500, "step": 10, "start": 500 },
     "company": { "min": 1000, "max": 30000, "step": 100, "start": 3500 },

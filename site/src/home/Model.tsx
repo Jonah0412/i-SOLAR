@@ -1,13 +1,12 @@
 // A small isometric building, drawn to match what the visitor picked. It is a
 // picture only: the readings beside it are written as text.
 import React from "react";
-import type { Building } from "../quick";
 
 type P = [number, number, number];
 const C = Math.cos(Math.PI / 6);
 const flat = ([x, y, z]: P): [number, number] => [(x - y) * C, (x + y) / 2 - z];
 
-export default function Model({ type, count, battery, label }: { type: Building; count: number; battery: boolean; label: string }) {
+export default function Model({ type, floors, zones, battery, label }: { type: "company" | "factory"; floors: number; zones: number; battery: boolean; label: string }) {
   const seen: [number, number][] = [];
   const shapes: React.ReactNode[] = [];
   const face = (points: P[], fill: string, extra?: React.SVGProps<SVGPolygonElement>) => {
@@ -41,47 +40,35 @@ export default function Model({ type, count, battery, label }: { type: Building;
   };
   const ground = (w: number, d: number) => face([[-1, -1, 0], [w + 1, -1, 0], [w + 1, d + 1.4, 0], [-1, d + 1.4, 0]], "#e4e2d0", { stroke: "none" });
 
-  if (type === "home") {
-    const w = 5,
-      d = 3.6,
-      floor = 1.15,
-      h = count * floor;
-    ground(w + 1.6, d);
-    for (let i = 0; i < count; i++) {
-      box(0, 0, i * floor, w, d, floor, "#f5f4ed", "#f0ead6", "#d9d2b8");
-      windows(w, d, floor, i * floor);
-    }
-    // The pitched roof, its front slope covered in panels.
-    face([[0, 0, h], [w, 0, h], [w, d / 2, h + 1.4], [0, d / 2, h + 1.4]], "#8f4a32");
-    face([[0, d / 2, h + 1.4], [w, d / 2, h + 1.4], [w, d, h], [0, d, h]], "#b25f3f");
-    face([[w, 0, h], [w, d, h], [w, d / 2, h + 1.4]], "#d9d2b8");
-    const on = (u: number, v: number): P => [u, d / 2 + (v * d) / 2, h + 1.4 * (1 - v) + 0.05];
-    for (let c = 0; c < 4; c++)
-      for (let r = 0; r < 2; r++) face([on(0.35 + c * 1.1, 0.12 + r * 0.4), on(1.3 + c * 1.1, 0.12 + r * 0.4), on(1.3 + c * 1.1, 0.46 + r * 0.4), on(0.35 + c * 1.1, 0.46 + r * 0.4)], "#24496b", { stroke: "#aad1ee", strokeWidth: 0.04 });
-    if (battery) box(w + 0.5, d - 1, 0, 0.7, 0.8, 1.2, "#c8ea9a", "#9fd17f", "#7fb560");
-  } else if (type === "company") {
-    const w = 6,
-      d = 4,
+  if (type === "company") {
+    // A shop office: a few floors, wider than it is tall.
+    const w = 7,
+      d = 4.6,
       floor = 0.85,
-      h = count * floor;
+      h = floors * floor;
     ground(w + 1.8, d);
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < floors; i++) {
       box(0, 0, i * floor, w, d, floor, "#d9d7c4", "#f5f4ed", "#dcd9c4");
       windows(w, d, floor, i * floor);
     }
     panels(0, 0, h, w, d);
-    if (battery) box(w + 0.6, d - 1.4, 0, 0.9, 1.2, 1.3, "#c8ea9a", "#9fd17f", "#7fb560");
+    if (battery) box(w + 0.6, d - 1.4, 0, 0.9, 1.2, 1.1, "#c8ea9a", "#9fd17f", "#7fb560");
   } else {
+    // A low, wide factory: most of what you see is roof.
     const zone = 1.5,
-      w = count * zone,
-      d = 5;
+      w = zones * zone,
+      d = 6.5,
+      h = floors === 1 ? 1.3 : 2.1;
     ground(w + 2.6, d);
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < zones; i++) {
       // The zone drawing the most power is picked out.
-      const busy = i === Math.min(1, count - 1);
-      box(i * zone, 0, 0, zone, d, 1.6, "#cfd2c2", busy ? "#f0c36b" : "#f5f4ed", "#d3d0ba");
-      face([[i * zone + 0.25, d, 0.3], [i * zone + zone - 0.25, d, 0.3], [i * zone + zone - 0.25, d, 1], [i * zone + 0.25, d, 1]], "#aad1ee");
-      panels(i * zone, 0, 1.6, zone, d);
+      const busy = i === Math.min(1, zones - 1);
+      box(i * zone, 0, 0, zone, d, h, "#cfd2c2", busy ? "#f0c36b" : "#f5f4ed", "#d3d0ba");
+      for (let f = 0; f < floors; f++) {
+        const z = f * 1.0;
+        face([[i * zone + 0.25, d, z + 0.25], [i * zone + zone - 0.25, d, z + 0.25], [i * zone + zone - 0.25, d, z + 0.8], [i * zone + 0.25, d, z + 0.8]], "#aad1ee");
+      }
+      panels(i * zone, 0, h, zone, d);
     }
     if (battery) box(w + 0.6, d - 2.6, 0, 1.1, 2.4, 1.1, "#c8ea9a", "#9fd17f", "#7fb560");
   }

@@ -1,4 +1,5 @@
 // Quote, About, Sustainability and Contact.
+import Journey from "./Journey";
 import React, { useState } from "react";
 import settings from "../../content/site.json";
 import { useSite, type Key } from "../i18n";
@@ -83,14 +84,7 @@ export function About() {
         <p className="note">{t("v.ab.net")}</p>
       </Band>
       <Band title="v.ab.eco">
-        <ol className="eco" data-reveal="rise">
-          {([1, 2, 3, 4, 5, 6, 7, 8] as const).map((n) => (
-            <li key={n}>
-              <b>{n}</b>
-              {t(`v.eco${n}`)}
-            </li>
-          ))}
-        </ol>
+        <Journey />
       </Band>
       <WhoDoes />
       <Band title="v.ab.details">

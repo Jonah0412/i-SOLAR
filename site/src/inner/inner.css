@@ -466,17 +466,43 @@ main.inner .product h1 { font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.1
 /* A dark part runs straight into the closing part, with no pale strip between. */
 .inner :is(.calc-x, .area) + .end-x { margin-top: 0; }
 
-/* About: the eight parts of the i-Solar ecosystem, in order. */
-.eco { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; counter-reset: none; }
-.eco li { position: relative; display: flex; gap: 12px; align-items: baseline; padding: 16px; border-radius: 16px; border: 1.5px solid var(--line); font-weight: 600; line-height: 1.4; }
-.eco b { flex: none; font-variant-numeric: tabular-nums; color: var(--quiet); }
-.eco li + li::before { content: "↓"; position: absolute; left: 18px; top: -15px; line-height: 1; color: var(--quiet); }
-@media (min-width: 900px) {
-  .eco { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-  .eco li { flex-direction: column; }
-  .eco li + li::before { content: "→"; left: -18px; top: 16px; }
-  .eco li:nth-child(5)::before { content: none; }
+/* About: the eight parts of the i-Solar ecosystem, along a path. */
+.journey { list-style: none; margin: 0; padding: 0; }
+.journey li { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 16px; padding-bottom: 36px; }
+.journey li:last-child { padding-bottom: 0; }
+.journey .node { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--surface); position: relative; z-index: 1; }
+.journey .link { position: absolute; left: 27px; top: 56px; bottom: 0; width: 2px; background: var(--ink); opacity: 0.45; }
+.journey .curve { display: none; }
+.journey h3 { font-size: 1.15rem; line-height: 1.25; margin-bottom: 4px; }
+.journey p { color: var(--quiet); line-height: 1.55; max-width: 42ch; }
+/* Wider screens: the path weaves between two columns, with the words on the outside of each turn. */
+@media (min-width: 760px) {
+  .journey li { display: block; min-height: 136px; padding-bottom: 24px; }
+  .journey li:last-child { min-height: 0; }
+  .journey .node { position: absolute; top: 0; left: calc(42% - 28px); }
+  .journey li:nth-child(even) .node { left: calc(58% - 28px); }
+  .journey .link { display: none; }
+  .journey .curve { display: block; position: absolute; top: 28px; left: 42%; width: 16%; height: 100%; overflow: visible; }
+  .journey .curve path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 6; opacity: 0.55; vector-effect: non-scaling-stroke; }
+  .journey li > div { width: calc(42% - 48px); text-align: right; }
+  .journey li:nth-child(even) > div { margin-left: calc(58% + 48px); text-align: left; }
+  .journey p { margin-left: auto; }
+  .journey li:nth-child(even) p { margin-left: 0; }
 }
+.journey.armed .node, .journey.armed li > div { opacity: 0; transform: translateY(16px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
+.journey.armed li.on .node, .journey.armed li.on > div { opacity: 1; transform: none; }
+.journey.armed .curve { clip-path: inset(-2% -10% 100% -10%); transition: clip-path 0.6s var(--ease) 0.2s; }
+.journey.armed li.on .curve { clip-path: inset(-2% -10% -2% -10%); }
+.journey.armed .link { transform: scaleY(0); transform-origin: top; transition: transform 0.4s var(--ease) 0.2s; }
+.journey.armed li.on .link { transform: none; }
+
+/* The car charger: photo and words side by side, both seen whole. */
+.ev-x { display: grid; gap: 24px; padding-top: var(--section); }
+.ev-x figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 24px; }
+.ev-x img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 20%; }
+.ev-x h3 { font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.15; margin-bottom: 12px; }
+.ev-x p { color: var(--quiet); max-width: 36ch; font-size: 1.1rem; }
+@media (min-width: 860px) { .ev-x { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 56px; } }
 /* The Passport: with and without EMS, side by side. */
 .pp-two { display: grid; gap: 16px; }
 .pp-two > div { padding: 20px; border-radius: 16px; border: 1.5px solid var(--line); }
