@@ -246,8 +246,10 @@ main.inner article .hero-in h1 { font-size: clamp(2.2rem, min(6vw, 10svh), 5.4re
 /* About */
 .founder { padding-top: var(--section); }
 .founder h2 { margin-bottom: 32px; max-width: 18ch; }
-.founder blockquote { margin: 0; max-width: 30ch; font-size: clamp(1.4rem, 3vw, 2.6rem); font-weight: 560; line-height: 1.35; }
-.founder footer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 28px; font-size: 1rem; color: var(--quiet); }
+.founder blockquote { margin: 0; max-width: 62ch; font-size: clamp(1.1rem, 1.4vw, 1.3rem); line-height: 1.65; }
+.founder blockquote p { margin: 0 0 1em; }
+.founder footer { display: grid; gap: 2px; margin-top: 28px; font-size: 1rem; color: var(--quiet); }
+.founder footer strong { color: var(--ink); font-size: 1.15rem; }
 .inner .say-x h2 { font-size: 1.15rem; text-transform: none; font-stretch: 100%; }
 .area { margin-top: var(--section); padding-block: clamp(72px, 9vw, 130px); }
 .area .wrap { display: grid; gap: 40px; }

@@ -100,9 +100,10 @@ export function About() {
       <section className="founder wrap">
         <h2 key={t("ab.founder")} data-reveal="lines">{t("ab.founder")}</h2>
         <blockquote data-reveal="rise">
-          <p>{t("ab.note")}</p>
+          {t("ab.note").split("\n\n").map((words) => <p key={words}>{words}</p>)}
           <footer>
-            {t("ab.role")} <span className="chip">{t("h.founder.draft")}</span>
+            <strong>Kris Loh</strong>
+            <span>{t("ab.role")}</span>
           </footer>
         </blockquote>
       </section>
